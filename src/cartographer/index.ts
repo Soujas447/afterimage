@@ -5,6 +5,8 @@ import { inferInvariants } from "./invariants.ts";
 import { scanUnits } from "./scan.ts";
 import type { RepoModel } from "../model/types.ts";
 
+export { mergeInvariants } from "./merge.ts";
+
 /**
  * Statically maps a repository: handlers, what they emit, write, guard and call, and the
  * invariants that evidence in the source suggests. The target is parsed, never imported or run.

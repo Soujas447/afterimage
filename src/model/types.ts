@@ -34,10 +34,32 @@ export interface Snapshot {
   readonly effects: readonly Effect[];
 }
 
+/** Options for one delivery. A world that does not support an option ignores it. */
+export interface DeliverOptions {
+  /**
+   * Perform this many outside effects (at least one), then throw a `SimulatedCrash`. State the
+   * handler already saved stays saved.
+   */
+  readonly crashAfterEffect?: number;
+}
+
+/** Thrown by a world that stops a handler part way through, as `crashAfterEffect` asks. */
+export class SimulatedCrash extends Error {
+  constructor(message: string = "simulated crash after an outside effect") {
+    super(message);
+    this.name = "SimulatedCrash";
+  }
+}
+
+/** True for a `SimulatedCrash`, even one made by another copy of this module. */
+export function isSimulatedCrash(thrown: unknown): boolean {
+  return thrown instanceof SimulatedCrash || (thrown instanceof Error && thrown.name === "SimulatedCrash");
+}
+
 /** A running instance of a target. */
 export interface World {
   /** Returns the events emitted. A throw means the event was not acknowledged. */
-  deliver(event: DomainEvent): Promise<readonly DomainEvent[]>;
+  deliver(event: DomainEvent, options?: DeliverOptions): Promise<readonly DomainEvent[]>;
   snapshot(): Snapshot;
 }
 
@@ -101,7 +123,9 @@ export type Perturbation =
   | { readonly type: "duplicate"; readonly eventId: string; readonly afterEventId: string }
   | { readonly type: "delay"; readonly eventId: string; readonly afterEventId: string }
   | { readonly type: "reorder"; readonly eventId: string; readonly beforeEventId: string }
-  | { readonly type: "crash-before-ack"; readonly eventId: string };
+  | { readonly type: "crash-before-ack"; readonly eventId: string }
+  /** The handler stops after `effectIndex` outside effects (1 or more); the event is redelivered. */
+  | { readonly type: "crash-after-effect"; readonly eventId: string; readonly effectIndex: number };
 
 /** A change of entity state caused by a delivery. */
 export interface Transition {
@@ -122,6 +146,8 @@ export interface Delivery {
   readonly cause: "nominal" | "duplicate" | "delay" | "reorder" | "redelivery";
   readonly acknowledged: boolean;
   readonly error?: string;
+  /** Ids of the events the handler emitted. Present only when the delivery was acknowledged. */
+  readonly emitted?: readonly string[];
   readonly transitions: readonly Transition[];
   readonly effects: readonly Effect[];
 }

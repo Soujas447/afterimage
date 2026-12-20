@@ -1,4 +1,6 @@
+import { SimulatedCrash } from "../../src/model/types.ts";
 import type {
+  DeliverOptions,
   DomainEvent,
   Effect,
   Entity,
@@ -11,6 +13,7 @@ import { createApp } from "./src/app.ts";
 import type { App } from "./src/app.ts";
 import { deriveEvent } from "./src/bus.ts";
 import type { AppEvent, EventMap, EventType } from "./src/bus.ts";
+import type { GatewayCall } from "./src/gateways.ts";
 
 type Meta = {
   readonly id: string;
@@ -161,10 +164,34 @@ function collectEntities(app: App): Entity[] {
   return entities.sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
 }
 
+/**
+ * Calls `afterRecorded` each time the gateways record a call, from inside the recorder and after
+ * the call is on the record. The gateways only expose their call list, so this wraps its `push`.
+ */
+function watchRecorder(calls: readonly GatewayCall[], afterRecorded: () => void): void {
+  const list = calls as GatewayCall[];
+  const push = list.push.bind(list);
+  list.push = (...items: GatewayCall[]): number => {
+    const length = push(...items);
+    afterRecorded();
+    return length;
+  };
+}
+
 function createWorld(): World {
   const app = createApp();
   const effects: Effect[] = [];
   let seen = 0;
+  /** Outside effects left before the handler in flight is stopped, when it is to be stopped. */
+  let effectsLeft: number | undefined;
+
+  watchRecorder(app.gateways.calls, () => {
+    if (effectsLeft === undefined) return;
+    effectsLeft -= 1;
+    if (effectsLeft > 0) return;
+    effectsLeft = undefined;
+    throw new SimulatedCrash();
+  });
 
   function collectEffects(eventId: string): void {
     for (const call of app.gateways.calls.slice(seen)) {
@@ -174,10 +201,13 @@ function createWorld(): World {
   }
 
   return {
-    async deliver(event: DomainEvent): Promise<readonly DomainEvent[]> {
+    async deliver(event: DomainEvent, options?: DeliverOptions): Promise<readonly DomainEvent[]> {
+      const crashAfter = options?.crashAfterEffect;
+      effectsLeft = crashAfter !== undefined && crashAfter > 0 ? crashAfter : undefined;
       try {
         return await app.bus.dispatch(event);
       } finally {
+        effectsLeft = undefined;
         collectEffects(event.id);
       }
     },

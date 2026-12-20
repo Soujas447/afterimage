@@ -1,4 +1,6 @@
+import { isSimulatedCrash } from "../model/types.ts";
 import type {
+  DeliverOptions,
   Delivery,
   DomainEvent,
   Effect,
@@ -24,6 +26,31 @@ export class DeliveryCapError extends Error {
   }
 }
 
+/** Thrown when a history would deliver an emitted event before the handler that emits it ran. */
+export class ImpossibleHistoryError extends Error {
+  constructor(eventId: string, emitterId: string) {
+    super(`event ${eventId} cannot be delivered before ${emitterId} emits it`);
+    this.name = "ImpossibleHistoryError";
+  }
+}
+
+/** Thrown when the world did not honour a crash it was asked to simulate. */
+export class UnsupportedPerturbationError extends Error {
+  constructor(eventId: string, effectIndex: number) {
+    super(`the world did not crash ${eventId} after effect ${effectIndex}`);
+    this.name = "UnsupportedPerturbationError";
+  }
+}
+
+/** Why a candidate cannot be run: its history is impossible, or the world cannot simulate it. */
+export type SkipReason = "impossible" | "unsupported";
+
+/** The reason an error means "skip this candidate", or null for any other error. */
+export function skipReason(error: unknown): SkipReason | null {
+  if (error instanceof ImpossibleHistoryError) return "impossible";
+  return error instanceof UnsupportedPerturbationError ? "unsupported" : null;
+}
+
 /** One planned delivery. */
 export interface ScheduledItem {
   readonly event: DomainEvent;
@@ -31,10 +58,20 @@ export interface ScheduledItem {
   readonly attempt: number;
 }
 
-/** The delivery schedule before execution, with the events whose first handling crashes. */
+/**
+ * The delivery schedule before execution, with the events whose first handling loses its
+ * acknowledgement and those whose first handling stops after some number of effects.
+ */
 export interface Plan {
   readonly items: readonly ScheduledItem[];
   readonly crashes: ReadonlySet<string>;
+  readonly crashAfter: ReadonlyMap<string, number>;
+}
+
+/** Which events fail on their first handling. */
+interface Faults {
+  readonly crashes: Set<string>;
+  readonly crashAfter: Map<string, number>;
 }
 
 function nominalItems(scenario: Scenario, order: readonly string[] | undefined): ScheduledItem[] {
@@ -66,7 +103,7 @@ function moveItem(
   if (item !== undefined) items.splice(to, 0, { ...item, cause });
 }
 
-function applyPerturbation(items: ScheduledItem[], crashes: Set<string>, p: Perturbation): void {
+function applyPerturbation(items: ScheduledItem[], faults: Faults, p: Perturbation): void {
   switch (p.type) {
     case "duplicate": {
       const copy = items[indexOfEvent(items, p.eventId)];
@@ -88,7 +125,11 @@ function applyPerturbation(items: ScheduledItem[], crashes: Set<string>, p: Pert
     }
     case "crash-before-ack":
       indexOfEvent(items, p.eventId);
-      crashes.add(p.eventId);
+      faults.crashes.add(p.eventId);
+      break;
+    case "crash-after-effect":
+      indexOfEvent(items, p.eventId);
+      faults.crashAfter.set(p.eventId, p.effectIndex);
       break;
   }
 }
@@ -104,9 +145,45 @@ export function planSchedule(
   order?: readonly string[],
 ): Plan {
   const items = nominalItems(scenario, order);
-  const crashes = new Set<string>();
-  for (const perturbation of perturbations) applyPerturbation(items, crashes, perturbation);
-  return { items, crashes };
+  const faults: Faults = { crashes: new Set(), crashAfter: new Map() };
+  for (const perturbation of perturbations) applyPerturbation(items, faults, perturbation);
+  return { items, crashes: faults.crashes, crashAfter: faults.crashAfter };
+}
+
+/** Emitted event id -> id of the event whose handler emitted it. */
+export type Emitters = ReadonlyMap<string, string>;
+
+/**
+ * The scenario events a history shows handlers emitting: each one with the first event whose
+ * acknowledged delivery emitted it.
+ */
+export function emittersOf(scenario: Scenario, history: ExecutedHistory): Emitters {
+  const inScenario = new Set(scenario.events.map((event) => event.id));
+  const emitters = new Map<string, string>();
+  for (const delivery of history.deliveries) {
+    for (const id of delivery.emitted ?? []) {
+      if (inScenario.has(id) && !emitters.has(id)) emitters.set(id, delivery.event.id);
+    }
+  }
+  return emitters;
+}
+
+/**
+ * Throws `ImpossibleHistoryError` when an emitted event is scheduled to arrive before the event
+ * that emits it. A later copy of it is fine, as is an external event overtaking its cause.
+ */
+function assertPossible(plan: Plan, emitters: Emitters): void {
+  const first = new Map<string, number>();
+  plan.items.forEach((item, index) => {
+    if (!first.has(item.event.id)) first.set(item.event.id, index);
+  });
+  for (const [emitted, emitter] of emitters) {
+    const at = first.get(emitted);
+    const emitterAt = first.get(emitter);
+    if (at !== undefined && emitterAt !== undefined && at < emitterAt) {
+      throw new ImpossibleHistoryError(emitted, emitter);
+    }
+  }
 }
 
 function takeSnapshot(world: World): Snapshot {
@@ -161,17 +238,33 @@ function newEffects(before: Snapshot, after: Snapshot): Effect[] {
 interface Attempt {
   readonly emitted: readonly DomainEvent[];
   readonly error?: string;
+  /** The world stopped the handler part way, as it was asked to. */
+  readonly simulated?: boolean;
 }
 
-async function attemptDelivery(world: World, event: DomainEvent): Promise<Attempt> {
+async function attemptDelivery(
+  world: World,
+  event: DomainEvent,
+  options?: DeliverOptions,
+): Promise<Attempt> {
   try {
-    return { emitted: await world.deliver(event) };
+    return { emitted: await (options === undefined ? world.deliver(event) : world.deliver(event, options)) };
   } catch (thrown) {
-    return { emitted: [], error: thrown instanceof Error ? thrown.message : String(thrown) };
+    return {
+      emitted: [],
+      error: thrown instanceof Error ? thrown.message : String(thrown),
+      simulated: isSimulatedCrash(thrown),
+    };
   }
 }
 
 const LOST_ACK = "acknowledgement lost (crash-before-ack)";
+
+/** What `executeHistory` needs besides the schedule. */
+export interface ExecuteOptions {
+  /** Which scenario events handlers emit. Without it every scheduled event is delivered. */
+  readonly emitters?: Emitters;
+}
 
 /** Mutable state of one execution. */
 interface Run {
@@ -179,20 +272,40 @@ interface Run {
   readonly queue: ScheduledItem[];
   readonly known: Set<string>;
   readonly crashes: Set<string>;
+  readonly crashAfter: Map<string, number>;
+  readonly emitters: Emitters;
+  /** Events a handler has emitted, in an acknowledged delivery. */
+  readonly emitted: Set<string>;
+  /** Scheduled events passed over because no handler had emitted them by then. */
+  readonly skipped: Set<string>;
   readonly deliveries: Delivery[];
   cursor: number;
   snapshot: Snapshot;
 }
 
+/** An event some handler emits cannot be delivered until a handler has done so. */
+function awaitsEmission(run: Run, item: ScheduledItem): boolean {
+  return run.emitters.has(item.event.id) && !run.emitted.has(item.event.id);
+}
+
+/** Queues what a handler emitted: new events, and scheduled ones that were passed over. */
+function queueEmitted(run: Run, emitted: readonly DomainEvent[]): void {
+  const fresh = emitted.filter((event) => !run.known.has(event.id) || run.skipped.has(event.id));
+  for (const event of emitted) run.emitted.add(event.id);
+  for (const event of fresh) {
+    run.known.add(event.id);
+    run.skipped.delete(event.id);
+  }
+  run.queue.splice(
+    run.cursor + 1,
+    0,
+    ...fresh.map((event): ScheduledItem => ({ event, cause: "nominal", attempt: 1 })),
+  );
+}
+
 function schedulingAfter(run: Run, item: ScheduledItem, attempt: Attempt, crashed: boolean): void {
   if (attempt.error === undefined && !crashed) {
-    const fresh = attempt.emitted.filter((event) => !run.known.has(event.id));
-    for (const event of fresh) run.known.add(event.id);
-    run.queue.splice(
-      run.cursor + 1,
-      0,
-      ...fresh.map((event): ScheduledItem => ({ event, cause: "nominal", attempt: 1 })),
-    );
+    queueEmitted(run, attempt.emitted);
     return;
   }
   if (item.attempt >= MAX_ATTEMPTS) return;
@@ -205,20 +318,35 @@ function schedulingAfter(run: Run, item: ScheduledItem, attempt: Attempt, crashe
   else run.queue.push(retry);
 }
 
+/**
+ * Hands the event to the world. The first handling of an event that must stop after some effects
+ * asks the world to; a world that does not stop makes the whole history unsupported.
+ */
+async function deliverItem(run: Run, item: ScheduledItem): Promise<Attempt> {
+  const id = item.event.id;
+  const effectIndex = run.crashAfter.get(id);
+  run.crashAfter.delete(id);
+  if (effectIndex === undefined) return attemptDelivery(run.world, item.event);
+  const attempt = await attemptDelivery(run.world, item.event, { crashAfterEffect: effectIndex });
+  if (attempt.simulated !== true) throw new UnsupportedPerturbationError(id, effectIndex);
+  return attempt;
+}
+
 async function step(run: Run, item: ScheduledItem): Promise<void> {
   if (run.deliveries.length >= MAX_DELIVERIES) throw new DeliveryCapError();
   const seq = run.deliveries.length;
-  const attempt = await attemptDelivery(run.world, item.event);
+  const attempt = await deliverItem(run, item);
   const after = takeSnapshot(run.world);
-  const crashed = attempt.error === undefined && run.crashes.delete(item.event.id);
-  const error = crashed ? LOST_ACK : attempt.error;
+  const lostAck = attempt.error === undefined && run.crashes.delete(item.event.id);
+  const crashed = lostAck || attempt.simulated === true;
+  const error = lostAck ? LOST_ACK : attempt.error;
   run.deliveries.push({
     seq,
     event: item.event,
     attempt: item.attempt,
     cause: item.cause,
     acknowledged: error === undefined,
-    ...(error === undefined ? {} : { error }),
+    ...(error === undefined ? { emitted: attempt.emitted.map((event) => event.id) } : { error }),
     transitions: transitionsBetween(run.snapshot, after, item.event.id, seq),
     effects: newEffects(run.snapshot, after),
   });
@@ -230,27 +358,41 @@ async function step(run: Run, item: ScheduledItem): Promise<void> {
  * Runs a scenario in a fresh world. Events the world emits are queued after the current
  * position unless the schedule already holds that id. An event that throws is redelivered at the
  * end, up to three attempts. Throws `DeliveryCapError` past 200 deliveries.
+ *
+ * With `emitters` (see `emittersOf`) an event a handler emits is delivered only after a handler
+ * has emitted it: a schedule that puts it earlier throws `ImpossibleHistoryError`, and one whose
+ * handler never emits it leaves it undelivered. A crash the world does not simulate throws
+ * `UnsupportedPerturbationError`.
  */
 export async function executeHistory(
   adapter: TargetAdapter,
   scenario: Scenario,
   perturbations: readonly Perturbation[],
   order?: readonly string[],
+  options: ExecuteOptions = {},
 ): Promise<ExecutedHistory> {
   const plan = planSchedule(scenario, perturbations, order);
+  const emitters = options.emitters ?? new Map<string, string>();
+  assertPossible(plan, emitters);
   const world = adapter.createWorld();
   const run: Run = {
     world,
     queue: [...plan.items],
     known: new Set(plan.items.map((item) => item.event.id)),
     crashes: new Set(plan.crashes),
+    crashAfter: new Map(plan.crashAfter),
+    emitters,
+    emitted: new Set(),
+    skipped: new Set(),
     deliveries: [],
     cursor: 0,
     snapshot: takeSnapshot(world),
   };
   for (; run.cursor < run.queue.length; run.cursor++) {
     const item = run.queue[run.cursor];
-    if (item !== undefined) await step(run, item);
+    if (item === undefined) continue;
+    if (awaitsEmission(run, item)) run.skipped.add(item.event.id);
+    else await step(run, item);
   }
   return {
     scenarioId: scenario.id,

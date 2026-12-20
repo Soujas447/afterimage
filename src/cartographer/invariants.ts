@@ -2,7 +2,9 @@ import { compareRefs, compareText } from "./unit.ts";
 import type { SourceUnit } from "./unit.ts";
 import { findSourceObservations, isLexiconTerminal } from "./terminal.ts";
 import type { Observation } from "./terminal.ts";
+import { dedupeEvidence } from "./merge.ts";
 import { findTestObservations } from "./testEvidence.ts";
+import { withArticle } from "./wording.ts";
 import type { Evidence, HandlerInfo, Invariant } from "../model/types.ts";
 
 const ONCE_METHODS = new Set(["refund", "charge", "capture", "pay", "transfer", "book"]);
@@ -11,10 +13,6 @@ const EVIDENCE_ORDER = ["declaration", "guard", "test"];
 /** Confidence by number of distinct evidence kinds. */
 const CONFIDENCE_BY_KINDS = [0, 0.45, 0.75, 0.9];
 
-function evidenceKey(item: Evidence): string {
-  return `${item.kind}|${item.ref?.file ?? ""}|${item.ref?.line ?? 0}|${item.detail}`;
-}
-
 function compareEvidence(a: Evidence, b: Evidence): number {
   const order = EVIDENCE_ORDER.indexOf(a.kind) - EVIDENCE_ORDER.indexOf(b.kind);
   if (order !== 0) return order;
@@ -22,9 +20,7 @@ function compareEvidence(a: Evidence, b: Evidence): number {
 }
 
 function mergeEvidence(items: readonly Evidence[]): Evidence[] {
-  const byKey = new Map<string, Evidence>();
-  for (const item of items) byKey.set(evidenceKey(item), item);
-  return [...byKey.values()].sort(compareEvidence);
+  return dedupeEvidence(items).sort(compareEvidence);
 }
 
 function confidenceFor(evidence: readonly Evidence[]): number {
@@ -69,7 +65,7 @@ function terminalInvariant(kind: string, state: string, items: readonly Evidence
   return {
     id: `terminal-state:${kind}:${state}`,
     rule: { type: "terminal-state", entityKind: kind, state },
-    statement: `Once a ${kind} reaches "${state}" it never changes state.`,
+    statement: `Once ${withArticle(kind)} reaches "${state}" it never changes state.`,
     origin: "inferred",
     confidence: confidenceFor(evidence),
     evidence,

@@ -60,11 +60,19 @@ function isEffectful(object: string, types: TypeIndex): boolean {
   return endsWithEffectWord(object) || (types.get(object) ?? []).some(typeIsEffectful);
 }
 
-/** A method call on a gateway-like object, kind `<object>.<method>`. */
+/** The singular of an object name: `payments` -> `payment`. Names that are not plural stay. */
+export function singular(name: string): string {
+  if (name.endsWith("ies")) return `${name.slice(0, -3)}y`;
+  if (/(sses|xes|ches|shes)$/.test(name)) return name.slice(0, -2);
+  if (/(ss|us|is)$/.test(name) || !name.endsWith("s")) return name;
+  return name.slice(0, -1);
+}
+
+/** A method call on a gateway-like object, kind `<singular object>.<method>`. */
 export function effectOf(n: ts.Node, unit: SourceUnit, types: TypeIndex): EffectCall | undefined {
   if (!ts.isCallExpression(n) || !ts.isPropertyAccessExpression(n.expression)) return undefined;
   const object = receiverName(n.expression.expression);
   if (object === undefined || !isEffectful(object, types)) return undefined;
   const method = n.expression.name.text;
-  return { kind: `${object}.${method}`, method, ref: refOf(unit, n) };
+  return { kind: `${singular(object)}.${method}`, method, ref: refOf(unit, n) };
 }

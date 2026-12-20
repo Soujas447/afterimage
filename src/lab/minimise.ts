@@ -1,5 +1,6 @@
 import type { Perturbation, Scenario } from "../model/types.ts";
 import { linearExtensions } from "./causal.ts";
+import { skipReason } from "./execute.ts";
 import { evaluate, runExperiment } from "./explore.ts";
 import type { Candidate, ExperimentRun, LabContext } from "./explore.ts";
 
@@ -49,11 +50,17 @@ function* reductions(scenario: Scenario, current: Candidate): Generator<Candidat
   }
 }
 
+/** A reduction that is an impossible or unsupported history does not hold. */
 async function holds(context: LabContext, candidate: Candidate, target: Target): Promise<boolean> {
-  const evaluation = await evaluate(context, candidate);
-  return target.invariantId === null
-    ? evaluation.diverged
-    : evaluation.violations.some((violation) => violation.invariantId === target.invariantId);
+  try {
+    const evaluation = await evaluate(context, candidate);
+    return target.invariantId === null
+      ? evaluation.diverged
+      : evaluation.violations.some((violation) => violation.invariantId === target.invariantId);
+  } catch (thrown) {
+    if (skipReason(thrown) === null) throw thrown;
+    return false;
+  }
 }
 
 async function reduceOnce(

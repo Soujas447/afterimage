@@ -5,7 +5,8 @@ import type {
   Snapshot,
   TargetAdapter,
 } from "../model/types.ts";
-import { executeHistory } from "./execute.ts";
+import { ImpossibleHistoryError, executeHistory } from "./execute.ts";
+import type { Emitters } from "./execute.ts";
 import { linearExtensions } from "./causal.ts";
 
 /** sha256 of a string, as lowercase hex. */
@@ -25,7 +26,7 @@ function isEventId(value: unknown, eventIds: ReadonlySet<string>): boolean {
 }
 
 /** Sorts object keys and drops fields whose value is an event id. */
-function canonical(value: unknown, eventIds: ReadonlySet<string>): unknown {
+export function canonical(value: unknown, eventIds: ReadonlySet<string>): unknown {
   if (Array.isArray(value)) {
     return value.filter((item) => !isEventId(item, eventIds)).map((item) => canonical(item, eventIds));
   }
@@ -116,16 +117,27 @@ export interface ValidOutcomes {
   readonly truncated: boolean;
 }
 
+/**
+ * With `emitters`, an order that delivers an emitted event before its emitter is not a valid
+ * order and is left out.
+ */
 export async function validOutcomes(
   adapter: TargetAdapter,
   scenario: Scenario,
   limit: number,
+  emitters?: Emitters,
 ): Promise<ValidOutcomes> {
   const { orders, truncated } = linearExtensions(scenario.events, limit);
   const hashes = new Set<string>();
+  let extensions = 0;
   for (const order of orders) {
-    const history = await executeHistory(adapter, scenario, [], order);
-    hashes.add(hashOutcome(history.final, eventIdsOf(scenario, history)));
+    try {
+      const history = await executeHistory(adapter, scenario, [], order, { emitters });
+      hashes.add(hashOutcome(history.final, eventIdsOf(scenario, history)));
+      extensions++;
+    } catch (thrown) {
+      if (!(thrown instanceof ImpossibleHistoryError)) throw thrown;
+    }
   }
-  return { hashes, extensions: orders.length, truncated };
+  return { hashes, extensions, truncated };
 }

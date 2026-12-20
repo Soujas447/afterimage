@@ -1,0 +1,9 @@
+# Brief 08: a SonarQube gate without a token, and the first issues
+SonarQube Cloud project `Soujas447_afterimage` (organization `soujas447`, gate "Sonar way") uses automatic analysis. Every push to main and every pull request into main is analysed, and results of a public project can be read without credentials.
+
+1. Replace the scanner-based gate in `src/crew/gate.ts`. Remove SONAR_TOKEN, `@sonar/scan` and `report-task.txt` handling. New flow: when AFTERIMAGE_PUBLISH=1, push the repair branch and open (or reuse) a pull request into main through `gh` with an argument array. Poll `/api/project_pull_requests/list?project=` until the entry for that pull request reports an analysis of exactly the pushed commit. Then read `/api/qualitygates/project_status?projectKey=&pullRequest=` and `/api/issues/search?componentKeys=&pullRequest=&resolved=false`. Time out after 10 minutes as `unavailable`.
+2. `passed` requires status `OK` for the exact commit. `NONE`, an unknown status, a different commit, an HTTP error or a timeout is `unavailable`, with the reason. `ERROR` is `failed`, with conditions and issues that go back to Tirion. Any open issue introduced by the pull request is also returned to Tirion, even when the gate passes.
+3. Evidence keeps the pull request URL, commit, analysis date, gate status, conditions, issues and the dashboard link.
+4. Never merge a pull request. A person merges.
+5. Fix the three open SonarQube bugs, rule S2871, sorting without a compare function: `src/lab/explore.ts:85`, `src/lab/outcome.ts:62` and `:106` (lines may have moved). Ordering must not depend on the machine's locale, because hashes depend on it: add one shared code-unit compare function and use it everywhere the lab, cartographer and crew sort strings. Do not use `localeCompare`.
+6. Tests use a local `node:http` server as the Sonar API and cover: exact commit passes, stale commit is not accepted, NONE, ERROR with issues, HTTP 500, timeout.

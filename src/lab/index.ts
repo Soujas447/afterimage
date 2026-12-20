@@ -1,7 +1,11 @@
+export { mergeInvariants } from "../cartographer/merge.ts";
 export * from "./causal.ts";
 export * from "./execute.ts";
 export * from "./outcome.ts";
 export * from "./oracle.ts";
 export * from "./explore.ts";
 export * from "./minimise.ts";
+export * from "./consolidate.ts";
+export * from "./difference.ts";
 export * from "./findings.ts";
+export * from "./investigateAll.ts";

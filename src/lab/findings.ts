@@ -1,5 +1,6 @@
 import type {
   ExecutedHistory,
+  Experiment,
   Finding,
   Invariant,
   InvariantRule,
@@ -8,8 +9,14 @@ import type {
   TargetAdapter,
   Verdict,
 } from "../model/types.ts";
-import { createContext, neighbourhood, runExperiment } from "./explore.ts";
-import type { ContextOptions, ExperimentRun, LabContext } from "./explore.ts";
+import { consolidate } from "./consolidate.ts";
+import type { LocatedFinding } from "./consolidate.ts";
+import { describeDifference, firstDifference } from "./difference.ts";
+import type { Difference } from "./difference.ts";
+import { skipReason } from "./execute.ts";
+import type { SkipReason } from "./execute.ts";
+import { createContext, neighbourhood, nominalFacts, runExperiment } from "./explore.ts";
+import type { Candidate, ContextOptions, ExperimentRun, LabContext } from "./explore.ts";
 import { minimise } from "./minimise.ts";
 import { judge } from "./oracle.ts";
 import { differingKinds, eventIdsOf, sha256Hex } from "./outcome.ts";
@@ -19,7 +26,10 @@ interface Membership {
   readonly key: string;
   readonly invariant: Invariant | null;
   readonly title: string;
+  /** The event type whose handler broke the invariant or produced the divergence. */
+  readonly responsible: string;
 }
+
 
 interface Group extends Membership {
   readonly runs: ExperimentRun[];
@@ -43,7 +53,7 @@ function violationMemberships(context: LabContext, run: ExperimentRun): Membersh
     const type = eventTypeAt(run.history, violation.deliverySeq);
     const key = JSON.stringify(["violation", invariant.id, kind, type]);
     const title = `${invariant.statement} Broken on ${kind} while handling ${type}.`;
-    found.set(key, { key, invariant, title });
+    found.set(key, { key, invariant, title, responsible: type });
   }
   return [...found.values()];
 }
@@ -58,14 +68,42 @@ function deliveringType(history: ExecutedHistory, kinds: readonly string[]): str
   return touched?.event.type ?? "unknown";
 }
 
+/**
+ * The event type whose handler failed to emit an event it emits in the nominal run, so that the
+ * event was never delivered. The failure is that handler's, not that of whoever touched state last.
+ */
+function lostEmitterType(context: LabContext, history: ExecutedHistory): string | null {
+  const delivered = new Set(history.deliveries.map((delivery) => delivery.event.id));
+  const typeOf = new Map(context.scenario.events.map((event) => [event.id, event.type]));
+  for (const event of context.scenario.events) {
+    const emitter = context.emitters.get(event.id);
+    if (emitter !== undefined && !delivered.has(event.id)) return typeOf.get(emitter) ?? null;
+  }
+  return null;
+}
+
+/**
+ * The event type held responsible for a divergence: the handler that failed to emit an event, or
+ * else the one that last touched the first differing kind. When nothing in the run touched it (it
+ * was never created), the handler that touches it in the nominal run.
+ */
+function responsibleFor(context: LabContext, run: ExperimentRun, difference: Difference | null): string {
+  const lost = lostEmitterType(context, run.history);
+  if (lost !== null) return lost;
+  const ids = eventIdsOf(context.scenario, run.history);
+  const kinds = difference === null ? differingKinds(context.expected, run.history.final, ids) : [difference.kind];
+  const touching = deliveringType(run.history, kinds);
+  return touching === "unknown" ? deliveringType(context.nominal, kinds) : touching;
+}
+
 /** The group of a run that diverges without breaking any invariant. */
 function divergenceMembership(context: LabContext, run: ExperimentRun): Membership {
   const ids = eventIdsOf(context.scenario, run.history);
-  const kinds = differingKinds(context.expected, run.history.final, ids);
-  const type = deliveringType(run.history, kinds);
-  const key = JSON.stringify(["divergence", type, kinds]);
-  const title = `The final ${kinds.join(", ")} state matches no valid ordering after ${type} is delivered.`;
-  return { key, invariant: null, title };
+  const unanimous = context.valid.hashes.size <= 1;
+  const difference = firstDifference(context.expected, run.history.final, ids, unanimous);
+  const type = responsibleFor(context, run, difference);
+  const title = difference?.text ?? describeDifference(context.expected, run.history.final, ids, unanimous);
+  return { key: JSON.stringify(["divergence", type]), invariant: null, title, responsible: type };
 }
 
 function membershipsOf(context: LabContext, run: ExperimentRun): Membership[] {
@@ -109,7 +147,7 @@ function refsOf(invariant: Invariant | null): SourceRef[] {
   return (invariant?.evidence ?? []).flatMap((item) => (item.ref === undefined ? [] : [item.ref]));
 }
 
-async function findingFor(context: LabContext, group: Group): Promise<Finding | null> {
+async function findingFor(context: LabContext, group: Group): Promise<LocatedFinding | null> {
   const smallest = [...group.runs].sort(compareSize)[0];
   if (smallest === undefined) return null;
   const minimal = await minimise(context, smallest.candidate, {
@@ -119,7 +157,7 @@ async function findingFor(context: LabContext, group: Group): Promise<Finding | 
   if (verdict === null) return null;
   const related = new Set(group.runs.map((run) => run.experiment.id));
   related.delete(minimal.experiment.id);
-  return {
+  const finding: Finding = {
     id: `finding-${sha256Hex(JSON.stringify([context.scenario.id, group.key])).slice(0, 12)}`,
     verdict,
     title: group.title,
@@ -129,28 +167,89 @@ async function findingFor(context: LabContext, group: Group): Promise<Finding | 
     related: [...related],
     refs: refsOf(group.invariant),
   };
+  return { finding, responsible: group.responsible };
 }
 
 /**
  * One finding per group of experiments, each built from the group's smallest history after
  * minimising it. Violations group by invariant, entity kind and the event type being handled;
- * divergence alone groups by the delivering event type and the differing kinds.
+ * divergence alone groups by the delivering event type.
  */
+export async function buildLocatedFindings(
+  context: LabContext,
+  runs: readonly ExperimentRun[],
+): Promise<LocatedFinding[]> {
+  const located: LocatedFinding[] = [];
+  for (const group of groupRuns(context, runs)) {
+    const finding = await findingFor(context, group);
+    if (finding !== null) located.push(finding);
+  }
+  return located;
+}
+
+/** `buildLocatedFindings` without the responsible event types. */
 export async function buildFindings(
   context: LabContext,
   runs: readonly ExperimentRun[],
 ): Promise<Finding[]> {
-  const findings: Finding[] = [];
-  for (const group of groupRuns(context, runs)) {
-    const finding = await findingFor(context, group);
-    if (finding !== null) findings.push(finding);
-  }
-  return findings;
+  return (await buildLocatedFindings(context, runs)).map((located) => located.finding);
 }
 
 export interface InvestigateOptions extends ContextOptions {
   /** Most histories to try. */
   readonly budget?: number;
+}
+
+/** What exploring one scenario produced. */
+export interface ScenarioExploration {
+  readonly located: readonly LocatedFinding[];
+  /** The nominal history and every history of an experiment that ran. */
+  readonly histories: readonly ExecutedHistory[];
+  /** Experiments run: candidates that were neither impossible nor unsupported. */
+  readonly experiments: readonly Experiment[];
+  readonly skipped: Readonly<Record<SkipReason, number>>;
+}
+
+async function tryExperiment(
+  context: LabContext,
+  candidate: Candidate,
+): Promise<ExperimentRun | SkipReason> {
+  try {
+    return await runExperiment(context, candidate);
+  } catch (thrown) {
+    const reason = skipReason(thrown);
+    if (reason === null) throw thrown;
+    return reason;
+  }
+}
+
+/**
+ * Runs the neighbourhood of a scenario. A candidate whose history is impossible, or that asks the
+ * world for a crash it cannot simulate, is skipped and counted, never run.
+ */
+export async function exploreScenario(
+  adapter: TargetAdapter,
+  scenario: Scenario,
+  options: InvestigateOptions = {},
+): Promise<ScenarioExploration> {
+  const context = await createContext(adapter, scenario, options);
+  const candidates = neighbourhood(scenario, options.budget, nominalFacts(context.nominal));
+  const histories: ExecutedHistory[] = [context.nominal];
+  const interesting: ExperimentRun[] = [];
+  const skipped = { impossible: 0, unsupported: 0 };
+  const experiments: Experiment[] = [];
+  for (const candidate of candidates) {
+    const result = await tryExperiment(context, candidate);
+    if (typeof result === "string") {
+      skipped[result]++;
+      continue;
+    }
+    experiments.push(result.experiment);
+    histories.push(result.history);
+    if (result.experiment.diverged || result.experiment.violations.length > 0) interesting.push(result);
+  }
+  const located = await buildLocatedFindings(context, interesting);
+  return { located, histories, experiments, skipped };
 }
 
 /** Explores the neighbourhood of a scenario and reports what broke. */
@@ -159,11 +258,5 @@ export async function investigate(
   scenario: Scenario,
   options: InvestigateOptions = {},
 ): Promise<Finding[]> {
-  const context = await createContext(adapter, scenario, options);
-  const interesting: ExperimentRun[] = [];
-  for (const candidate of neighbourhood(scenario, options.budget)) {
-    const run = await runExperiment(context, candidate);
-    if (run.experiment.diverged || run.experiment.violations.length > 0) interesting.push(run);
-  }
-  return buildFindings(context, interesting);
+  return consolidate((await exploreScenario(adapter, scenario, options)).located);
 }

@@ -67,6 +67,28 @@ export function checkInvariants(
 }
 
 /**
+ * The invariants no history ever tested: a terminal-state invariant whose state no entity of
+ * its kind reached, or an effect-once invariant whose effect never happened. Such a check never
+ * ran, so its silence is not a pass.
+ */
+export function unexercised(
+  invariants: readonly Invariant[],
+  histories: readonly ExecutedHistory[],
+): Invariant[] {
+  const reached = new Set<string>();
+  const happened = new Set<string>();
+  for (const delivery of histories.flatMap((history) => history.deliveries)) {
+    for (const t of delivery.transitions) reached.add(JSON.stringify([t.entityKind, t.to]));
+    for (const effect of delivery.effects) happened.add(effect.kind);
+  }
+  return invariants.filter(({ rule }) =>
+    rule.type === "terminal-state"
+      ? !reached.has(JSON.stringify([rule.entityKind, rule.state]))
+      : !happened.has(rule.effectKind),
+  );
+}
+
+/**
  * Applies the verdict table of `docs/ARCHITECTURE.md`. Returns null when nothing is wrong.
  *
  * - `confirmed`: a trusted invariant is broken. The caller must also have reproduced it 3/3.

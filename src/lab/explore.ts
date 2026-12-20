@@ -10,7 +10,8 @@ import type {
   Violation,
 } from "../model/types.ts";
 import { linearExtensions } from "./causal.ts";
-import { executeHistory, planSchedule } from "./execute.ts";
+import { emittersOf, executeHistory, planSchedule } from "./execute.ts";
+import type { Emitters } from "./execute.ts";
 import { eventIdsOf, hashOutcome, sha256Hex, validOutcomes } from "./outcome.ts";
 import type { ValidOutcomes } from "./outcome.ts";
 import { checkInvariants } from "./oracle.ts";
@@ -36,6 +37,10 @@ export interface LabContext {
   readonly valid: ValidOutcomes;
   /** Final snapshot of the nominal run. */
   readonly expected: Snapshot;
+  /** The nominal run itself. */
+  readonly nominal: ExecutedHistory;
+  /** Which scenario events handlers emit in the nominal run. */
+  readonly emitters: Emitters;
 }
 
 export interface ContextOptions {
@@ -49,14 +54,17 @@ export async function createContext(
   options: ContextOptions = {},
 ): Promise<LabContext> {
   const limit = options.extensionLimit ?? DEFAULT_EXTENSION_LIMIT;
-  const valid = await validOutcomes(adapter, scenario, limit);
   const nominal = await executeHistory(adapter, scenario, []);
+  const emitters = emittersOf(scenario, nominal);
+  const valid = await validOutcomes(adapter, scenario, limit, emitters);
   return {
     adapter,
     scenario,
     invariants: options.invariants ?? adapter.statedInvariants,
     valid,
     expected: nominal.final,
+    nominal,
+    emitters,
   };
 }
 
@@ -70,7 +78,9 @@ export interface Evaluation {
 
 export async function evaluate(context: LabContext, candidate: Candidate): Promise<Evaluation> {
   const { adapter, scenario } = context;
-  const history = await executeHistory(adapter, scenario, candidate.perturbations, candidate.order);
+  const history = await executeHistory(adapter, scenario, candidate.perturbations, candidate.order, {
+    emitters: context.emitters,
+  });
   const outcomeHash = hashOutcome(history.final, eventIdsOf(scenario, history));
   return {
     history,
@@ -82,10 +92,37 @@ export async function evaluate(context: LabContext, candidate: Candidate): Promi
 
 function signature(scenario: Scenario, candidate: Candidate): string {
   const plan = planSchedule(scenario, candidate.perturbations, candidate.order);
-  return JSON.stringify([plan.items.map((item) => item.event.id), [...plan.crashes].sort()]);
+  return JSON.stringify([
+    plan.items.map((item) => item.event.id),
+    [...plan.crashes].sort(),
+    [...plan.crashAfter].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  ]);
 }
 
-function singlePerturbations(ids: readonly string[]): Perturbation[] {
+/** What the nominal run showed, which decides what else is worth trying. */
+export interface NominalFacts {
+  /** Outside effects each event's first delivery performed, by event id. */
+  readonly effectCounts: Readonly<Record<string, number>>;
+}
+
+/** The effect counts of a nominal run: each event's first delivery. */
+export function nominalFacts(nominal: ExecutedHistory): NominalFacts {
+  const effectCounts: Record<string, number> = {};
+  for (const delivery of nominal.deliveries) {
+    effectCounts[delivery.event.id] ??= delivery.effects.length;
+  }
+  return { effectCounts };
+}
+
+function crashesAfterEffects(eventId: string, effects: number): Perturbation[] {
+  return Array.from({ length: effects }, (_, index): Perturbation => ({
+    type: "crash-after-effect",
+    eventId,
+    effectIndex: index + 1,
+  }));
+}
+
+function singlePerturbations(ids: readonly string[], facts?: NominalFacts): Perturbation[] {
   return ids.flatMap((eventId, index): Perturbation[] => [
     ...ids
       .slice(index)
@@ -97,6 +134,7 @@ function singlePerturbations(ids: readonly string[]): Perturbation[] {
       .slice(0, index)
       .map((beforeEventId): Perturbation => ({ type: "reorder", eventId, beforeEventId })),
     { type: "crash-before-ack", eventId },
+    ...crashesAfterEffects(eventId, facts?.effectCounts[eventId] ?? 0),
   ]);
 }
 
@@ -116,9 +154,15 @@ const ORDERING_LIMIT = 24;
  * The histories worth trying, most informative first: every single perturbation, every legal
  * ordering other than the nominal one (an invariant can break in a perfectly legal order), then
  * pairs of perturbations. Histories that schedule identically are kept once, preferring the
- * unperturbed ordering. At most `budget` are returned. The result depends only on the scenario.
+ * unperturbed ordering. At most `budget` are returned. The result depends only on the scenario
+ * and `facts`. With the nominal run's facts, every point at which a handler could crash between
+ * two of its outside effects is tried as well.
  */
-export function neighbourhood(scenario: Scenario, budget: number = DEFAULT_BUDGET): Candidate[] {
+export function neighbourhood(
+  scenario: Scenario,
+  budget: number = DEFAULT_BUDGET,
+  facts?: NominalFacts,
+): Candidate[] {
   const seen = new Set<string>();
   const isNew = (candidate: Candidate): boolean => {
     const key = signature(scenario, candidate);
@@ -130,7 +174,7 @@ export function neighbourhood(scenario: Scenario, budget: number = DEFAULT_BUDGE
   const orderings = linearExtensions(scenario.events, ORDERING_LIMIT)
     .orders.map((order): Candidate => ({ perturbations: [], order }))
     .filter(isNew);
-  const singles = singlePerturbations(scenario.events.map((event) => event.id));
+  const singles = singlePerturbations(scenario.events.map((event) => event.id), facts);
   const result = [
     ...singles.map((p): Candidate => ({ perturbations: [p] })).filter(isNew),
     ...orderings,
@@ -152,6 +196,8 @@ function describe(perturbation: Perturbation, typeOf: (id: string) => string): s
       return `${typeOf(perturbation.eventId)} arrives before ${typeOf(perturbation.beforeEventId)}`;
     case "crash-before-ack":
       return `the ${typeOf(perturbation.eventId)} handler crashes after saving state but before acknowledging`;
+    case "crash-after-effect":
+      return `the ${typeOf(perturbation.eventId)} handler crashes right after outside effect ${perturbation.effectIndex}`;
   }
 }
 
