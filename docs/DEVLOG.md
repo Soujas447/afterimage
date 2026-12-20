@@ -12,3 +12,4 @@
 - Results of a public project can be read without a token, so the gate no longer needs a secret.
 - Tirion's session for brief 06 was cut off by its provider after 81 seconds. Resumed from the saved session.
 - Brief 06 built by Tirion (resumed session, 13 minutes). The same storefront run now executes 2,341 histories in under a second, skips 200 impossible ones, and reports 8 distinct findings: 3 confirmed, 2 for review, 3 suspicious. All four seeded faults are among them. One unplanned finding: a crash just after the charge leaves a paid customer with an order stuck in `pending`, because the redelivered event is ignored.
+- Brief 05 built by Tirion in 29 minutes: Omega workflow, mailbox handoffs, hash-chained ledger, worktrees, held-out replay. 29 tests pass, using a test double for the repairer. Not yet run against the real Tirion.

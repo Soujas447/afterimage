@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { unavailableGate } from "./gate.ts";
+import { runNight } from "./night.ts";
+import type { NightOptions } from "./night.ts";
+import { TestDoubleRepairer } from "./testdouble.ts";
+import { verifyLedger } from "./ledger.ts";
+
+const TARGET = path.resolve("targets/storefront");
+
+function options(runDir: string, now: { ms: number }, extra: Partial<NightOptions> = {}): NightOptions {
+  return {
+    target: TARGET,
+    hours: 1,
+    runDir,
+    clock: () => new Date(now.ms),
+    repairer: new TestDoubleRepairer("usage-limit"),
+    gate: unavailableGate("test"),
+    budgets: [10],
+    intervalMs: 5 * 60 * 1000,
+    sleep: async (ms) => {
+      now.ms += ms;
+    },
+    revisionOf: async () => "rev-1",
+    explore: async () => ({ findings: [], invariants: [], experiments: [], historiesRun: 0, skippedImpossible: 0, skippedUnsupported: 0, unexercised: ["never-run"] }),
+    ...extra,
+  };
+}
+
+test("a stale lock is taken over and recorded, heartbeats are rate limited, and the run closes at its deadline", async () => {
+  const runDir = path.join(mkdtempSync(path.join(os.tmpdir(), "night-")), "run");
+  const now = { ms: Date.parse("2026-01-01T00:00:00.000Z") };
+  await runNight(options(runDir, now, { hours: 0.0001 }));
+  writeFileSync(path.join(runDir, "night.lock"), "999999");
+  const summary = await runNight(options(runDir, now, { hours: 2, isAlive: () => false, revisionOf: async () => "rev-1" }));
+  const log = readFileSync(path.join(runDir, "night.log"), "utf8");
+  assert.match(log, /took over a stale lock left by process 999999/);
+  assert.match(log, /invariants never exercised/);
+  const beats = log.split("\n").filter((line) => line.includes("heartbeat")).map((line) => Date.parse(line.slice(0, 24)));
+  assert.ok(beats.length >= 2);
+  for (let i = 1; i < beats.length; i++) assert.ok((beats[i] ?? 0) - (beats[i - 1] ?? 0) >= 15 * 60 * 1000);
+  assert.match(log, /closing: the deadline passed/);
+  assert.equal(existsSync(path.join(runDir, "night.lock")), false);
+  assert.equal(verifyLedger(path.join(runDir, "ledger.jsonl")).ok, true);
+  assert.ok(summary.closed.length > 0);
+});
+
+test("a live lock refuses a second run", async () => {
+  const runDir = path.join(mkdtempSync(path.join(os.tmpdir(), "night-")), "run");
+  const now = { ms: Date.parse("2026-01-01T00:00:00.000Z") };
+  await runNight(options(runDir, now, { hours: 0.0001 }));
+  writeFileSync(path.join(runDir, "night.lock"), "999999");
+  await assert.rejects(runNight(options(runDir, now, { isAlive: () => true })), /in use by process 999999/);
+});
+
+test("the CLI and the crew proper never import the test double", () => {
+  for (const file of ["src/cli.ts", "src/crew/night.ts", "src/crew/investigation.ts", "src/crew/tirion.ts", "src/crew/gate.ts"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /testdouble/, file);
+  }
+});

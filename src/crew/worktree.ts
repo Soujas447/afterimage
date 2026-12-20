@@ -1,0 +1,151 @@
+import { execFile } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs";
+import path from "node:path";
+
+const IDENTITY = ["-c", "user.name=afterimage", "-c", "user.email=afterimage@localhost"];
+const NOT_NODE_MODULES = [".", ":(exclude)node_modules"];
+
+/** Runs git with an argument array, never through a shell. Rejects with git's own message. */
+export function git(cwd: string, args: readonly string[]): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile("git", [...args], { cwd, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
+      if (error === null) resolve(stdout);
+      else reject(new Error(`git ${args.join(" ")} failed: ${stderr.trim() || error.message}`));
+    });
+  });
+}
+
+export async function repoRoot(dir: string): Promise<string> {
+  return path.normalize((await git(dir, ["rev-parse", "--show-toplevel"])).trim());
+}
+
+export async function headRevision(dir: string): Promise<string> {
+  return (await git(dir, ["rev-parse", "HEAD"])).trim();
+}
+
+/** One investigation's checkout and the branch it lives on. */
+export interface Worktree {
+  readonly path: string;
+  readonly branch: string;
+  readonly base: string;
+}
+
+export interface WorktreeRequest {
+  readonly repoRoot: string;
+  /** Where worktrees live, outside the files of the main checkout (`.afterimage/worktrees`). */
+  readonly worktreesDir: string;
+  readonly investigationId: string;
+  readonly base: string;
+}
+
+function isLink(file: string): boolean {
+  try {
+    return lstatSync(file).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+function linkNodeModules(root: string, worktree: string): void {
+  const source = path.join(root, "node_modules");
+  const link = path.join(worktree, "node_modules");
+  if (existsSync(source) && !isLink(link) && !existsSync(link)) symlinkSync(source, link, "junction");
+}
+
+/** Removes only the link, never what it points at. */
+function unlinkNodeModules(worktree: string): void {
+  const link = path.join(worktree, "node_modules");
+  if (!isLink(link)) return;
+  try {
+    unlinkSync(link);
+  } catch {
+    rmdirSync(link);
+  }
+}
+
+async function branchExists(root: string, branch: string): Promise<boolean> {
+  try {
+    await git(root, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Creates the worktree and branch `afterimage/<investigation>`, or reuses them when they exist. */
+export async function ensureWorktree(request: WorktreeRequest): Promise<Worktree> {
+  const branch = `afterimage/${request.investigationId}`;
+  const dir = path.join(request.worktreesDir, request.investigationId);
+  const worktree: Worktree = { path: dir, branch, base: request.base };
+  if (!existsSync(path.join(dir, ".git"))) {
+    mkdirSync(request.worktreesDir, { recursive: true });
+    await git(request.repoRoot, ["worktree", "prune"]);
+    const args = (await branchExists(request.repoRoot, branch))
+      ? ["worktree", "add", dir, branch]
+      : ["worktree", "add", "-b", branch, dir, request.base];
+    await git(request.repoRoot, args);
+  }
+  linkNodeModules(request.repoRoot, dir);
+  return worktree;
+}
+
+/** Throws away uncommitted edits, keeping the commits already made. */
+export async function resetWorktree(worktree: Worktree): Promise<void> {
+  await git(worktree.path, ["reset", "--hard", "HEAD"]);
+  await git(worktree.path, ["clean", "-fd", "-e", "node_modules"]);
+}
+
+/** Puts the branch back on the base revision. */
+export async function resetToBase(worktree: Worktree): Promise<void> {
+  await git(worktree.path, ["reset", "--hard", worktree.base]);
+  await git(worktree.path, ["clean", "-fd", "-e", "node_modules"]);
+}
+
+/** Puts these files back as they were at the base revision. */
+export async function restoreFromBase(worktree: Worktree, files: readonly string[]): Promise<void> {
+  if (files.length > 0) await git(worktree.path, ["checkout", worktree.base, "--", ...files]);
+}
+
+/** Commits every change except the node_modules link. Returns the new commit, or null when nothing changed. */
+export async function commit(worktree: Worktree, message: string): Promise<string | null> {
+  await git(worktree.path, ["add", "-A", "--", ...NOT_NODE_MODULES]);
+  const staged = (await git(worktree.path, ["diff", "--cached", "--name-only"])).trim();
+  if (staged === "") return null;
+  await git(worktree.path, [...IDENTITY, "commit", "--no-verify", "-m", message]);
+  return headRevision(worktree.path);
+}
+
+export interface ChangedFile {
+  readonly status: "A" | "M" | "D";
+  readonly file: string;
+}
+
+function parseNameStatus(text: string): ChangedFile[] {
+  return text
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line): ChangedFile => {
+      const [code = "M", ...rest] = line.split("\t");
+      const status = code.startsWith("A") ? "A" : code.startsWith("D") ? "D" : "M";
+      return { status, file: rest.join("\t") };
+    });
+}
+
+/** Every file the worktree changes relative to its base, committed or not. */
+export async function changedFiles(worktree: Worktree): Promise<ChangedFile[]> {
+  await git(worktree.path, ["add", "-A", "--", ...NOT_NODE_MODULES]);
+  const text = await git(worktree.path, ["diff", "--cached", "--name-status", "--no-renames", worktree.base]);
+  return parseNameStatus(text);
+}
+
+/** The patch from the base revision to the worktree's current state. */
+export async function diff(worktree: Worktree): Promise<string> {
+  await git(worktree.path, ["add", "-A", "--", ...NOT_NODE_MODULES]);
+  return git(worktree.path, ["diff", "--cached", "--no-renames", worktree.base]);
+}
+
+/** Unlinks node_modules first, so removing the worktree can never reach the real dependencies. */
+export async function removeWorktree(root: string, worktree: Worktree): Promise<void> {
+  unlinkNodeModules(worktree.path);
+  await git(root, ["worktree", "remove", "--force", worktree.path]);
+}

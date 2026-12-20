@@ -9,9 +9,14 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\" \"targets/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\" \"targets/**/*.test.ts\"",
+    "night": "node src/cli.ts night",
+    "afterimage": "node src/cli.ts"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@future-agi/omega-core": "1.8.3",
     "@future-agi/omega-memory": "1.8.3",
     "@future-agi/omega-sdk": "1.8.3",

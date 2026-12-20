@@ -1,0 +1,626 @@
+import { execFile } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, defineWorkflow, toolStep } from "@future-agi/omega-core";
+import type { AgentWorkflowRunOutput, AgentWorkflowStreamEvent, ToolDefinition } from "@future-agi/omega-core";
+import type { Finding, Invariant, RepoModel, SourceRef } from "../model/types.ts";
+import { buildBrief, buildRetryBrief, testArguments } from "./brief.ts";
+import type { QualityGate, GateResult } from "./gate.ts";
+import { runLab } from "./lab.ts";
+import type { Ledger } from "./ledger.ts";
+import type { Crew } from "./mailbox.ts";
+import { addsRegressionTest, protectedChanges, repairStatus } from "./status.ts";
+import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
+import type { RunStore } from "./store.ts";
+import { childEnvironment } from "./tirion.ts";
+import type { Repairer, RepairResult } from "./tirion.ts";
+import { STAGES } from "./types.ts";
+import type {
+  AttemptRecord,
+  AttemptStatus,
+  Clock,
+  Halt,
+  InvestigationState,
+  JsonValue,
+  RecordKind,
+  RepairStatus,
+  Role,
+  Stage,
+  StageResult,
+} from "./types.ts";
+import { candidateKey, experimentKey, findingRef, replayHeldOut } from "./verify.ts";
+import {
+  changedFiles,
+  commit,
+  diff,
+  ensureWorktree,
+  headRevision,
+  resetWorktree,
+  restoreFromBase,
+} from "./worktree.ts";
+import type { Worktree } from "./worktree.ts";
+
+/** The first attempt plus two further ones, each fed the evidence of the failure before it. */
+export const MAX_ATTEMPTS = 3;
+const TEST_TIMEOUT_MS = 5 * 60 * 1000;
+const MAX_EVIDENCE_CHARS = 6000;
+
+type CheckedStage = "test" | "gate" | "replay";
+const PIPELINE: readonly CheckedStage[] = ["test", "gate", "replay"];
+const HALT_FOR: Record<CheckedStage, Halt> = {
+  test: "tests-failed",
+  gate: "gate-failed",
+  replay: "replay-failed",
+};
+
+/** Who hands the work to whom at each stage. The receiver does the stage. */
+const ROUTES: Record<Stage, { readonly from: Role; readonly to: Role }> = {
+  reproduce: { from: "experimenter", to: "investigator" },
+  diagnose: { from: "investigator", to: "analyst" },
+  delegate: { from: "analyst", to: "repairer" },
+  test: { from: "repairer", to: "verifier" },
+  gate: { from: "verifier", to: "auditor" },
+  replay: { from: "auditor", to: "verifier" },
+  settle: { from: "verifier", to: "auditor" },
+};
+
+export interface InvestigationDeps {
+  readonly runDir: string;
+  readonly store: RunStore;
+  readonly ledger: Ledger;
+  readonly crew: Crew;
+  readonly repairer: Repairer;
+  readonly gate: QualityGate;
+  readonly clock: Clock;
+  readonly model: RepoModel;
+  readonly repoRoot: string;
+  /** The target's directory, repo-relative with forward slashes. */
+  readonly targetDir: string;
+  readonly worktreesDir: string;
+  /** The revision the findings were made at; new worktrees branch from it. */
+  readonly targetRevision: string;
+  /** Candidates per scenario in the held-out replay. */
+  readonly replayBudget: number;
+  readonly repairTimeoutSeconds: number;
+}
+
+export interface InvestigationResult {
+  readonly id: string;
+  readonly repair: RepairStatus;
+  readonly deferred: boolean;
+}
+
+type StepResult = { readonly stage: string; readonly note: string };
+
+function initialState(finding: Finding, baseRevision: string): InvestigationState {
+  return {
+    id: finding.id,
+    findingId: finding.id,
+    baseRevision,
+    stage: "reproduce",
+    completedStages: [],
+    repair: "none",
+    attempts: [],
+    results: {},
+    candidate: null,
+    head: null,
+    halted: null,
+    deferredUntil: null,
+    failures: 0,
+    finished: false,
+    checkpoint: null,
+  };
+}
+
+function tail(text: string): string {
+  return text.length > MAX_EVIDENCE_CHARS ? `...${text.slice(-MAX_EVIDENCE_CHARS)}` : text;
+}
+
+/** The event type of the delivery at which the finding's first violation happened. */
+export function responsibleEventType(finding: Finding): string {
+  const seq = finding.minimal.violations[0]?.deliverySeq;
+  const delivery = seq === undefined ? finding.history.deliveries.at(-1) : finding.history.deliveries[seq];
+  return delivery?.event.type ?? "unknown";
+}
+
+/** The invariant's own evidence, then the handlers of the responsible event type, then the others in the history. */
+export function sourceRefsFor(finding: Finding, model: RepoModel): SourceRef[] {
+  const responsible = responsibleEventType(finding);
+  const others = finding.history.deliveries.map((delivery) => delivery.event.type);
+  const order = [responsible, ...others.filter((type) => type !== responsible)];
+  const handlers = order.flatMap((type) => model.handlers.filter((handler) => handler.eventType === type));
+  return [...finding.refs, ...handlers.map((handler) => handler.ref)];
+}
+
+interface TestRun {
+  readonly code: number;
+  readonly output: string;
+}
+
+function runNodeTests(worktree: Worktree, targetDir: string): Promise<TestRun> {
+  const options = {
+    cwd: worktree.path,
+    env: childEnvironment(process.env),
+    timeout: TEST_TIMEOUT_MS,
+    windowsHide: true,
+    maxBuffer: 32 * 1024 * 1024,
+  };
+  return new Promise((resolve) => {
+    execFile(process.execPath, testArguments(targetDir), options, (error, stdout, stderr) => {
+      const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
+      resolve({ code, output: `${stdout}${stderr}` });
+    });
+  });
+}
+
+function describeGate(result: GateResult): string {
+  if (result.status === "unavailable") return result.reason;
+  const failing = result.conditions.filter((condition) => condition.status === "ERROR");
+  const conditions = failing.map((c) => `- ${c.metric}: ${c.actual ?? "?"} (threshold ${c.threshold ?? "?"})`);
+  const issues = result.issues.map((i) => `- ${i.severity} ${i.rule} ${i.component}:${i.line ?? "?"} ${i.message}`);
+  return [`quality gate ${result.status}`, ...conditions, ...issues].join("\n");
+}
+
+/** One investigation: the seven steps of the Omega workflow and the state each leaves behind. */
+export class InvestigationRun {
+  readonly #deps: InvestigationDeps;
+  readonly #finding: Finding;
+  readonly #worktree: Worktree;
+  #stage: Stage = "reproduce";
+  #refs: string[] = [];
+
+  private constructor(deps: InvestigationDeps, finding: Finding, worktree: Worktree) {
+    this.#deps = deps;
+    this.#finding = finding;
+    this.#worktree = worktree;
+  }
+
+  static async create(deps: InvestigationDeps, finding: Finding): Promise<InvestigationRun> {
+    deps.store.update((state) => {
+      state.findings[finding.id] = finding;
+      state.investigations[finding.id] ??= initialState(finding, deps.targetRevision);
+    });
+    const inv = deps.store.state.investigations[finding.id];
+    const worktree = await ensureWorktree({
+      repoRoot: deps.repoRoot,
+      worktreesDir: deps.worktreesDir,
+      investigationId: finding.id,
+      base: inv?.baseRevision ?? deps.targetRevision,
+    });
+    return new InvestigationRun(deps, finding, worktree);
+  }
+
+  get #inv(): InvestigationState {
+    const inv = this.#deps.store.state.investigations[this.#finding.id];
+    if (inv === undefined) throw new Error(`no state for investigation ${this.#finding.id}`);
+    return inv;
+  }
+
+  get worktree(): Worktree {
+    return this.#worktree;
+  }
+
+  #save(change: (inv: InvestigationState) => void): void {
+    this.#deps.store.update(() => change(this.#inv));
+  }
+
+  #now(): string {
+    return this.#deps.clock().toISOString();
+  }
+
+  #log(kind: RecordKind, message: string, data?: JsonValue): void {
+    const record = this.#deps.ledger.append({
+      kind,
+      message,
+      investigationId: this.#finding.id,
+      stage: this.#stage,
+      role: ROUTES[this.#stage].to,
+      ...(data === undefined ? {} : { data }),
+    });
+    this.#refs.push(record.hash);
+  }
+
+  #evidence(name: string): string {
+    const dir = path.join(this.#deps.runDir, "evidence", this.#finding.id);
+    mkdirSync(dir, { recursive: true });
+    return path.join(dir, name);
+  }
+
+  #targetFile(root: string): string {
+    return path.join(root, this.#deps.targetDir, "afterimage.target.ts");
+  }
+
+  #invariant(): Invariant | null {
+    const id = this.#finding.invariantId;
+    return this.#deps.store.state.invariants.find((invariant) => invariant.id === id) ?? null;
+  }
+
+  #brief(): string {
+    return buildBrief({
+      finding: this.#finding,
+      invariant: this.#invariant(),
+      sourceRefs: sourceRefsFor(this.#finding, this.#deps.model),
+      targetDir: this.#deps.targetDir,
+    });
+  }
+
+  #halt(reason: Halt): void {
+    this.#save((inv) => {
+      inv.halted = reason;
+      inv.repair = repairStatus(inv);
+    });
+  }
+
+  /** Runs the investigation to its end, or resumes it from the checkpoint a killed process left. */
+  async execute(): Promise<InvestigationResult> {
+    const inv = this.#inv;
+    if (!inv.finished) {
+      this.#prepareRun();
+      const output = await this.#runWorkflow();
+      if (output.status !== "succeeded") throw new Error(this.#failureOf(output));
+    }
+    return { id: inv.id, repair: inv.repair, deferred: inv.halted === "deferred" };
+  }
+
+  /** A deferred investigation starts its workflow afresh; every completed stage is skipped by its own record. */
+  #prepareRun(): void {
+    if (this.#inv.halted !== "deferred") return;
+    this.#save((inv) => {
+      inv.halted = null;
+      inv.deferredUntil = null;
+      inv.checkpoint = null;
+      inv.completedStages = inv.completedStages.filter((stage) => stage !== "settle");
+    });
+  }
+
+  #failureOf(output: AgentWorkflowRunOutput): string {
+    const failed = output.steps.find((step) => step.status === "failed");
+    return `investigation ${this.#finding.id} ended ${output.status}${failed?.error === undefined ? "" : `: ${failed.error}`}`;
+  }
+
+  async #runWorkflow(): Promise<AgentWorkflowRunOutput> {
+    const registry = new ToolRegistry();
+    const steps = STAGES.map((name) => {
+      const tool = this.#tool(name);
+      registry.register(tool);
+      return toolStep(name, tool, { input: { investigationId: this.#finding.id } });
+    });
+    const { workflow } = defineWorkflow({ id: "afterimage-investigation", name: "afterimage investigation", steps });
+    const runner = new AgentWorkflowRunner({
+      runtime: new OmegaRuntime({ tools: registry }),
+      journal: false,
+      onEvent: (event) => this.#onEvent(event),
+    });
+    const input = { input: { investigationId: this.#finding.id } };
+    const { checkpoint } = this.#inv;
+    if (checkpoint !== null && checkpoint.phase !== "finished") {
+      this.#deps.ledger.append({
+        kind: "system",
+        message: `resuming from checkpoint ${checkpoint.superstep} (${checkpoint.phase})`,
+        investigationId: this.#finding.id,
+      });
+      return runner.resume(workflow, input, { checkpoint });
+    }
+    return runner.run(workflow, input);
+  }
+
+  /** Every checkpoint is saved before the next step starts: the runner awaits this handler. */
+  #onEvent(event: AgentWorkflowStreamEvent): void {
+    const { checkpoint } = event;
+    if (event.kind !== "workflow.checkpointed" || checkpoint === undefined) return;
+    this.#save((inv) => {
+      inv.checkpoint = checkpoint;
+    });
+  }
+
+  #tool(name: Stage): ToolDefinition {
+    return {
+      name,
+      description: `AFTERIMAGE investigation step ${name}`,
+      inputSchema: { type: "object", properties: {}, additionalProperties: true },
+      execute: async (): Promise<StepResult> => this.#step(name),
+    };
+  }
+
+  /** Wraps a stage in its mailbox handoff, ledger records and skip rules. */
+  async #step(name: Stage): Promise<StepResult> {
+    const inv = this.#inv;
+    if (inv.completedStages.includes(name)) return { stage: name, note: "already complete" };
+    if (inv.halted !== null && name !== "settle") return { stage: name, note: `skipped: ${inv.halted}` };
+    const route = ROUTES[name];
+    this.#stage = name;
+    this.#refs = [];
+    this.#save(() => {
+      inv.stage = name;
+    });
+    const id = await this.#deps.crew.send({
+      investigationId: inv.id,
+      stage: name,
+      from: route.from,
+      to: route.to,
+      content: `${name}: ${this.#finding.title}`,
+    });
+    await this.#deps.crew.claim(id, route.to);
+    this.#log("system", "step started");
+    const note = await this.#body(name);
+    this.#log("system", `step finished: ${note}`);
+    await this.#deps.crew.acknowledge(id, route.to, note, this.#refs);
+    if (inv.halted !== "deferred") {
+      this.#save(() => {
+        inv.completedStages.push(name);
+      });
+    }
+    return { stage: name, note };
+  }
+
+  #body(name: Stage): Promise<string> {
+    switch (name) {
+      case "reproduce":
+        return this.#reproduce();
+      case "diagnose":
+        return this.#diagnose();
+      case "delegate":
+        return this.#delegate();
+      case "test":
+      case "gate":
+      case "replay":
+        return this.#verifyUpTo(name);
+      case "settle":
+        return this.#settle();
+    }
+  }
+
+  async #reproduce(): Promise<string> {
+    const { candidate } = this.#inv;
+    if (candidate !== null) return "reproduction already recorded";
+    const result = await runLab<"reproduce">({
+      command: "reproduce",
+      targetFile: this.#targetFile(this.#deps.repoRoot),
+      invariants: this.#deps.store.state.invariants,
+      finding: findingRef(this.#finding),
+    });
+    const counts = `${result.matched}/${result.attempted}`;
+    this.#log("fact", `the minimal history reproduced ${counts} times`, { reproduced: result.reproduced, violated: [...result.violated] });
+    if (!result.reproduced || result.candidate === null) {
+      this.#halt("not-reproduced");
+      return `not reproduced (${counts})`;
+    }
+    const found = result.candidate;
+    const key = experimentKey(this.#deps.targetRevision, this.#finding.minimal.scenarioId, candidateKey(found));
+    this.#deps.store.update((state) => {
+      const inv = state.investigations[this.#finding.id];
+      if (inv !== undefined) inv.candidate = found;
+      if (!state.experiments.includes(key)) state.experiments.push(key);
+    });
+    return `reproduced ${counts}`;
+  }
+
+  async #diagnose(): Promise<string> {
+    const brief = this.#brief();
+    const type = responsibleEventType(this.#finding);
+    writeJsonAtomic(this.#evidence("finding.json"), this.#finding);
+    writeFileAtomic(this.#evidence("brief.md"), brief);
+    const handlers = this.#deps.model.handlers.filter((handler) => handler.eventType === type);
+    const where = handlers.map((handler) => `${handler.ref.file}:${handler.ref.line}`);
+    this.#log("inference", `the violation happens while handling ${type}`, { handlers: where });
+    this.#log("hypothesis", `the cause lies in the handler of ${type}; a repair must hold in other histories too`);
+    return `responsible event type ${type}; brief of ${brief.length} characters`;
+  }
+
+  async #delegate(): Promise<string> {
+    if (this.#inv.attempts.some((attempt) => attempt.status === "committed")) {
+      return "a repair is already committed";
+    }
+    const outcome = await this.#attempt(this.#brief());
+    return `attempt ${this.#inv.attempts.length}: ${outcome}`;
+  }
+
+  /** Starts an attempt, or restarts the one a killed process left running, in a reset worktree. */
+  async #beginAttempt(): Promise<AttemptRecord> {
+    const last = this.#inv.attempts.at(-1);
+    if (last?.status === "running") {
+      await resetWorktree(this.#worktree);
+      this.#save(() => {
+        last.startedAt = this.#now();
+        last.note = "restarted after an interruption";
+      });
+      this.#log("system", `attempt ${last.n} restarted in a reset worktree`);
+      return last;
+    }
+    const record: AttemptRecord = {
+      n: this.#inv.attempts.length + 1,
+      startedAt: this.#now(),
+      status: "running",
+      commit: null,
+      sessionId: null,
+      note: "",
+    };
+    this.#save((inv) => {
+      inv.attempts.push(record);
+    });
+    return record;
+  }
+
+  #settleAttempt(record: AttemptRecord, status: AttemptStatus, note: string, commitId: string | null = null): AttemptStatus {
+    this.#save((inv) => {
+      record.status = status;
+      record.note = note;
+      record.commit = commitId;
+      if (commitId !== null) inv.head = commitId;
+    });
+    return status;
+  }
+
+  async #attempt(task: string): Promise<AttemptStatus> {
+    const record = await this.#beginAttempt();
+    this.#log("system", `attempt ${record.n}: handing the task to the repairer`);
+    const result = await this.#deps.repairer.repair({
+      task,
+      worktree: this.#worktree.path,
+      timeoutSeconds: this.#deps.repairTimeoutSeconds,
+    });
+    this.#recordRepairer(record, result);
+    if (result.status === "deferred") {
+      this.#halt("deferred");
+      return this.#settleAttempt(record, "deferred", result.outcome);
+    }
+    if (result.status === "failed") {
+      this.#halt("repairer-failed");
+      return this.#settleAttempt(record, "failed", result.outcome);
+    }
+    const status = await this.#commitAttempt(record);
+    if (status === "no-change") this.#halt("no-change");
+    return status;
+  }
+
+  #recordRepairer(record: AttemptRecord, result: RepairResult): void {
+    const file = this.#evidence("tirion.json");
+    const previous: unknown = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
+    const history = Array.isArray(previous) ? previous : [];
+    writeJsonAtomic(file, [...history, { attempt: record.n, at: this.#now(), ...result }]);
+    this.#save(() => {
+      record.sessionId = result.sessionId;
+    });
+    this.#log("fact", `repairer ${result.status}: ${result.outcome}`, { sessionId: result.sessionId, exitCode: result.exitCode });
+    if (result.finalText !== "") this.#log("hypothesis", `the repairer reports: ${result.finalText.slice(0, 500)}`);
+  }
+
+  /** Reverts forbidden edits, then commits what is left. */
+  async #commitAttempt(record: AttemptRecord): Promise<AttemptStatus> {
+    const forbidden = protectedChanges(await changedFiles(this.#worktree));
+    if (forbidden.length > 0) {
+      await restoreFromBase(this.#worktree, forbidden.map((change) => change.file));
+      this.#log("fact", `restored files the brief forbids touching: ${forbidden.map((change) => change.file).join(", ")}`);
+    }
+    this.#save((inv) => {
+      inv.repair = "proposed";
+    });
+    const made = await commit(this.#worktree, `AFTERIMAGE repair for ${this.#finding.id}, attempt ${record.n}`);
+    if (made === null) return this.#settleAttempt(record, "no-change", "the repairer changed nothing new");
+    writeFileAtomic(this.#evidence("diff.patch"), await diff(this.#worktree));
+    this.#settleAttempt(record, "committed", `committed ${made.slice(0, 12)}`, made);
+    this.#save((inv) => {
+      inv.repair = repairStatus(inv);
+    });
+    this.#log("fact", `committed ${made} on ${this.#worktree.branch}`);
+    return "committed";
+  }
+
+  #canRetry(): boolean {
+    return this.#inv.attempts.filter((attempt) => attempt.status !== "deferred").length < MAX_ATTEMPTS;
+  }
+
+  /**
+   * Checks the repair through `upTo`, returning evidence to the repairer for each failure while
+   * attempts remain. A new commit makes earlier results stale, so earlier stages run again.
+   */
+  async #verifyUpTo(upTo: CheckedStage): Promise<string> {
+    for (;;) {
+      const failure = await this.#firstFailure(upTo);
+      if (failure === null) return this.#summaryOf(upTo);
+      if (!this.#canRetry()) {
+        this.#halt(HALT_FOR[failure.stage]);
+        return `${failure.stage} failed after ${this.#inv.attempts.length} attempts`;
+      }
+      const brief = buildRetryBrief(this.#brief(), failure.stage, failure.result.summary);
+      if ((await this.#attempt(brief)) !== "committed") return `${failure.stage} failed and the retry produced no usable change`;
+    }
+  }
+
+  #summaryOf(stage: CheckedStage): string {
+    return this.#inv.results[stage]?.summary.split("\n")[0] ?? `${stage} done`;
+  }
+
+  async #firstFailure(upTo: CheckedStage): Promise<{ stage: CheckedStage; result: StageResult } | null> {
+    for (const stage of PIPELINE.slice(0, PIPELINE.indexOf(upTo) + 1)) {
+      const result = await this.#check(stage);
+      if (result.status === "failed") return { stage, result };
+    }
+    return null;
+  }
+
+  /** Runs one check for the branch's current commit, or returns the result already saved for it. */
+  async #check(stage: CheckedStage): Promise<StageResult> {
+    const { head, results } = this.#inv;
+    if (head === null) throw new Error("there is no committed repair to check");
+    const saved = results[stage];
+    if (saved?.commit === head) return saved;
+    const result = await this.#runCheck(stage, head);
+    this.#save((inv) => {
+      inv.results[stage] = result;
+      inv.repair = repairStatus(inv);
+    });
+    this.#log("fact", `${stage} ${result.status} for ${head.slice(0, 12)}`);
+    return result;
+  }
+
+  #runCheck(stage: CheckedStage, head: string): Promise<StageResult> {
+    switch (stage) {
+      case "test":
+        return this.#runTests(head);
+      case "gate":
+        return this.#runGate(head);
+      case "replay":
+        return this.#runReplay(head);
+    }
+  }
+
+  async #runTests(head: string): Promise<StageResult> {
+    if (!addsRegressionTest(await changedFiles(this.#worktree))) {
+      return { commit: head, status: "failed", summary: "No regression test was added. Add a new *.test.ts file that fails without your change." };
+    }
+    const run = await runNodeTests(this.#worktree, this.#deps.targetDir);
+    appendFileSync(this.#evidence("tests.txt"), `== commit ${head}, exit code ${run.code} ==\n${run.output}\n`);
+    return run.code === 0
+      ? { commit: head, status: "passed", summary: "all tests passed" }
+      : { commit: head, status: "failed", summary: `tests failed with exit code ${run.code}\n${tail(run.output)}` };
+  }
+
+  async #runGate(head: string): Promise<StageResult> {
+    const result = await this.#deps.gate.check({
+      worktree: this.#worktree,
+      investigationId: this.#finding.id,
+      title: `AFTERIMAGE: ${this.#finding.title}`,
+    });
+    writeJsonAtomic(this.#evidence("gate.json"), result);
+    return { commit: head, status: result.status === "passed" ? "passed" : result.status, summary: describeGate(result) };
+  }
+
+  /** Replays the neighbourhood of every scenario. The evidence returned to the repairer never lists those histories. */
+  async #runReplay(head: string): Promise<StageResult> {
+    const { candidate } = this.#inv;
+    if (candidate === null) throw new Error("the finding was never reproduced");
+    const report = await replayHeldOut({
+      baselineFile: this.#targetFile(this.#deps.repoRoot),
+      patchedFile: this.#targetFile(this.#worktree.path),
+      invariants: this.#deps.store.state.invariants,
+      scenarioId: this.#finding.minimal.scenarioId,
+      candidate,
+      invariantId: this.#finding.invariantId,
+      budget: this.#deps.replayBudget,
+    });
+    writeJsonAtomic(this.#evidence("replay.json"), report);
+    this.#log("fact", `held-out replay ran ${report.heldOut} histories and ${report.passed ? "found no problem" : `found ${report.failures.length} problems`}`);
+    return report.passed
+      ? { commit: head, status: "passed", summary: `${report.heldOut} held-out histories held` }
+      : { commit: head, status: "failed", summary: `Other histories, which are not shown, still break the invariant or diverge (${report.failures.length} checks failed in ${report.heldOut} histories). Fix the cause, not this one history.` };
+  }
+
+  async #settle(): Promise<string> {
+    const status = repairStatus(this.#inv);
+    if (this.#inv.head !== null) writeFileAtomic(this.#evidence("diff.patch"), await diff(this.#worktree));
+    this.#log("verdict", `repair ${status}`, { status, attempts: this.#inv.attempts.length });
+    const deferred = status === "deferred";
+    this.#save((inv) => {
+      inv.repair = status;
+      inv.finished = !deferred;
+      inv.stage = deferred ? inv.stage : "done";
+    });
+    if (this.#inv.head !== null) this.#log("fact", `the branch ${this.#worktree.branch} stays for a person to review`, { head: await headRevision(this.#worktree.path) });
+    return `repair ${status}`;
+  }
+}
+
+export function runInvestigation(deps: InvestigationDeps, finding: Finding): Promise<InvestigationResult> {
+  return InvestigationRun.create(deps, finding).then((run) => run.execute());
+}
