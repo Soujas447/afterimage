@@ -10,7 +10,7 @@ export function registerReturns({ bus, store, gateways }: Market): void {
   /** The parcel came back: refund the buyer. */
   bus.on("return.received", ({ payload }) => {
     const itemReturn = store.itemReturns.get(payload.returnId);
-    if (!itemReturn || itemReturn.status === "received") return;
+    if (!itemReturn || itemReturn.status !== "requested") return;
     itemReturn.status = "received";
     store.itemReturns.save(itemReturn);
     gateways.card.refund(itemReturn.id, itemReturn.amount);
