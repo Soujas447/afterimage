@@ -9,6 +9,7 @@ import type { RunSnapshot } from "./run.ts";
 import { renderToolUse, toolUse } from "./tools.ts";
 import type { ToolUse } from "./tools.ts";
 import { asSentence, currentResult, repairWords } from "./words.ts";
+import type { CheckName } from "./words.ts";
 
 /** One statement in the report. `refs` are the ledger hashes that support it. */
 export interface Claim {
@@ -82,8 +83,8 @@ function verdictRecord(ctx: Context, id: string, message?: string): LedgerRecord
   );
 }
 
-/** The last record of a check (`test`, `gate` or `replay`) for an investigation. */
-function checkRecord(ctx: Context, id: string, stage: keyof typeof STAGE_NAMES): LedgerRecord | undefined {
+/** The last record of a check (`test`, `gate`, `replay` or `challenge`) for an investigation. */
+function checkRecord(ctx: Context, id: string, stage: CheckName): LedgerRecord | undefined {
   return lastRecord(ctx.records, (r) => r.investigationId === id && r.message.startsWith(`${stage} `));
 }
 
@@ -137,12 +138,15 @@ function needsPerson(ctx: Context): Claim[] {
 function verifiedClaim(ctx: Context, inv: InvestigationState): Claim {
   const title = titleOf(ctx, inv.findingId);
   const replay = currentResult(inv, "replay")?.summary ?? "not recorded";
-  const text = `"${title}": tests passed, the SonarQube gate passed, and held-out replay says: ${replay}.`;
+  const critic = currentResult(inv, "challenge");
+  const reviewed = critic?.status === "passed" ? ` A second agent tried to break it: ${critic.summary}.` : "";
+  const text = `"${title}": tests passed, the SonarQube gate passed, and held-out replay says: ${replay}.${reviewed}`;
   const refs = hashes(
     verdictRecord(ctx, inv.id, "repair verified"),
     checkRecord(ctx, inv.id, "test"),
     checkRecord(ctx, inv.id, "gate"),
     checkRecord(ctx, inv.id, "replay"),
+    ...(reviewed === "" ? [] : [checkRecord(ctx, inv.id, "challenge")]),
   );
   return claim(text, refs, inv.id);
 }
@@ -201,7 +205,9 @@ function neverRanFor(ctx: Context, inv: InvestigationState): Claim[] {
     return inv.finished ? [claim(text, hashes(verdictRecord(ctx, inv.id) ?? lastOf(ctx, inv.id)), inv.id)] : [];
   }
   const stages = ["test", "gate", "replay"] as const;
-  return stages.flatMap((stage) => {
+  const critic = currentResult(inv, "challenge");
+  const unreviewed = critic?.status === "unavailable" ? [claim(`No critic reviewed the repair of "${title}": ${critic.summary}.`, hashes(checkRecord(ctx, inv.id, "challenge")), inv.id)] : [];
+  const missing = stages.flatMap((stage) => {
     const result = currentResult(inv, stage);
     if (result?.status === "unavailable") {
       return [claim(`SonarQube did not run for "${title}": ${result.summary}`, hashes(checkRecord(ctx, inv.id, stage)), inv.id)];
@@ -209,6 +215,7 @@ function neverRanFor(ctx: Context, inv: InvestigationState): Claim[] {
     if (result !== undefined) return [];
     return [claim(`${STAGE_NAMES[stage]} never ran for "${title}".`, hashes(lastOf(ctx, inv.id)), inv.id)];
   });
+  return [...missing, ...unreviewed];
 }
 
 function unexercised(ctx: Context): Claim[] {

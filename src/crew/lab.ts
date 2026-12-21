@@ -68,7 +68,18 @@ export interface ExtraHistory {
   readonly candidate: Candidate;
 }
 
+export interface ScenarioOutline {
+  readonly id: string;
+  /** The scenario's events in their normal order, with the outside effects each one's handler performs. */
+  readonly events: readonly { readonly id: string; readonly type: string; readonly effects: number }[];
+}
+
+export interface OutlineResult {
+  readonly scenarios: readonly ScenarioOutline[];
+}
+
 export type LabRequest =
+  | { readonly command: "outline"; readonly targetFile: string }
   | {
       readonly command: "explore";
       readonly targetFile: string;
@@ -91,6 +102,7 @@ export type LabRequest =
     };
 
 export interface LabResults {
+  readonly outline: OutlineResult;
   readonly explore: ExploreResult;
   readonly reproduce: ReproduceResult;
   readonly neighbourhood: NeighbourhoodResult;

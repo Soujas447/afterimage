@@ -26,7 +26,7 @@ type Repair = InvestigationState & { readonly head: string };
 
 function verifiedRepairs(deps: InvestigationDeps): Repair[] {
   return Object.values(deps.store.state.investigations).filter(
-    (inv): inv is Repair => inv.repair === "verified" && inv.head !== null && inv.baseRevision === deps.targetRevision,
+    (inv): inv is Repair => inv.finished && inv.repair === "verified" && inv.head !== null && inv.baseRevision === deps.targetRevision,
   );
 }
 

@@ -12,6 +12,7 @@ const STEP_LABELS = {
   "tests passed": "Tests",
   "gate passed": "SonarQube",
   "replay passed": "Replay",
+  "critic answered": "Critic",
   verified: "Verified",
 };
 
@@ -101,7 +102,7 @@ export function attemptCards(commits) {
         "li",
         { class: "attempt-card" },
         h("span", { class: "attempt-head" }, h("strong", null, `#${attempt.n}`), h("span", { class: "mono quiet", title: attempt.commit }, `${attempt.commit.slice(0, 8)} \u00b7 ${clock(attempt.at)}`)),
-        h("span", { class: "chips" }, chip("Tests", attempt.tests), chip("SonarQube", attempt.gate), chip("Replay", attempt.replay)),
+        h("span", { class: "chips" }, chip("Tests", attempt.tests), chip("SonarQube", attempt.gate), chip("Replay", attempt.replay), attempt.critic === "not run" ? null : chip("Critic", attempt.critic)),
         replayBar(attempt.replayDetail),
       ),
     ),

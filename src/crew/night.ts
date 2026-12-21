@@ -40,6 +40,8 @@ export interface NightOptions {
   readonly runDir: string;
   readonly clock: Clock;
   readonly repairer: Repairer;
+  /** Tries to break each repair. It proposes histories; the lab decides. */
+  readonly critic?: Repairer;
   readonly gate: QualityGate;
   /** Tirion's secret scanner and session export, handed to every investigation. */
   readonly tools?: TirionTools;
@@ -177,6 +179,7 @@ class Night {
       targetRevision: store.state.targetRevision,
       replayBudget: options.replayBudget ?? 120,
       repairTimeoutSeconds: options.repairTimeoutSeconds ?? 1800,
+      ...(options.critic === undefined ? {} : { critic: options.critic }),
       ...(options.tools === undefined ? {} : { tools: options.tools }),
     };
   }

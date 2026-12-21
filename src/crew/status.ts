@@ -5,7 +5,7 @@ import type { InvestigationState, RepairStatus, StageResult } from "./types.ts";
 /**
  * Where a repair stands, derived only from what has been checked for the branch's current commit.
  * `verified` needs a passed gate and a passed replay: an unavailable gate tops out at
- * `replay-passed-gate-unavailable`.
+ * `replay-passed-gate-unavailable`. An objection of the critic that the lab confirmed takes either away.
  */
 export function repairStatus(inv: Pick<InvestigationState, "halted" | "head" | "results">): RepairStatus {
   const { halted, head, results } = inv;
@@ -22,6 +22,7 @@ export function repairStatus(inv: Pick<InvestigationState, "halted" | "head" | "
   if (gate.status === "failed") return "gate-failed";
   if (replay === undefined) return gate.status === "passed" ? "gate-passed" : "tests-passed";
   if (replay.status !== "passed") return "replay-failed";
+  if (current(results.challenge)?.status === "failed") return "objection-upheld";
   return gate.status === "passed" ? "verified" : "replay-passed-gate-unavailable";
 }
 

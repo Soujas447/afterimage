@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addsRegressionTest, protectedChanges, repairStatus } from "./status.ts";
 import type { StageResult } from "./types.ts";
-import { compareRuns } from "./verify.ts";
+import { candidateKey, compareRuns, judgeChallenges } from "./verify.ts";
 import type { NeighbourhoodResult } from "./lab.ts";
 
 const at = (status: StageResult["status"]): StageResult => ({ commit: "c1", status, summary: "" });
@@ -117,4 +117,26 @@ test("a replay that ran no held-out history fails", () => {
     scenarios: [{ scenarioId: "s", nominal: "n", results: [{ key: "orig", violated: [], diverged: false, outcome: "a" }] }],
   };
   assert.equal(compareRuns(only, only, { scenarioId: "s", key: "orig" }, "inv").passed, false);
+});
+
+test("an objection the lab confirmed stops a repair; a critic that found nothing or did not run changes nothing", () => {
+  const checks = { test: at("passed"), gate: at("passed"), replay: at("passed") };
+  const withCritic = (status: StageResult["status"]) => repairStatus({ ...base, results: { ...checks, challenge: at(status) } });
+  assert.equal(withCritic("failed"), "objection-upheld");
+  assert.equal(withCritic("passed"), "verified");
+  assert.equal(withCritic("unavailable"), "verified");
+  assert.equal(repairStatus({ ...base, results: { challenge: at("passed") } }), "applied", "the critic alone proves nothing");
+});
+
+test("a proposed history counts against a repair only when it ran before and after, and only for what the repair got wrong", () => {
+  const challenge = { scenarioId: "s", reason: "r", candidate: { perturbations: [{ type: "crash-before-ack", eventId: "e" }] } } as const;
+  const lab = (violated: string[] | null): NeighbourhoodResult => ({
+    scenarios: [{ scenarioId: "s", nominal: "n", results: violated === null ? [] : [{ key: candidateKey(challenge.candidate), violated, diverged: false, outcome: "o" }] }],
+  });
+  const judge = (before: string[] | null, after: string[] | null) => judgeChallenges(lab(before), lab(after), [challenge], "rule")[0];
+  assert.deepEqual(judge(["rule"], ["rule"])?.problems, ["this history still breaks rule"]);
+  assert.deepEqual(judge([], ["other"])?.problems, ["this history newly breaks other"]);
+  assert.deepEqual(judge(["other"], ["other"])?.problems, [], "another finding's fault is not this repair's");
+  assert.equal(judge(["rule"], null)?.ran, false);
+  assert.equal(judge(null, ["rule"])?.ran, false);
 });

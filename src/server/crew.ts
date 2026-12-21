@@ -34,7 +34,9 @@ export interface CrewView {
   readonly handoffs: readonly Handoff[];
 }
 
-const ROLES = ["cartographer", "analyst", "experimenter", "investigator", "repairer", "verifier", "auditor"];
+const ROLES = ["cartographer", "analyst", "experimenter", "investigator", "repairer", "verifier", "critic", "auditor"];
+/** Joined the crew after the first runs were published: listed only in runs it worked in. */
+const LATER_ROLES = new Set(["critic"]);
 
 function nameOf(endpoint: unknown): string {
   return asText(asRecord(endpoint)["name"]);
@@ -69,7 +71,7 @@ function summarise(handoffs: readonly Handoff[]): RoleSummary[] {
     name,
     sent: handoffs.filter((handoff) => handoff.from === name).length,
     handled: handoffs.filter((handoff) => handoff.to === name && handoff.handledAt !== null).length,
-  }));
+  })).filter((role) => !LATER_ROLES.has(role.name) || role.sent + role.handled > 0);
 }
 
 function readJson(text: string): Record<string, unknown> {

@@ -29,6 +29,11 @@ const MINIMAL_ONLY_FIX = [
   '    if (store.refunds.get(refundId)?.status !== "requested") gateways.payments.refund(orderId, amount);',
   "    store.refunds.save(refund);",
 ].join("\n");
+/** Right for every duplicate, wrong when the handler stops between the gateway call and the save. */
+const DUPLICATES_ONLY_FIX = [
+  "    if (store.refunds.get(refundId) === undefined) gateways.payments.refund(orderId, amount);",
+  "    store.refunds.save(refund);",
+].join("\n");
 const REGRESSION_TEST =
   'import assert from "node:assert/strict";\nimport { test } from "node:test";\ntest("regression placeholder", () => assert.ok(true));\n';
 const CLOCK = () => new Date("2026-01-01T00:00:00.000Z");
@@ -36,12 +41,18 @@ const CLOCK = () => new Date("2026-01-01T00:00:00.000Z");
 export type DoubleMode =
   | "fixes-the-cause"
   | "fixes-only-the-minimal-history"
+  | "fixes-only-duplicates"
   | "hangs"
   | "usage-limit"
   /** Edits correctly, then a refused command ends the session: what the first live run showed. */
   | "fixes-then-permission-fail"
   /** A refused command ends the first session before any edit; the second fixes the cause. */
   | "permission-fail-then-fixes";
+
+const PARTIAL_FIXES: Partial<Record<DoubleMode, string>> = {
+  "fixes-only-the-minimal-history": MINIMAL_ONLY_FIX,
+  "fixes-only-duplicates": DUPLICATES_ONLY_FIX,
+};
 
 /** A stand-in for Tirion that edits the storefront refund handler in a worktree. TEST DOUBLE. */
 export class TestDoubleRepairer implements Repairer {
@@ -67,7 +78,7 @@ export class TestDoubleRepairer implements Repairer {
       await new Promise<never>(() => undefined);
     }
     const handler = path.join(request.worktree, "targets", "storefront", "src", "handlers", "refunds.ts");
-    const fix = this.#mode === "fixes-only-the-minimal-history" ? MINIMAL_ONLY_FIX : CAUSE_FIX;
+    const fix = PARTIAL_FIXES[this.#mode] ?? CAUSE_FIX;
     const source = readFileSync(handler, "utf8").replaceAll("\r\n", "\n");
     if (source.includes(fix)) return done("completed");
     if (!source.includes(REFUND_CALL)) throw new Error("the refund handler no longer looks as the test double expects");

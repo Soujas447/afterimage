@@ -56,12 +56,11 @@ function indexScenario(run: ScenarioRun): Indexed {
 function judgeResult(
   result: HistoryResult,
   before: HistoryResult | undefined,
-  where: string,
+  label: string,
   isOriginal: boolean,
   invariantId: string | null,
 ): string[] {
   const found: string[] = [];
-  const label = isOriginal ? "the original history" : `held-out history ${where}`;
   if (invariantId !== null && result.violated.includes(invariantId)) {
     found.push(`${label} still breaks ${invariantId}`);
   }
@@ -103,8 +102,8 @@ export function compareRuns(
       const isOriginal = run.scenarioId === original.scenarioId && result.key === original.key;
       sawOriginal ||= isOriginal;
       if (!isOriginal) heldOut += 1;
-      const where = `${run.scenarioId} ${result.key}`;
-      failures.push(...judgeResult(result, prior?.byKey.get(result.key), where, isOriginal, invariantId));
+      const label = isOriginal ? "the original history" : `held-out history ${run.scenarioId} ${result.key}`;
+      failures.push(...judgeResult(result, prior?.byKey.get(result.key), label, isOriginal, invariantId));
     }
   }
   if (!sawOriginal) failures.push("the original history was not replayed");
@@ -112,6 +111,44 @@ export function compareRuns(
   const listed = failures.slice(0, MAX_LISTED_FAILURES);
   if (failures.length > listed.length) listed.push(`... and ${failures.length - listed.length} more`);
   return { passed: failures.length === 0, heldOut, failures: listed };
+}
+
+/** A history someone proposes against a repair, and why it should break. */
+export interface Challenge {
+  readonly scenarioId: string;
+  readonly reason: string;
+  readonly candidate: Candidate;
+}
+
+export interface ChallengeOutcome {
+  readonly scenarioId: string;
+  readonly reason: string;
+  readonly perturbations: Candidate["perturbations"];
+  /** False when the history is impossible, or could not be run both before and after the repair. */
+  readonly ran: boolean;
+  /** What the repair gets wrong in it. Empty when the repair held. */
+  readonly problems: readonly string[];
+}
+
+/** Judges each proposed history by the rules of the held-out replay. */
+export function judgeChallenges(
+  baseline: NeighbourhoodResult,
+  patched: NeighbourhoodResult,
+  challenges: readonly Challenge[],
+  invariantId: string | null,
+): ChallengeOutcome[] {
+  const resultIn = (run: NeighbourhoodResult, challenge: Challenge): HistoryResult | undefined =>
+    run.scenarios
+      .find((scenario) => scenario.scenarioId === challenge.scenarioId)
+      ?.results.find((result) => result.key === candidateKey(challenge.candidate));
+  return challenges.map((challenge) => {
+    const { scenarioId, reason, candidate } = challenge;
+    const before = resultIn(baseline, challenge);
+    const after = resultIn(patched, challenge);
+    const ran = before !== undefined && after !== undefined;
+    const problems = ran ? judgeResult(after, before, "this history", false, invariantId) : [];
+    return { scenarioId, reason, perturbations: candidate.perturbations, ran, problems };
+  });
 }
 
 export interface ReplayRequest {
