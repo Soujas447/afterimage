@@ -72,18 +72,46 @@ function summarise(handoffs: readonly Handoff[]): RoleSummary[] {
   }));
 }
 
-/** The crew's handoffs, read from `mailbox.json`, each checked against the ledger it cites. */
+function readJson(text: string): Record<string, unknown> {
+  try {
+    return asRecord(JSON.parse(text));
+  } catch {
+    return {};
+  }
+}
+
+/** The lines of one of the mailbox's side files, oldest first. A torn last line reads as empty. */
+function sideFile(file: string): Record<string, unknown>[] {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8")
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map(readJson);
+}
+
+/**
+ * Every delivery in its latest state. Omega keeps a small mailbox in one file. In a longer run it
+ * moves handled deliveries to `mailbox.json.archive.jsonl` and appends changes to
+ * `mailbox.json.wal.jsonl`. The epoch the base file names is the one it has already absorbed.
+ */
+function deliveriesOf(file: string, mailbox: Record<string, unknown>): unknown[] {
+  const changes = sideFile(`${file}.wal.jsonl`).filter((line) => line["epoch"] !== mailbox["walEpoch"]);
+  const latest = new Map<string, unknown>();
+  const all = [...sideFile(`${file}.archive.jsonl`), ...asList(mailbox["deliveries"]), ...changes.flatMap((line) => asList(line["deliveries"]))];
+  for (const delivery of all) {
+    const { id, threadId } = asRecord(delivery);
+    latest.set(asText(id) || asText(threadId), delivery);
+  }
+  return [...latest.values()];
+}
+
+/** The crew's handoffs, read from the run's Omega mailbox, each checked against the ledger it cites. */
 export function crewView(runDir: string, records: readonly LedgerRecord[]): CrewView {
   const file = path.join(runDir, "mailbox.json");
   if (!existsSync(file)) return { objective: null, roles: summarise([]), handoffs: [] };
-  let mailbox: Record<string, unknown>;
-  try {
-    mailbox = asRecord(JSON.parse(readFileSync(file, "utf8")));
-  } catch {
-    return { objective: null, roles: summarise([]), handoffs: [] };
-  }
+  const mailbox = readJson(readFileSync(file, "utf8"));
   const known = new Set(records.map((record) => record.hash));
-  const handoffs = asList(mailbox["deliveries"])
+  const handoffs = deliveriesOf(file, mailbox)
     .map((delivery) => toHandoff(delivery, known))
     .sort((a, b) => a.sequence - b.sequence);
   const session = asRecord(asList(mailbox["sessions"])[0]);

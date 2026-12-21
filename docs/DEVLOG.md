@@ -71,3 +71,6 @@ Claude Code added a last stage to the night: verified repairs are merged onto on
 
 ## 21 Dec — the combine stage, tried on real branches
 A dry run, not published, combined the twelve repairs Tirion had just made in the marketplace night. The first try merged ten: two pairs of repairs had each added a test file of the same name. Both files are now kept. The second try merged all twelve. The tests passed, 9,960 held-out histories held, and exploring the repaired service (3,451 histories) found no confirmed fault, where the original has twelve. SonarQube was not asked. The dry run also showed that a receipt with a skipped check was described as "every check passed". The receipt itself was right; the ledger line now names what did not run.
+
+## 21 Dec — the crew screen in long runs
+The marketplace night was the first run long enough for Omega to archive handled handoffs, and the crew screen showed none of them: it read only `mailbox.json`. It now reads Omega's archive and write-ahead files too. For that run it shows 89 handoffs, one for each of the 84 stages, 4 exploration rounds and the map, and all 365 ledger records they cite exist. Checks: tsc clean; 223 tests pass.
