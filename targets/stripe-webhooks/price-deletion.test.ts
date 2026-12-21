@@ -14,3 +14,12 @@ test("a delayed price update cannot restore a deleted price", async () => {
   assert.deepEqual(world.rows("prices"), []);
   assert.deepEqual(world.deleted("prices"), ["price_1"]);
 });
+
+test("a delayed price creation cannot restore a deleted price", async () => {
+  const world = new BillingWorld();
+  await world.deliver("product.created", product, 1);
+  await world.deliver("price.deleted", price, 4);
+  await world.deliver("price.created", price, 2);
+  assert.deepEqual(world.rows("prices"), []);
+  assert.deepEqual(world.deleted("prices"), ["price_1"]);
+});
