@@ -80,6 +80,28 @@ test("verified repairs are merged, checked together and get one pull request and
   assert.equal(verifyLedger(path.join(deps.runDir, "ledger.jsonl")).ok, true);
 });
 
+test("two repairs that name their new test file alike are both kept, unchanged", async () => {
+  const { deps } = await oneVerified();
+  const mine = "targets/storefront/src/refund-once.test.ts";
+  await alsoVerified(deps, "finding-b", "targets/storefront/README.md", (text) => `${text}\nNote.\n`);
+  const other = path.join(deps.worktreesDir, "finding-b");
+  writeFileSync(path.join(other, mine), 'import { test } from "node:test";\ntest("the other repair", () => undefined);\n');
+  const worktree = await ensureWorktree({ repoRoot: deps.repoRoot, worktreesDir: deps.worktreesDir, investigationId: "finding-b", base: deps.targetRevision });
+  const head = await commit(worktree, "test of the same name");
+  deps.store.update((state) => {
+    const inv = state.investigations["finding-b"];
+    if (inv !== undefined) inv.head = head;
+  });
+
+  const combined = await combineRepairs(deps);
+  assert.deepEqual(combined.leftOut, []);
+  assert.equal(combined.included.length, 2);
+  const output = readFileSync(path.join(deps.runDir, "evidence", "combined", "tests.txt"), "utf8");
+  assert.match(output, /regression placeholder/);
+  assert.match(output, /the other repair/);
+  assert.match(readFileSync(path.join(deps.runDir, "evidence", "combined", "diff.patch"), "utf8"), /refund-once\.finding-b\.test\.ts/);
+});
+
 test("a combination that breaks the tests is not published", async () => {
   const { deps, gate } = await oneVerified();
   await alsoVerified(deps, "finding-b", `${HANDLERS}/orders.ts`, (text) => text.replace('"order-confirmation"', '"wrong-template"').replace("gateways.payments.charge(orderId, amount);", ""));

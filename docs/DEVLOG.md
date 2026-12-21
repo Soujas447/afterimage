@@ -68,3 +68,6 @@ Ran on f908dc4 against `targets/storefront`, 04:49:31 to 10:49:31 UTC. Killed wi
 
 ## 21 Dec — the repairs together
 Claude Code added a last stage to the night: verified repairs are merged onto one branch, put through all four gates again, and the repaired service is explored for faults the first ones hid (`src/crew/combine.ts`). The report has a section for it and the overview a card. Publishing the first night briefly turned main's SonarQube gate red (22.4% duplicated lines): the exported Tirion transcripts share one page template. They are now zipped in the run folder, and the gate's settings were not touched. Checks: tsc clean; 220 tests pass.
+
+## 21 Dec — the combine stage, tried on real branches
+A dry run, not published, combined the twelve repairs Tirion had just made in the marketplace night. The first try merged ten: two pairs of repairs had each added a test file of the same name. Both files are now kept. The second try merged all twelve. The tests passed, 9,960 held-out histories held, and exploring the repaired service (3,451 histories) found no confirmed fault, where the original has twelve. SonarQube was not asked. The dry run also showed that a receipt with a skipped check was described as "every check passed". The receipt itself was right; the ledger line now names what did not run.

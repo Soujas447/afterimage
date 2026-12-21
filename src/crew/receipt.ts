@@ -79,6 +79,13 @@ export function repairReceipt(input: ReceiptInput): OmegaEvidenceProofReceipt {
   });
 }
 
+/** The receipt's outcome in words. A check that did not run is named: it is not a pass. */
+export function describeReceipt(record: OmegaProofReceiptRecord): string {
+  const skipped = record.receipt.checks.filter((check) => check.status === "skipped").map((check) => check.id);
+  if (!record.passed) return `${record.status}, not every check passed`;
+  return skipped.length === 0 ? `${record.status}, every check passed` : `${record.status}, but not run: ${skipped.join(", ")}`;
+}
+
 /** One receipt per repair and commit: filing it again after a restart keeps the first one. */
 export async function fileReceipt(file: string, input: ReceiptInput): Promise<OmegaProofReceiptRecord> {
   const store = new FileOmegaProofReceiptStore(file);

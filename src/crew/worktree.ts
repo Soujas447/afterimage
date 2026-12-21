@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs";
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { executable } from "./executable.ts";
 import { safeIdentifier } from "./paths.ts";
@@ -147,17 +147,48 @@ export async function commit(worktree: Worktree, message: string): Promise<strin
   return headRevision(worktree.path);
 }
 
+const NEW_TEST = /\.test\.ts$/;
+
+/** True when both sides added the file, so neither version changes something that was there before. */
+async function addedByBoth(worktree: Worktree, file: string): Promise<boolean> {
+  return (await git(worktree.path, ["status", "--porcelain", "--", file])).startsWith("AA ");
+}
+
+/** Keeps the branch's own version of a test file and saves the incoming one, unchanged, beside it. */
+async function keepBothTests(worktree: Worktree, revision: string, file: string, label: string): Promise<void> {
+  const beside = file.replace(NEW_TEST, `.${safeIdentifier(label)}.test.ts`);
+  const incoming = await git(worktree.path, ["show", `${revision}:${file}`]);
+  await git(worktree.path, ["checkout", "--ours", "--", file]);
+  writeFileSync(path.join(worktree.path, beside), incoming, { flag: "wx" });
+  await git(worktree.path, ["add", "--", file, beside]);
+}
+
+export interface MergeRequest {
+  readonly revision: string;
+  readonly message: string;
+  /** Goes into the name of a test file that has to be kept beside another of the same name. */
+  readonly label: string;
+}
+
 /**
- * Merges a commit into the worktree's branch. Returns the files in conflict, none when it merged. A
- * conflicting merge is undone. A merge that fails for any other reason rejects.
+ * Merges a commit into the worktree's branch. Returns the files in conflict, none when it merged.
+ * Two repairs often name their new test file alike; both files are kept. Any other conflict is not
+ * guessed at: the merge is undone. A merge that fails for another reason rejects.
  */
-export async function mergeCommit(worktree: Worktree, revision: string, message: string): Promise<string[]> {
+export async function mergeCommit(worktree: Worktree, request: MergeRequest): Promise<string[]> {
+  const { revision, message, label } = request;
   try {
     await git(worktree.path, [...IDENTITY, "merge", "--no-ff", "--no-verify", "-m", message, revision]);
     return [];
   } catch (error) {
     const conflicts = (await git(worktree.path, ["diff", "--name-only", "--diff-filter=U"])).split("\n").filter((file) => file !== "");
     if (conflicts.length === 0) throw error;
+    const bothNew = await Promise.all(conflicts.map((file) => addedByBoth(worktree, file)));
+    if (conflicts.every((file, index) => NEW_TEST.test(file) && bothNew[index] === true)) {
+      for (const file of conflicts) await keepBothTests(worktree, revision, file, label);
+      await git(worktree.path, [...IDENTITY, "commit", "--no-verify", "-m", message]);
+      return [];
+    }
     await git(worktree.path, ["merge", "--abort"]);
     return conflicts;
   }

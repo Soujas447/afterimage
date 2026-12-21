@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fileReceipt, repairReceipt } from "./receipt.ts";
+import { describeReceipt, fileReceipt, repairReceipt } from "./receipt.ts";
 import type { ReceiptInput } from "./receipt.ts";
 
 const HEAD = "03fba1378685aaaa";
@@ -55,4 +55,11 @@ test("filing the same repair twice keeps the first record", async () => {
   assert.equal(second.id, first.id);
   assert.equal(second.generatedAt, "2026-12-21T03:00:00.000Z");
   assert.equal(first.passed, true);
+});
+
+test("a check that did not run is named, never counted as passed", async () => {
+  const file = path.join(mkdtempSync(path.join(os.tmpdir(), "receipt-")), "receipts.json");
+  assert.equal(describeReceipt(await fileReceipt(file, input())), "passed, every check passed");
+  const ungated = input({ investigationId: "other", secrets: null });
+  assert.equal(describeReceipt(await fileReceipt(file, ungated)), "passed, but not run: secrets");
 });

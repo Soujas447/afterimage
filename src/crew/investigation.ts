@@ -24,7 +24,7 @@ import { childEnvironment } from "./tirion.ts";
 import type { Repairer, RepairResult } from "./tirion.ts";
 import { findingsIn } from "./tirionTools.ts";
 import type { TirionTools } from "./tirionTools.ts";
-import { fileReceipt } from "./receipt.ts";
+import { describeReceipt, fileReceipt } from "./receipt.ts";
 import type { SecretsVerdict } from "./receipt.ts";
 import { STAGES } from "./types.ts";
 import type {
@@ -748,7 +748,7 @@ export class InvestigationRun {
       ledgerHashes: [...this.#refs],
       pullRequestUrl: this.#pullRequestUrl(),
     });
-    this.#log("fact", `Omega proof receipt ${record.id} filed: ${record.status}, ${record.passed ? "every check passed" : "not every check passed"}`, { receipt: record.id, status: record.status, passed: record.passed });
+    this.#log("fact", `Omega proof receipt ${record.id} filed: ${describeReceipt(record)}`, { receipt: record.id, status: record.status, passed: record.passed });
   }
 
   async #settle(): Promise<string> {

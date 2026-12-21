@@ -5,7 +5,7 @@ import type { GateResult } from "./gate.ts";
 import { describeGate, gateStageStatus, runNodeTests } from "./investigation.ts";
 import type { InvestigationDeps } from "./investigation.ts";
 import { runLab } from "./lab.ts";
-import { fileReceipt } from "./receipt.ts";
+import { describeReceipt, fileReceipt } from "./receipt.ts";
 import type { SecretsVerdict } from "./receipt.ts";
 import { repairStatus } from "./status.ts";
 import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
@@ -73,7 +73,7 @@ class Combination {
     const included: Repair[] = [];
     const leftOut: LeftOut[] = [];
     for (const repair of repairs) {
-      const conflicts = await mergeCommit(this.#worktree, repair.head, `Merge the repair of ${repair.id}`);
+      const conflicts = await mergeCommit(this.#worktree, { revision: repair.head, message: `Merge the repair of ${repair.id}`, label: repair.id });
       if (conflicts.length === 0) {
         included.push(repair);
         continue;
@@ -219,7 +219,7 @@ class Combination {
       ledgerHashes: [...this.#refs],
       pullRequestUrl: combined.pullRequestUrl,
     });
-    this.#log("fact", `Omega proof receipt ${record.id} filed: ${record.status}, ${record.passed ? "every check passed" : "not every check passed"}`);
+    this.#log("fact", `Omega proof receipt ${record.id} filed: ${describeReceipt(record)}`);
   }
 
   get refs(): readonly string[] {
