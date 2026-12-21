@@ -19,13 +19,24 @@ function tallyText(tally, none) {
   return parts.length === 0 ? none : parts.join(", ");
 }
 
-function card(name, role, facts) {
+function compact(value) {
+  if (typeof value !== "number") return "\u2013";
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  return value >= 10_000 ? `${Math.round(value / 1000)}k` : value.toLocaleString("en");
+}
+
+function total(tally) {
+  return Object.values(tally ?? {}).reduce((sum, n) => sum + n, 0);
+}
+
+/** A tool card: one big number, then a few small facts. What the tool does is in the tooltip. */
+function card(name, role, big, facts) {
   return h(
     "div",
-    { class: "tool-card" },
+    { class: "tool-card", title: role },
     h("h3", null, name),
-    h("p", { class: "quiet" }, role),
-    h("dl", { class: "facts" }, facts.flatMap(([term, value]) => [h("dt", null, term), h("dd", null, value)])),
+    h("p", { class: "tool-big" }, h("span", { class: "stat-value" }, big.value), h("span", { class: "stat-label" }, big.label)),
+    h("dl", { class: "tool-facts" }, facts.flatMap(([term, value]) => [h("dt", null, term), h("dd", null, value)])),
   );
 }
 
@@ -34,23 +45,23 @@ export function toolPanel(tools) {
   if (tools === undefined || tools === null) return null;
   const { tirion, omega } = tools;
   const passedReceipts = omega.receipts.filter((receipt) => receipt.passed).length;
+  const gates = total(tools.gateChecks);
   return h(
     "div",
     { class: "tool-cards" },
-    card("Tirion", "Writes every repair, headless, in a sandbox with the network closed.", [
-      ["Sessions", `${count(tirion.sessions)}, ${count(tirion.resumed)} continuing an earlier one`],
-      ["Tokens", `${count(tirion.inputTokens)} in, ${count(tirion.outputTokens)} out`],
-      ["Cost", `${dollars(tirion.estimatedUsdMicros)} estimated, ${dollars(tirion.subscriptionCoveredUsdMicros)} covered by the plan`],
-      ["Transcripts", count(tirion.transcripts)],
+    card("Tirion", "Writes every repair, headless, in a sandbox with the network closed.", { value: count(tirion.sessions), label: "repair sessions" }, [
+      ["tokens", `${compact(tirion.inputTokens)} in \u00b7 ${compact(tirion.outputTokens)} out`],
+      ["resumed", count(tirion.resumed)],
+      ["transcripts", count(tirion.transcripts)],
+      ["cost", dollars(tirion.estimatedUsdMicros)],
     ]),
-    card("SonarQube", "Judges every repair pull request, and its secret rules guard every push.", [
-      ["Gate on repair PRs", tallyText(tools.gateChecks, "not run in this run")],
-      ["Gate on main", tallyText(tools.baseGate, "not read in this run")],
-      ["Secret scan", tallyText(tools.secretScans, "not run in this run")],
+    card("SonarQube", "Judges every repair pull request; its secret rules guard every push; the auditor watches main.", { value: gates === 0 ? "\u2013" : `${tools.gateChecks.passed ?? 0}/${gates}`, label: "PR gates passed" }, [
+      ["main", tallyText(tools.baseGate, "\u2013")],
+      ["secret scans", tallyText(tools.secretScans, "\u2013")],
     ]),
-    card("Omega", "Runs each investigation as a checkpointed workflow and files a proof receipt for each verdict.", [
-      ["Proof receipts", `${count(omega.receipts.length)} filed, ${count(passedReceipts)} with every check passed`],
-      ["Resumed from a checkpoint", count(omega.checkpointsResumed)],
+    card("Omega", "Runs each investigation as a checkpointed workflow, carries the crew's mailbox, and files a proof receipt per verdict.", { value: count(omega.receipts.length), label: "proof receipts" }, [
+      ["all checks passed", count(passedReceipts)],
+      ["resumed from checkpoint", count(omega.checkpointsResumed)],
     ]),
   );
 }

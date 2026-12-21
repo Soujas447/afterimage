@@ -4,10 +4,11 @@
 import { enc, get } from "./api.js";
 import { h } from "./dom.js";
 import { NOT_RUN, clock, percent, plural, shortHash, shown, verdictMark, verdictWord, when } from "./format.js";
-import { attemptTable, diffView, pipelineStrip, repairTone, replaySummary, testSummary } from "./evidence.js";
+import { diffView, repairTone, replaySummary, testSummary } from "./evidence.js";
 import { mountHistory } from "./history.js";
 import { crewScreen } from "./crew.js";
 import { receiptList, secretScan, tirionSessions, toolPanel } from "./tools.js";
+import { attemptCards, badge, fold, repairCards, shortTitle, statTiles, track } from "./visual.js";
 
 const main = () => document.getElementById("main");
 
@@ -21,10 +22,6 @@ function hash(value) {
 
 function empty(text) {
   return h("p", { class: "empty" }, text);
-}
-
-function section(title, ...children) {
-  return h("li", null, h("h2", null, title), ...children);
 }
 
 function showChain(run) {
@@ -90,43 +87,14 @@ const REJECTED = new Set(["tests-failed", "gate-failed", "replay-failed"]);
 function headline(data) {
   const verified = data.pipeline.filter((row) => row.repair === "verified").length;
   const rejected = data.pipeline.filter((row) => REJECTED.has(row.repair)).length;
-  const parts = [
-    `${plural(verified, "repair")} verified`,
-    `${rejected} rejected by the checks`,
-    `${data.needsPerson.length} ${data.needsPerson.length === 1 ? "thing needs" : "things need"} a person`,
-  ];
-  return h(
-    "p",
-    { class: "headline" },
-    h("span", { class: verified > 0 ? "ok" : "" }, parts[0]),
-    h("span", { class: "sep", "aria-hidden": "true" }, " / "),
-    parts[1],
-    h("span", { class: "sep", "aria-hidden": "true" }, " / "),
-    parts[2],
-  );
-}
-
-function pipelineTable(rows) {
-  if (rows.length === 0) return empty("No finding was handed to the repairer.");
-  return h(
-    "table",
-    { class: "pipeline-table" },
-    h("thead", null, h("tr", null, ["Finding handed to Tirion", "Commits", "Proposed \u2192 verified", "Outcome"].map((name) => h("th", { scope: "col" }, name)))),
-    h(
-      "tbody",
-      null,
-      rows.map((row) =>
-        h(
-          "tr",
-          { class: "link-row", onclick: () => (location.hash = `#/investigations/${enc(row.id)}`) },
-          h("td", { class: "title-cell" }, h("a", { href: `#/investigations/${enc(row.id)}` }, shown(row.title))),
-          h("td", { class: "mono" }, String(row.commits.length)),
-          h("td", null, pipelineStrip(row.steps, { compact: true })),
-          h("td", { class: `outcome ${repairTone(row.repair)}` }, row.repairWords),
-        ),
-      ),
-    ),
-  );
+  const restarts = Math.max(data.run.boots.length - 1, 0);
+  return statTiles([
+    { value: verified, label: "verified", tone: verified > 0 ? "ok" : "none", hint: "Passed tests, SonarQube and the held-out replay. Waiting as a pull request; nothing is merged." },
+    { value: rejected, label: "rejected by checks", tone: rejected > 0 ? "bad" : "none", hint: "A repair Tirion made that a check refused." },
+    { value: data.needsPerson.length, label: "need a person", tone: data.needsPerson.length > 0 ? "warn" : "none" },
+    { value: data.run.findings ?? 0, label: "findings", hint: `${plural(data.run.rounds ?? 0, "round")} of exploration` },
+    { value: restarts, label: restarts === 1 ? "restart" : "restarts", hint: "Times the process was restarted and resumed from a checkpoint." },
+  ]);
 }
 
 async function overview() {
@@ -136,20 +104,21 @@ async function overview() {
   if (missing !== null) return missing;
   const drawing = h("div");
   if (data.top !== null) mountHistory(drawing, data.top.history, { small: true });
-  const top = data.top === null ? [empty("No open finding.")] : [h("p", { class: "lede" }, data.top.sentence), drawing, h("p", null, h("a", { href: `#/investigations/${enc(data.top.id)}` }, "Open the investigation \u2192"))];
+  const top =
+    data.top === null
+      ? [empty("No open finding.")]
+      : [h("div", { class: "spotlight" }, h("div", null, h("p", { class: "lede" }, data.top.sentence), h("a", { class: "button", href: `#/investigations/${enc(data.top.id)}` }, "Open the investigation \u2192")), drawing)];
   return [
-    h("p", { class: "eyebrow" }, `${shown(data.run.target)} \u00b7 started ${when(data.run.started)} \u00b7 ${data.run.closed === null ? "still running" : `closed ${when(data.run.closed)}`}`),
-    h("h1", null, "What happened overnight"),
+    h("p", { class: "eyebrow" }, `${shown(data.run.target)} \u00b7 ${when(data.run.started)} \u00b7 ${data.run.closed === null ? "running" : "closed"}`),
+    h("h1", null, "Overnight"),
     headline(data),
-    h("p", { class: "quiet" }, `${plural(data.run.findings ?? 0, "finding")} from ${plural(data.run.rounds ?? 0, "round")} of exploration; ${plural(Math.max(data.run.boots.length - 1, 0), "restart")}. Nothing is merged: every repair waits as a pull request.`),
-    h("h2", null, "The crew's repairs"),
-    pipelineTable(data.pipeline),
-    h("h2", null, "Tirion, SonarQube and Omega tonight"),
+    h("h2", null, "Repairs"),
+    repairCards(data.pipeline),
+    h("h2", null, "Tools at work"),
     toolPanel(data.tools),
-    h("h2", null, "The most serious open finding"),
+    h("h2", null, "Most serious open finding"),
     ...top,
-    h("h2", null, "Needs a person"),
-    claimList(data.needsPerson, "Nothing is waiting for a person."),
+    h("details", { class: "fold flat" }, h("summary", null, h("span", { class: "fold-title" }, "Needs a person"), badge(String(data.needsPerson.length), data.needsPerson.length > 0 ? "warn" : "ok")), claimList(data.needsPerson, "Nothing is waiting for a person.")),
   ];
 }
 
@@ -233,6 +202,19 @@ function replaySection(replay) {
   ];
 }
 
+function stageBadge(block) {
+  const status = block.result?.status;
+  if (status === undefined) return badge("not run");
+  const shade = { passed: "ok", failed: "bad", unavailable: "warn" }[status] ?? "none";
+  return badge(block.current ? status : `${status}, earlier commit`, shade);
+}
+
+function secretsBadge(secrets) {
+  if (secrets === null || secrets === undefined) return badge("not run");
+  if (Array.isArray(secrets.blocking) && secrets.blocking.length > 0) return badge("secret found", "bad");
+  return secrets.outcome === "unavailable" ? badge("not run", "warn") : badge("clean", "ok");
+}
+
 async function investigation(id) {
   const data = await get(`/api/investigations/${enc(id)}`);
   showChain(data.run);
@@ -240,26 +222,27 @@ async function investigation(id) {
   const history = h("div");
   mountHistory(history, data.history);
   return [
-    h("p", { class: "eyebrow mono" }, data.id),
-    h("h1", null, data.title),
-    h("p", { class: "status-line" }, verdict(data.verdict), inv === null ? h("span", null, "No repair was attempted.") : h("span", { class: `outcome ${repairTone(inv.repair)}` }, `Repair ${inv.repairWords}`), data.left ? h("span", { class: "label" }, "left for a person") : null),
-    inv === null ? null : pipelineStrip(data.repair.steps),
+    h("p", { class: "eyebrow mono", title: data.title }, data.id),
+    h("h1", null, shortTitle(data.title)),
+    h("p", { class: "status-line" }, verdict(data.verdict), inv === null ? h("span", { class: "chip none" }, "no repair attempted") : h("span", { class: `chip big ${repairTone(inv.repair)}` }, inv.repairWords), data.left ? h("span", { class: "chip warn" }, "left for a person") : null),
+    inv === null ? null : track(data.repair.steps),
     history,
+    h("h2", null, "Repair attempts"),
+    attemptCards(data.attempts),
     h(
       "ol",
-      { class: "sections" },
-      section("Rule", ruleSection(data.rule)),
-      section("Reproduction", data.reproduction.records.length === 0 ? empty("Not reproduced by the crew.") : h("ul", { class: "claim-list" }, data.reproduction.records.map(recordLine))),
-      section("Root cause", h("p", { class: "quiet" }, "Facts were observed; hypotheses were not checked."), rootCause(data.rootCause)),
-      section("Repair attempts", h("p", { class: "quiet" }, "Each commit Tirion made, and what each check said about exactly that commit."), attemptTable(data.attempts)),
-      section("Tirion sessions", h("p", { class: "quiet" }, "Each Tirion session behind an attempt. Since the crew learned to resume, a retry continues the session before it. A transcript is Tirion's own export."), tirionSessions(data.tirion, data.id)),
-      section("Repair diff", diffView(data.repair.diff)),
-      section("Tests", stageResult(data.tests, "Tests"), testSummary(data.tests.output)),
-      section("Secret scan", h("p", { class: "quiet" }, "Tirion's scanner on SonarQube's secret rules reads the repair before anything is pushed."), secretScan(data.secrets)),
-      section("SonarQube", ...sonarSection(data.sonar)),
-      section("Held-out replay", ...replaySection(data.replay)),
-      section("Omega proof receipt", receiptList(data.receipts)),
-      section("Audit trail", data.audit.length === 0 ? empty("No records.") : h("ul", { class: "claim-list" }, data.audit.map((record) => h("li", null, h("span", null, h("span", { class: "mono quiet" }, `${clock(record.at)} `), h("span", { class: `label ${record.kind}` }, record.kind), `${shown(record.role, "system")}: ${record.message}`), hash(record.hash))))),
+      { class: "sections folds" },
+      fold("Rule", badge(data.rule === null ? "missing" : percent(data.rule.confidence)), [ruleSection(data.rule)]),
+      fold("Reproduction", badge(`${data.reproduction.records.length} records`), [data.reproduction.records.length === 0 ? empty("Not reproduced by the crew.") : h("ul", { class: "claim-list" }, data.reproduction.records.map(recordLine))]),
+      fold("Root cause", null, [rootCause(data.rootCause)], { hint: "Facts were observed; hypotheses were not checked." }),
+      fold("Tirion sessions", badge(String(Array.isArray(data.tirion?.sessions) ? data.tirion.sessions.length : 0)), [tirionSessions(data.tirion, data.id)], { hint: "A retry continues the previous session. Each transcript is Tirion's own export." }),
+      fold("Repair diff", null, [diffView(data.repair.diff)]),
+      fold("Tests", stageBadge(data.tests), [stageResult(data.tests, "Tests"), testSummary(data.tests.output)]),
+      fold("Secret scan", secretsBadge(data.secrets), [secretScan(data.secrets)], { hint: "Tirion's scanner, on SonarQube's secret rules, reads the repair before anything is pushed." }),
+      fold("SonarQube", stageBadge(data.sonar), sonarSection(data.sonar)),
+      fold("Held-out replay", stageBadge(data.replay), replaySection(data.replay)),
+      fold("Omega proof receipt", badge(String(data.receipts.length), data.receipts.some((r) => r.passed) ? "ok" : "none"), [receiptList(data.receipts)]),
+      fold("Audit trail", badge(String(data.audit.length)), [data.audit.length === 0 ? empty("No records.") : h("ul", { class: "claim-list" }, data.audit.map((record) => h("li", null, h("span", null, h("span", { class: "mono quiet" }, `${clock(record.at)} `), h("span", { class: `label ${record.kind}` }, record.kind), `${shown(record.role, "system")}: ${record.message}`), hash(record.hash))))]),
     ),
   ];
 }
@@ -301,13 +284,12 @@ async function repairs() {
   if (data.repairs.length === 0) return [h("h1", null, "Repairs"), empty("No repair was attempted in this run.")];
   return [
     h("h1", null, "Repairs"),
-    h("p", { class: "quiet" }, "Verified means tests, the SonarQube gate and the held-out replay all passed for the same commit."),
     ...data.repairs.flatMap((repair) => [
-      h("h2", null, h("a", { href: `#/investigations/${enc(repair.id)}` }, shown(repair.title))),
-      h("p", { class: `outcome ${repairTone(repair.repair)}` }, `${repair.repairWords}, after ${plural(repair.commits.length, "commit")}.`),
-      pipelineStrip(repair.steps),
-      attemptTable(repair.commits),
-      diffView(repair.diff),
+      h("h2", { class: "repair-heading", title: shown(repair.title) }, h("a", { href: `#/investigations/${enc(repair.id)}` }, shortTitle(repair.title))),
+      h("p", { class: "status-line" }, h("span", { class: `chip big ${repairTone(repair.repair)}` }, repair.repairWords), h("span", { class: "quiet mono" }, plural(repair.commits.length, "commit"))),
+      track(repair.steps),
+      attemptCards(repair.commits),
+      h("details", { class: "fold flat" }, h("summary", null, h("span", { class: "fold-title" }, "Diff")), diffView(repair.diff)),
     ]),
   ];
 }
