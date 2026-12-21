@@ -1,13 +1,10 @@
+import { compareText } from "../compare.ts";
 import type { Finding } from "../model/types.ts";
 
 /** A finding with the event type held responsible for it. */
 export interface LocatedFinding {
   readonly finding: Finding;
   readonly responsible: string;
-}
-
-function compareText(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** Smaller means fewer perturbations, then fewer deliveries, then the lower experiment id. */

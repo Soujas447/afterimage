@@ -1,9 +1,7 @@
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { asList, asNumber, asRecord, asText } from "./json.ts";
 import type { Worktree } from "./worktree.ts";
-import { git } from "./worktree.ts";
+import { git, headRevision } from "./worktree.ts";
 
 export interface GateCondition {
   readonly metric: string;
@@ -21,10 +19,21 @@ export interface GateIssue {
   readonly line: number | null;
 }
 
-/** `passed` needs an OK status from the quality gate API. Anything missing is `unavailable`. */
+/** What a person needs to check the gate's answer: where it was given, for which commit and when. */
+export interface GateEvidence {
+  readonly pullRequestUrl: string;
+  readonly commit: string;
+  readonly analysisDate: string;
+  readonly dashboardUrl: string;
+}
+
+/**
+ * `passed` needs status `OK` for the exact commit that was pushed. Anything else that is not an
+ * `ERROR` answer is `unavailable`. Open issues are returned in both answers.
+ */
 export type GateResult =
-  | { readonly status: "passed"; readonly conditions: readonly GateCondition[]; readonly issues: readonly GateIssue[] }
-  | { readonly status: "failed"; readonly conditions: readonly GateCondition[]; readonly issues: readonly GateIssue[] }
+  | { readonly status: "passed"; readonly conditions: readonly GateCondition[]; readonly issues: readonly GateIssue[]; readonly evidence: GateEvidence }
+  | { readonly status: "failed"; readonly conditions: readonly GateCondition[]; readonly issues: readonly GateIssue[]; readonly evidence: GateEvidence }
   | { readonly status: "unavailable"; readonly reason: string };
 
 export interface GateInput {
@@ -43,33 +52,24 @@ export function unavailableGate(reason: string): QualityGate {
 }
 
 export interface SonarConfig {
-  readonly token: string;
-  readonly organization: string;
-  readonly projectKey: string;
   readonly serverUrl: string;
+  readonly projectKey: string;
   readonly publish: boolean;
   readonly baseBranch: string;
   readonly remote: string;
 }
 
-const REQUIRED = ["SONAR_TOKEN", "SONAR_ORGANIZATION", "SONAR_PROJECT_KEY"] as const;
+/** The public SonarQube Cloud project. Reading a public project's results needs no credentials. */
+export const DEFAULT_SONAR_URL = "https://sonarcloud.io";
+export const DEFAULT_PROJECT_KEY = "Soujas447_afterimage";
 
-/** The configuration, or the names (never values) of the variables that are missing. */
-export function sonarConfigFromEnv(
-  env: Readonly<Record<string, string | undefined>>,
-): { readonly config: SonarConfig } | { readonly missing: readonly string[] } {
-  const missing = REQUIRED.filter((name) => (env[name] ?? "") === "");
-  if (missing.length > 0) return { missing };
+export function sonarConfigFromEnv(env: Readonly<Record<string, string | undefined>>): SonarConfig {
   return {
-    config: {
-      token: env["SONAR_TOKEN"] ?? "",
-      organization: env["SONAR_ORGANIZATION"] ?? "",
-      projectKey: env["SONAR_PROJECT_KEY"] ?? "",
-      serverUrl: env["SONAR_HOST_URL"] ?? "https://sonarcloud.io",
-      publish: env["AFTERIMAGE_PUBLISH"] === "1",
-      baseBranch: env["AFTERIMAGE_BASE_BRANCH"] ?? "main",
-      remote: env["AFTERIMAGE_REMOTE"] ?? "origin",
-    },
+    serverUrl: (env["SONAR_HOST_URL"] ?? DEFAULT_SONAR_URL).replace(/\/+$/, ""),
+    projectKey: env["SONAR_PROJECT_KEY"] ?? DEFAULT_PROJECT_KEY,
+    publish: env["AFTERIMAGE_PUBLISH"] === "1",
+    baseBranch: env["AFTERIMAGE_BASE_BRANCH"] ?? "main",
+    remote: env["AFTERIMAGE_REMOTE"] ?? "origin",
   };
 }
 
@@ -79,15 +79,22 @@ export interface HttpResponse {
   json(): Promise<unknown>;
 }
 
-/** The side effects of the gate, injected so the protocol can be tested without a network. */
+export interface PullRequest {
+  readonly number: number;
+  readonly url: string;
+}
+
+/** Ten minutes of polling, in `POLL_MS` steps. */
+export const POLL_MS = 5000;
+export const MAX_POLLS = 120;
+
+/** The side effects of the gate, injected so the protocol can be tested without GitHub. */
 export interface SonarPorts {
-  fetch(url: string, init: { readonly headers: Record<string, string> }): Promise<HttpResponse>;
-  /** Pushes the branch and opens (or finds) its pull request. Returns the pull request number. */
-  publish(worktree: Worktree, title: string, config: SonarConfig): Promise<number>;
-  /** Runs the scanner in the worktree with these `sonar.*` properties. The token never goes in an argument. */
-  scan(worktree: Worktree, properties: Readonly<Record<string, string>>, config: SonarConfig): Promise<void>;
-  /** Reads `ceTaskId` from `.scannerwork/report-task.txt`. */
-  readTaskId(worktree: Worktree): Promise<string | null>;
+  fetch(url: string): Promise<HttpResponse>;
+  /** Pushes the branch and opens (or finds) its pull request into the base branch. Never merges. */
+  publish(worktree: Worktree, title: string, config: SonarConfig): Promise<PullRequest>;
+  /** The commit the branch points at, which is the commit that was pushed. */
+  headCommit(worktree: Worktree): Promise<string>;
   sleep(ms: number): Promise<void>;
   readonly pollMs: number;
   readonly maxPolls: number;
@@ -104,85 +111,63 @@ function run(command: string, args: readonly string[], cwd: string): Promise<str
   });
 }
 
-async function existingPullRequest(worktree: Worktree): Promise<number | null> {
+async function existingPullRequest(worktree: Worktree): Promise<PullRequest | null> {
   try {
-    const out = await run("gh", ["pr", "view", worktree.branch, "--json", "number"], worktree.path);
-    return asNumber(asRecord(JSON.parse(out))["number"]);
+    const out = await run("gh", ["pr", "view", worktree.branch, "--json", "number,url,state"], worktree.path);
+    const found = asRecord(JSON.parse(out));
+    const number = asNumber(found["number"]);
+    if (number === null || asText(found["state"]) !== "OPEN") return null;
+    return { number, url: asText(found["url"]) };
   } catch {
     return null;
   }
 }
 
-async function publishWithGit(worktree: Worktree, title: string, config: SonarConfig): Promise<number> {
+async function publishWithGit(worktree: Worktree, title: string, config: SonarConfig): Promise<PullRequest> {
   await git(worktree.path, ["push", "--force-with-lease", config.remote, worktree.branch]);
   const existing = await existingPullRequest(worktree);
   if (existing !== null) return existing;
   const body = "Opened by AFTERIMAGE. A person decides whether to merge.";
   await run("gh", ["pr", "create", "--head", worktree.branch, "--base", config.baseBranch, "--title", title, "--body", body], worktree.path);
   const created = await existingPullRequest(worktree);
-  if (created === null) throw new Unavailable("the pull request was created but its number could not be read");
+  if (created === null) throw new Unavailable("the pull request was created but could not be read back");
   return created;
-}
-
-type ScanFunction = (params: unknown) => unknown;
-
-async function loadScanner(): Promise<ScanFunction> {
-  const specifier = "@sonar/scan";
-  const loaded: unknown = await import(specifier).catch(() => null);
-  const module = asRecord(loaded);
-  const candidates = [module["scan"], asRecord(module["default"])["scan"], module["default"]];
-  const found = candidates.find((candidate) => typeof candidate === "function");
-  if (found === undefined) throw new Unavailable("@sonar/scan is not installed or has no scan function");
-  return found as ScanFunction;
-}
-
-async function scanWithPackage(worktree: Worktree, properties: Readonly<Record<string, string>>, config: SonarConfig): Promise<void> {
-  const scan = await loadScanner();
-  const previous = process.cwd();
-  process.chdir(worktree.path);
-  try {
-    await scan({ serverUrl: config.serverUrl, token: config.token, options: { ...properties } });
-  } finally {
-    process.chdir(previous);
-  }
-}
-
-async function readReportTaskId(worktree: Worktree): Promise<string | null> {
-  try {
-    const text = await readFile(path.join(worktree.path, ".scannerwork", "report-task.txt"), "utf8");
-    const line = text.split(/\r?\n/).find((entry) => entry.startsWith("ceTaskId="));
-    const id = line?.slice("ceTaskId=".length).trim() ?? "";
-    return id === "" ? null : id;
-  } catch {
-    return null;
-  }
 }
 
 export function defaultSonarPorts(): SonarPorts {
   return {
-    fetch: (url, init) => fetch(url, init),
+    fetch: (url) => fetch(url),
     publish: publishWithGit,
-    scan: scanWithPackage,
-    readTaskId: readReportTaskId,
+    headCommit: (worktree) => headRevision(worktree.path),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-    pollMs: 5000,
-    maxPolls: 72,
+    pollMs: POLL_MS,
+    maxPolls: MAX_POLLS,
   };
 }
 
-function scannerProperties(config: SonarConfig, worktree: Worktree, pullRequest: number): Record<string, string> {
+function toCondition(entry: unknown): GateCondition {
+  const item = asRecord(entry);
   return {
-    "sonar.host.url": config.serverUrl,
-    "sonar.organization": config.organization,
-    "sonar.projectKey": config.projectKey,
-    "sonar.sources": ".",
-    "sonar.exclusions": "**/node_modules/**,.afterimage/**,runs/**,.scannerwork/**",
-    "sonar.pullrequest.key": String(pullRequest),
-    "sonar.pullrequest.branch": worktree.branch,
-    "sonar.pullrequest.base": config.baseBranch,
+    metric: asText(item["metricKey"]),
+    status: asText(item["status"]),
+    actual: asText(item["actualValue"]) || null,
+    threshold: asText(item["errorThreshold"]) || null,
   };
 }
 
+function toIssue(entry: unknown): GateIssue {
+  const item = asRecord(entry);
+  return {
+    key: asText(item["key"]),
+    rule: asText(item["rule"]),
+    severity: asText(item["severity"]),
+    message: asText(item["message"]),
+    component: asText(item["component"]),
+    line: asNumber(item["line"]),
+  };
+}
+
+/** Reads the public SonarQube Cloud web API. No credentials are sent. */
 class SonarClient {
   readonly #ports: SonarPorts;
   readonly #config: SonarConfig;
@@ -192,101 +177,76 @@ class SonarClient {
     this.#config = config;
   }
 
-  async get(endpoint: string, query: Readonly<Record<string, string>>): Promise<Record<string, unknown>> {
+  async #get(endpoint: string, query: Readonly<Record<string, string>>): Promise<Record<string, unknown>> {
     const url = `${this.#config.serverUrl}${endpoint}?${new URLSearchParams(query).toString()}`;
-    const response = await this.#ports.fetch(url, { headers: { Authorization: `Bearer ${this.#config.token}` } });
-    if (!response.ok) throw new Unavailable(`SonarCloud ${endpoint} answered ${response.status}`);
+    const response = await this.#ports.fetch(url);
+    if (!response.ok) throw new Unavailable(`SonarQube Cloud ${endpoint} answered HTTP ${response.status}`);
     return asRecord(await response.json());
   }
 
-  /** Polls the compute-engine task until it ends and returns the analysis id. */
-  async analysisOf(taskId: string): Promise<string> {
+  /** The analysis date of the pull request, once SonarQube Cloud has analysed exactly `commit`. */
+  async analysisOf(pullRequest: PullRequest, commit: string): Promise<string> {
+    let seen = "none yet";
     for (let poll = 0; poll < this.#ports.maxPolls; poll++) {
-      const task = asRecord((await this.get("/api/ce/task", { id: taskId }))["task"]);
-      const status = asText(task["status"]);
-      if (status === "SUCCESS") return this.#analysisId(task);
-      if (status === "FAILED" || status === "CANCELED") throw new Unavailable(`the analysis task ${status.toLowerCase()}`);
+      const body = await this.#get("/api/project_pull_requests/list", { project: this.#config.projectKey });
+      const entry = asList(body["pullRequests"]).map(asRecord).find((item) => asText(item["key"]) === String(pullRequest.number));
+      const analysed = asText(asRecord(entry?.["commit"])["sha"]);
+      if (analysed === commit) return asText(entry?.["analysisDate"]);
+      if (analysed !== "") seen = analysed;
       await this.#ports.sleep(this.#ports.pollMs);
     }
-    throw new Unavailable("the analysis task did not finish in time");
+    throw new Unavailable(`no analysis of commit ${commit} appeared for ${pullRequest.url} in time (last analysed commit: ${seen})`);
   }
 
-  #analysisId(task: Record<string, unknown>): string {
-    const id = asText(task["analysisId"]);
-    if (id === "") throw new Unavailable("the finished task carries no analysis id");
-    return id;
+  async status(pullRequest: PullRequest): Promise<{ status: string; conditions: GateCondition[] }> {
+    const query = { projectKey: this.#config.projectKey, pullRequest: String(pullRequest.number) };
+    const project = asRecord((await this.#get("/api/qualitygates/project_status", query))["projectStatus"]);
+    return { status: asText(project["status"]), conditions: asList(project["conditions"]).map(toCondition) };
   }
 
-  async status(analysisId: string): Promise<{ status: string; conditions: GateCondition[] }> {
-    const project = asRecord((await this.get("/api/qualitygates/project_status", { analysisId }))["projectStatus"]);
-    const conditions = asList(project["conditions"]).map((entry): GateCondition => {
-      const item = asRecord(entry);
-      return {
-        metric: asText(item["metricKey"]),
-        status: asText(item["status"]),
-        actual: asText(item["actualValue"]) || null,
-        threshold: asText(item["errorThreshold"]) || null,
-      };
-    });
-    return { status: asText(project["status"]), conditions };
-  }
-
-  async issues(pullRequest: number): Promise<GateIssue[]> {
-    const query = { componentKeys: this.#config.projectKey, pullRequest: String(pullRequest), resolved: "false", ps: "100" };
-    return asList((await this.get("/api/issues/search", query))["issues"]).map((entry): GateIssue => {
-      const item = asRecord(entry);
-      return {
-        key: asText(item["key"]),
-        rule: asText(item["rule"]),
-        severity: asText(item["severity"]),
-        message: asText(item["message"]),
-        component: asText(item["component"]),
-        line: asNumber(item["line"]),
-      };
-    });
+  async issues(pullRequest: PullRequest): Promise<GateIssue[]> {
+    const query = { componentKeys: this.#config.projectKey, pullRequest: String(pullRequest.number), resolved: "false", ps: "500" };
+    return asList((await this.#get("/api/issues/search", query))["issues"]).map(toIssue);
   }
 }
 
-function redact(message: string, token: string): string {
-  return token === "" ? message : message.split(token).join("***");
+function dashboardUrl(config: SonarConfig, pullRequest: PullRequest): string {
+  const query = new URLSearchParams({ id: config.projectKey, pullRequest: String(pullRequest.number) });
+  return `${config.serverUrl}/dashboard?${query.toString()}`;
 }
 
 async function analyse(config: SonarConfig, ports: SonarPorts, input: GateInput): Promise<GateResult> {
   const pullRequest = await ports.publish(input.worktree, input.title, config);
-  await ports.scan(input.worktree, scannerProperties(config, input.worktree, pullRequest), config);
-  const taskId = await ports.readTaskId(input.worktree);
-  if (taskId === null) throw new Unavailable("the scanner left no ceTaskId in .scannerwork/report-task.txt");
+  const commit = await ports.headCommit(input.worktree);
   const client = new SonarClient(ports, config);
-  const verdict = await client.status(await client.analysisOf(taskId));
+  const analysisDate = await client.analysisOf(pullRequest, commit);
+  const verdict = await client.status(pullRequest);
   const issues = await client.issues(pullRequest);
-  if (verdict.status === "OK") return { status: "passed", conditions: verdict.conditions, issues };
-  if (verdict.status === "ERROR") return { status: "failed", conditions: verdict.conditions, issues };
-  throw new Unavailable(`the quality gate status was "${verdict.status}", not OK or ERROR`);
+  const evidence: GateEvidence = { pullRequestUrl: pullRequest.url, commit, analysisDate, dashboardUrl: dashboardUrl(config, pullRequest) };
+  if (verdict.status === "OK") return { status: "passed", conditions: verdict.conditions, issues, evidence };
+  if (verdict.status === "ERROR") return { status: "failed", conditions: verdict.conditions, issues, evidence };
+  throw new Unavailable(`the quality gate status for ${pullRequest.url} was "${verdict.status}", not OK or ERROR`);
 }
 
 /**
- * SonarCloud quality gate on a pull request. It publishes only when `AFTERIMAGE_PUBLISH=1` and
- * returns `passed` only after the API said OK. Any missing piece is `unavailable`, with the reason.
+ * SonarQube Cloud quality gate on a pull request, read from its public API. It publishes only when
+ * `AFTERIMAGE_PUBLISH=1`, never merges, and returns `passed` only when the API says OK for the
+ * exact commit that was pushed. Any missing piece is `unavailable`, with the reason.
  */
 export function sonarCloudGate(
   env: Readonly<Record<string, string | undefined>> = process.env,
   ports: SonarPorts = defaultSonarPorts(),
 ): QualityGate {
-  const configured = sonarConfigFromEnv(env);
+  const config = sonarConfigFromEnv(env);
   return {
     async check(input: GateInput): Promise<GateResult> {
-      if ("missing" in configured) {
-        return { status: "unavailable", reason: `not configured: ${configured.missing.join(", ")} not set` };
-      }
-      const { config } = configured;
       if (!config.publish) {
-        return { status: "unavailable", reason: "AFTERIMAGE_PUBLISH is not 1: nothing was pushed or scanned" };
+        return { status: "unavailable", reason: "AFTERIMAGE_PUBLISH is not 1: nothing was pushed or analysed" };
       }
       try {
         return await analyse(config, ports, input);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return { status: "unavailable", reason: redact(message, config.token) };
+        return { status: "unavailable", reason: error instanceof Error ? error.message : String(error) };
       }
     },
   };

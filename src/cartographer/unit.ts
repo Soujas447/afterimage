@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { compareText } from "../compare.ts";
 import type { SourceRef } from "../model/types.ts";
 
 const MAX_EXCERPT_LINES = 12;
@@ -46,11 +47,6 @@ export function collectMany<T>(
 export function contains(node: ts.Node, predicate: (n: ts.Node) => boolean): boolean {
   if (predicate(node)) return true;
   return ts.forEachChild(node, (child) => contains(child, predicate) || undefined) === true;
-}
-
-export function compareText(a: string, b: string): number {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
 }
 
 export function unique(values: readonly string[]): string[] {

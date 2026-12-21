@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { compareText } from "../compare.ts";
 import type {
   ExecutedHistory,
   Scenario,
@@ -33,7 +34,7 @@ export function canonical(value: unknown, eventIds: ReadonlySet<string>): unknow
   if (typeof value !== "object" || value === null) return value;
   const entries = Object.entries(value)
     .filter(([, field]) => !isEventId(field, eventIds))
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .sort(([a], [b]) => compareText(a, b))
     .map(([key, field]) => [key, canonical(field, eventIds)] as const);
   return Object.fromEntries(entries);
 }
@@ -60,7 +61,7 @@ function effectPieces(snapshot: Snapshot): Piece[] {
 }
 
 function sortedTexts(pieces: readonly Piece[]): string[] {
-  return pieces.map((piece) => piece.text).sort();
+  return pieces.map((piece) => piece.text).sort(compareText);
 }
 
 /**
@@ -104,7 +105,7 @@ export function differingKinds(
     bucketise(effectPieces(expected)),
     bucketise(effectPieces(actual)),
   );
-  return [...new Set([...entityKinds, ...effectKinds])].sort();
+  return [...new Set([...entityKinds, ...effectKinds])].sort(compareText);
 }
 
 /** The outcomes reachable by delivering every event exactly once in a causally valid order. */

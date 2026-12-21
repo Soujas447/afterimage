@@ -1,5 +1,6 @@
 import ts from "typescript";
-import { collectMany, compareText, refOf } from "./unit.ts";
+import { compareText } from "../compare.ts";
+import { collectMany, refOf } from "./unit.ts";
 import type { SourceUnit } from "./unit.ts";
 import type { Observation } from "./terminal.ts";
 

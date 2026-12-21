@@ -1,25 +1,66 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { IncomingMessage, Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { sonarCloudGate } from "./gate.ts";
-import type { HttpResponse, SonarPorts } from "./gate.ts";
+import type { GateResult, SonarPorts } from "./gate.ts";
 
-const env = { SONAR_TOKEN: "tok-secret", SONAR_ORGANIZATION: "org", SONAR_PROJECT_KEY: "proj", AFTERIMAGE_PUBLISH: "1" };
+const COMMIT = "c0ffee";
+const PULL_REQUEST = { number: 7, url: "https://github.com/o/r/pull/7" };
 const input = { worktree: { path: "/w", branch: "afterimage/x", base: "b" }, investigationId: "x", title: "t" };
+const ISSUE = { key: "i1", rule: "typescript:S2871", severity: "MAJOR", message: "m", component: "proj:src/a.ts", line: 3 };
 
-function reply(body: unknown, ok = true): HttpResponse {
-  return { ok, status: ok ? 200 : 500, json: async () => body };
+interface FakeSonar {
+  /** Commit the pull request was analysed at, or null when no analysis exists. */
+  analysed: string | null;
+  gate: unknown;
+  issues: unknown[];
+  /** The path whose answer is an HTTP error. */
+  failing?: string;
 }
 
-function ports(gateStatus: unknown, overrides: Partial<SonarPorts> = {}): SonarPorts {
+interface Running {
+  readonly url: string;
+  readonly requests: string[];
+  readonly headers: IncomingMessage["headers"][];
+  close(): Promise<void>;
+}
+
+function answer(state: FakeSonar, path: string): unknown {
+  if (path === "/api/project_pull_requests/list") {
+    const entries = state.analysed === null ? [] : [{ key: "7", analysisDate: "2026-01-02T03:04:05+0000", commit: { sha: state.analysed } }];
+    return { pullRequests: [{ key: "6", commit: { sha: COMMIT } }, ...entries] };
+  }
+  if (path === "/api/qualitygates/project_status") return { projectStatus: state.gate };
+  return { issues: state.issues };
+}
+
+async function startSonar(state: FakeSonar): Promise<Running> {
+  const requests: string[] = [];
+  const headers: IncomingMessage["headers"][] = [];
+  const server: Server = createServer((request, response) => {
+    const url = new URL(request.url ?? "/", "http://localhost");
+    requests.push(`${url.pathname}?${url.searchParams.toString()}`);
+    headers.push(request.headers);
+    const failing = state.failing === url.pathname;
+    response.writeHead(failing ? 500 : 200, { "content-type": "application/json" });
+    response.end(JSON.stringify(failing ? { errors: [{ msg: "boom" }] } : answer(state, url.pathname)));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  const close = (): Promise<void> => new Promise((resolve) => {
+    server.close(() => resolve());
+    server.closeAllConnections();
+  });
+  return { url: `http://127.0.0.1:${port}`, requests, headers, close };
+}
+
+function ports(overrides: Partial<SonarPorts> = {}): SonarPorts {
   return {
-    fetch: async (url) => {
-      if (url.includes("/api/ce/task")) return reply({ task: { status: "SUCCESS", analysisId: "an1" } });
-      if (url.includes("project_status")) return reply({ projectStatus: gateStatus });
-      return reply({ issues: [{ key: "i", rule: "r", severity: "MAJOR", message: "m", component: "c", line: 3 }] });
-    },
-    publish: async () => 7,
-    scan: async () => undefined,
-    readTaskId: async () => "task1",
+    fetch: (url) => fetch(url),
+    publish: async () => PULL_REQUEST,
+    headCommit: async () => COMMIT,
     sleep: async () => undefined,
     pollMs: 1,
     maxPolls: 3,
@@ -27,35 +68,99 @@ function ports(gateStatus: unknown, overrides: Partial<SonarPorts> = {}): SonarP
   };
 }
 
-test("missing configuration is unavailable and names only variable names", async () => {
-  const result = await sonarCloudGate({ SONAR_TOKEN: "tok-secret" }, ports({})).check(input);
-  assert.equal(result.status, "unavailable");
-  assert.ok(result.status === "unavailable" && result.reason.includes("SONAR_ORGANIZATION") && !result.reason.includes("tok-secret"));
+async function check(state: FakeSonar, overrides: Partial<SonarPorts> = {}): Promise<{ result: GateResult; sonar: Running }> {
+  const sonar = await startSonar(state);
+  try {
+    const env = { AFTERIMAGE_PUBLISH: "1", SONAR_HOST_URL: sonar.url, SONAR_PROJECT_KEY: "proj" };
+    return { result: await sonarCloudGate(env, ports(overrides)).check(input), sonar };
+  } finally {
+    await sonar.close();
+  }
+}
+
+test("OK for the exact commit passes and keeps the evidence", async () => {
+  const { result, sonar } = await check({ analysed: COMMIT, gate: { status: "OK", conditions: [] }, issues: [] });
+  assert.ok(result.status === "passed");
+  assert.equal(result.evidence.commit, COMMIT);
+  assert.equal(result.evidence.pullRequestUrl, PULL_REQUEST.url);
+  assert.equal(result.evidence.analysisDate, "2026-01-02T03:04:05+0000");
+  assert.equal(result.evidence.dashboardUrl, `${sonar.url}/dashboard?id=proj&pullRequest=7`);
+  assert.ok(sonar.requests.includes("/api/project_pull_requests/list?project=proj"));
+  assert.ok(sonar.requests.includes("/api/qualitygates/project_status?projectKey=proj&pullRequest=7"));
+  assert.ok(sonar.requests.includes("/api/issues/search?componentKeys=proj&pullRequest=7&resolved=false&ps=500"));
+});
+
+test("no credentials are sent", async () => {
+  const { sonar } = await check({ analysed: COMMIT, gate: { status: "OK" }, issues: [] });
+  assert.ok(sonar.headers.length > 0 && sonar.headers.every((headers) => headers["authorization"] === undefined));
+});
+
+test("an open issue is returned even when the gate passes", async () => {
+  const { result } = await check({ analysed: COMMIT, gate: { status: "OK", conditions: [] }, issues: [ISSUE] });
+  assert.ok(result.status === "passed" && result.issues.length === 1 && result.issues[0]?.rule === "typescript:S2871");
+});
+
+test("an analysis of a different commit is not accepted and the gate is never read", async () => {
+  const { result, sonar } = await check({ analysed: "old", gate: { status: "OK" }, issues: [] });
+  assert.ok(result.status === "unavailable");
+  assert.ok(result.reason.includes(COMMIT) && result.reason.includes("old"));
+  assert.ok(!sonar.requests.some((request) => request.startsWith("/api/qualitygates")));
+});
+
+test("a stale analysis is replaced by the right one while polling", async () => {
+  const state: FakeSonar = { analysed: "old", gate: { status: "OK" }, issues: [] };
+  let sleeps = 0;
+  const { result } = await check(state, { sleep: async () => { sleeps++; state.analysed = COMMIT; } });
+  assert.equal(result.status, "passed");
+  assert.equal(sleeps, 1);
+});
+
+test("a pull request that is never analysed times out as unavailable", async () => {
+  let sleeps = 0;
+  const { result } = await check({ analysed: null, gate: { status: "OK" }, issues: [] }, { sleep: async () => { sleeps++; } });
+  assert.ok(result.status === "unavailable" && result.reason.includes("in time"));
+  assert.equal(sleeps, 3);
+});
+
+test("NONE and an unknown status are unavailable", async () => {
+  for (const status of ["NONE", "WARN", ""]) {
+    const { result } = await check({ analysed: COMMIT, gate: { status }, issues: [] });
+    assert.ok(result.status === "unavailable" && result.reason.includes("not OK or ERROR"), status);
+  }
+});
+
+test("ERROR fails with the conditions and the issues", async () => {
+  const conditions = [{ status: "ERROR", metricKey: "new_bugs", actualValue: "1", errorThreshold: "0" }];
+  const { result } = await check({ analysed: COMMIT, gate: { status: "ERROR", conditions }, issues: [ISSUE] });
+  assert.ok(result.status === "failed");
+  assert.deepEqual(result.conditions, [{ metric: "new_bugs", status: "ERROR", actual: "1", threshold: "0" }]);
+  assert.equal(result.issues[0]?.line, 3);
+  assert.equal(result.evidence.commit, COMMIT);
+});
+
+test("an HTTP 500 from any endpoint is unavailable", async () => {
+  for (const failing of ["/api/project_pull_requests/list", "/api/qualitygates/project_status", "/api/issues/search"]) {
+    const { result } = await check({ analysed: COMMIT, gate: { status: "OK" }, issues: [], failing });
+    assert.ok(result.status === "unavailable" && result.reason.includes("HTTP 500"), failing);
+  }
+});
+
+test("a server that cannot be reached is unavailable", async () => {
+  const closed = await startSonar({ analysed: COMMIT, gate: { status: "OK" }, issues: [] });
+  await closed.close();
+  const env = { AFTERIMAGE_PUBLISH: "1", SONAR_HOST_URL: closed.url };
+  assert.equal((await sonarCloudGate(env, ports()).check(input)).status, "unavailable");
+});
+
+test("a failure to publish is unavailable", async () => {
+  const failing = ports({ publish: async () => { throw new Error("gh pr create failed"); } });
+  const result = await sonarCloudGate({ AFTERIMAGE_PUBLISH: "1" }, failing).check(input);
+  assert.ok(result.status === "unavailable" && result.reason.includes("gh pr create failed"));
 });
 
 test("without AFTERIMAGE_PUBLISH=1 nothing is published", async () => {
   let published = false;
-  const gate = sonarCloudGate({ ...env, AFTERIMAGE_PUBLISH: "0" }, ports({}, { publish: async () => ((published = true), 1) }));
+  const gate = sonarCloudGate({}, ports({ publish: async () => ((published = true), PULL_REQUEST) }));
   assert.equal((await gate.check(input)).status, "unavailable");
   assert.equal(published, false);
-});
-
-test("OK passes, ERROR fails with conditions and issues", async () => {
-  const ok = await sonarCloudGate(env, ports({ status: "OK", conditions: [] })).check(input);
-  assert.equal(ok.status, "passed");
-  const conditions = [{ status: "ERROR", metricKey: "new_bugs", actualValue: "1", errorThreshold: "0" }];
-  const bad = await sonarCloudGate(env, ports({ status: "ERROR", conditions })).check(input);
-  assert.ok(bad.status === "failed" && bad.conditions[0]?.metric === "new_bugs" && bad.issues.length === 1);
-});
-
-test("NONE, an HTTP error and a task that never ends are unavailable, and the token never leaks", async () => {
-  assert.equal((await sonarCloudGate(env, ports({ status: "NONE" })).check(input)).status, "unavailable");
-  const broken = ports({}, { fetch: async () => reply({}, false) });
-  assert.equal((await sonarCloudGate(env, broken).check(input)).status, "unavailable");
-  const pending = ports({}, { fetch: async () => reply({ task: { status: "PENDING" } }) });
-  const result = await sonarCloudGate(env, pending).check(input);
-  assert.ok(result.status === "unavailable" && !result.reason.includes("tok-secret"));
-  const throwing = ports({}, { scan: async () => { throw new Error("boom tok-secret"); } });
-  const leaked = await sonarCloudGate(env, throwing).check(input);
-  assert.ok(leaked.status === "unavailable" && !leaked.reason.includes("tok-secret"));
 });

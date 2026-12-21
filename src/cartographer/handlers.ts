@@ -1,7 +1,8 @@
 import ts from "typescript";
 import { analyzeRoots } from "./analysis.ts";
 import type { TypeIndex } from "./effects.ts";
-import { collectMany, compareText, refOf, unwrap } from "./unit.ts";
+import { compareText } from "../compare.ts";
+import { collectMany, refOf, unwrap } from "./unit.ts";
 import type { SourceUnit } from "./unit.ts";
 import type { HandlerInfo, SourceRef } from "../model/types.ts";
 

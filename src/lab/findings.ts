@@ -9,6 +9,7 @@ import type {
   TargetAdapter,
   Verdict,
 } from "../model/types.ts";
+import { compareText } from "../compare.ts";
 import { consolidate } from "./consolidate.ts";
 import type { LocatedFinding } from "./consolidate.ts";
 import { describeDifference, firstDifference } from "./difference.ts";
@@ -127,7 +128,7 @@ function compareSize(a: ExperimentRun, b: ExperimentRun): number {
   return (
     a.experiment.perturbations.length - b.experiment.perturbations.length ||
     a.history.deliveries.length - b.history.deliveries.length ||
-    (a.experiment.id < b.experiment.id ? -1 : a.experiment.id > b.experiment.id ? 1 : 0)
+    compareText(a.experiment.id, b.experiment.id)
   );
 }
 

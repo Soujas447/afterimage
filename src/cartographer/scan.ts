@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { compareText, indexSource } from "./unit.ts";
+import { compareText } from "../compare.ts";
+import { indexSource } from "./unit.ts";
 import type { SourceUnit } from "./unit.ts";
 
 const SOURCE_FILE = /\.(ts|js|mjs)$/;

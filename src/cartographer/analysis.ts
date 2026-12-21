@@ -2,11 +2,11 @@ import ts from "typescript";
 import { effectOf } from "./effects.ts";
 import type { TypeIndex } from "./effects.ts";
 import { entityKindOf, kindOfRepositoryCall } from "./kinds.ts";
+import { compareText } from "../compare.ts";
 import {
   calleeName,
   collectMany,
   compareRefs,
-  compareText,
   contains,
   refOf,
   unique,

@@ -1,3 +1,4 @@
+import { compareText } from "../compare.ts";
 import type {
   DomainEvent,
   ExecutedHistory,
@@ -94,8 +95,8 @@ function signature(scenario: Scenario, candidate: Candidate): string {
   const plan = planSchedule(scenario, candidate.perturbations, candidate.order);
   return JSON.stringify([
     plan.items.map((item) => item.event.id),
-    [...plan.crashes].sort(),
-    [...plan.crashAfter].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    [...plan.crashes].sort(compareText),
+    [...plan.crashAfter].sort(([a], [b]) => compareText(a, b)),
   ]);
 }
 

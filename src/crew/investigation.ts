@@ -153,12 +153,18 @@ function runNodeTests(worktree: Worktree, targetDir: string): Promise<TestRun> {
   });
 }
 
+/** Open issues the pull request introduced go back to the repairer even when the gate passed. */
+function gateStageStatus(result: GateResult): StageResult["status"] {
+  return result.status === "passed" && result.issues.length > 0 ? "failed" : result.status;
+}
+
 function describeGate(result: GateResult): string {
   if (result.status === "unavailable") return result.reason;
   const failing = result.conditions.filter((condition) => condition.status === "ERROR");
   const conditions = failing.map((c) => `- ${c.metric}: ${c.actual ?? "?"} (threshold ${c.threshold ?? "?"})`);
   const issues = result.issues.map((i) => `- ${i.severity} ${i.rule} ${i.component}:${i.line ?? "?"} ${i.message}`);
-  return [`quality gate ${result.status}`, ...conditions, ...issues].join("\n");
+  const open = result.issues.length > 0 ? `, with ${result.issues.length} open issues to fix` : "";
+  return [`quality gate ${result.status}${open} (${result.evidence.pullRequestUrl})`, ...conditions, ...issues].join("\n");
 }
 
 /** One investigation: the seven steps of the Omega workflow and the state each leaves behind. */
@@ -583,7 +589,7 @@ export class InvestigationRun {
       title: `AFTERIMAGE: ${this.#finding.title}`,
     });
     writeJsonAtomic(this.#evidence("gate.json"), result);
-    return { commit: head, status: result.status === "passed" ? "passed" : result.status, summary: describeGate(result) };
+    return { commit: head, status: gateStageStatus(result), summary: describeGate(result) };
   }
 
   /** Replays the neighbourhood of every scenario. The evidence returned to the repairer never lists those histories. */

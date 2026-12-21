@@ -1,3 +1,4 @@
+import { compareText } from "../compare.ts";
 import type { Entity, Snapshot } from "../model/types.ts";
 import { canonical } from "./outcome.ts";
 
@@ -5,10 +6,6 @@ import { canonical } from "./outcome.ts";
 export interface Difference {
   readonly text: string;
   readonly kind: string;
-}
-
-function compareText(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 function entityName(entity: Pick<Entity, "kind" | "id">): string {

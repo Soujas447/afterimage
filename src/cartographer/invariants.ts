@@ -1,4 +1,5 @@
-import { compareRefs, compareText } from "./unit.ts";
+import { compareText } from "../compare.ts";
+import { compareRefs } from "./unit.ts";
 import type { SourceUnit } from "./unit.ts";
 import { findSourceObservations, isLexiconTerminal } from "./terminal.ts";
 import type { Observation } from "./terminal.ts";
