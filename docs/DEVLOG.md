@@ -74,3 +74,12 @@ A dry run, not published, combined the twelve repairs Tirion had just made in th
 
 ## 21 Dec — the crew screen in long runs
 The marketplace night was the first run long enough for Omega to archive handled handoffs, and the crew screen showed none of them: it read only `mailbox.json`. It now reads Omega's archive and write-ahead files too. For that run it shows 89 handoffs, one for each of the 84 stages, 4 exploration rounds and the map, and all 365 ledger records they cite exist. Checks: tsc clean; 223 tests pass.
+
+## 21 Dec — code we did not write
+Claude Code added `targets/stripe-webhooks`: the Stripe webhook of vercel/nextjs-subscription-payments at bdd0813, unmodified (hashes checked in `src/lab/stripeWebhooks.test.ts`), with an in-memory Stripe and Supabase around it.
+- The lab confirms four findings, each with a single delayed event: `product.created` or `product.updated` arriving after `product.deleted` brings the row back, and the same for prices. The rule that a canceled subscription stays canceled was exercised and held.
+- The rules are stated by our adapter, not by the project. It has not been tried against a real Stripe account, and nobody has reported it to the project.
+- A hand-written reference repair, not in the repository, passes the held-out replay for all four. At first it was rejected, and the stand-in was at fault: a deletion that arrived before its row existed left no trace, so the correct end state looked wrong. Another repair, which keeps deleted ids in a module variable, is rejected.
+- Repairs may no longer edit any `afterimage.*` file. Before, only the adapter was protected, so a repair could have changed the stand-ins instead of the code.
+- Tirion has not repaired this target yet.
+- Checks: tsc clean; 229 tests pass.

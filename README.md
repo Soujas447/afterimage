@@ -15,6 +15,8 @@ Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AF
 ## What it investigates
 Two sample services with seeded ordering faults, both labelled as such: [`targets/storefront`](targets/storefront), and the larger [`targets/marketplace`](targets/marketplace) with ten domains, 32 handlers and twelve faults. Some faults show only when a handler crashes between an outside effect and its save, and one is a race between two handlers.
 
+It also investigates code we did not write: [`targets/stripe-webhooks`](targets/stripe-webhooks) is the Stripe webhook of Vercel's archived [`nextjs-subscription-payments`](https://github.com/vercel/nextjs-subscription-payments), copied unmodified under its MIT license. AFTERIMAGE confirms that a late `product.updated` or `price.updated` brings a deleted product or price back into the database, with every request answered 200. No fault was planted there. The rule "deleted stays deleted" is ours, not the project's, and Stripe and the database are in-memory stand-ins. Vercel's five code files are left out of our type check, because their packages are not installed here; their log output is hidden and their retry waits are skipped while an event is delivered. The target's [README](targets/stripe-webhooks/README.md) has the details.
+
 ## Run it
 Needs Node.js 22.18 or later, git, and for repairs Tirion signed in to a model provider.
 

@@ -26,12 +26,13 @@ export function repairStatus(inv: Pick<InvestigationState, "halted" | "head" | "
 }
 
 const TEST_FILE = /\.test\.ts$/;
-const TARGET_FILE = "afterimage.target.ts";
+/** The adapter and whatever stands in for the outside world: a repair that edits these moves the goalposts. */
+const HARNESS_FILE = /^afterimage\.[\w.-]+$/;
 
-/** Changes the brief forbids: the target adapter, and any edit or deletion of an existing test. */
+/** Changes the brief forbids: the target's `afterimage.*` files, and any edit or deletion of an existing test. */
 export function protectedChanges(files: readonly ChangedFile[]): ChangedFile[] {
   return files.filter(
-    (change) => path.posix.basename(change.file) === TARGET_FILE || (TEST_FILE.test(change.file) && change.status !== "A"),
+    (change) => HARNESS_FILE.test(path.posix.basename(change.file)) || (TEST_FILE.test(change.file) && change.status !== "A"),
   );
 }
 
