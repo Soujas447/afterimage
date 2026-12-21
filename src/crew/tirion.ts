@@ -52,15 +52,19 @@ export interface TirionOptions {
   readonly extraPath?: string;
   /** Where the passed-through variables come from; `process.env` when absent. */
   readonly source?: Readonly<Record<string, string | undefined>>;
+  /** A saved Tirion provider profile for this run, instead of the one Build uses. */
+  readonly providerProfile?: string;
 }
 
-/** Reads `AFTERIMAGE_TIRION` and `AFTERIMAGE_TIRION_PATH`. */
+/** Reads `AFTERIMAGE_TIRION`, `AFTERIMAGE_TIRION_PATH` and `AFTERIMAGE_TIRION_PROFILE`. */
 export function tirionOptionsFromEnv(env: Readonly<Record<string, string | undefined>>): TirionOptions {
   const command = env["AFTERIMAGE_TIRION"];
   const extraPath = env["AFTERIMAGE_TIRION_PATH"];
+  const providerProfile = env["AFTERIMAGE_TIRION_PROFILE"];
   return {
     ...(command === undefined || command === "" ? {} : { command }),
     ...(extraPath === undefined || extraPath === "" ? {} : { extraPath }),
+    ...(providerProfile === undefined || providerProfile === "" ? {} : { providerProfile }),
     source: env,
   };
 }
@@ -88,8 +92,10 @@ export function childEnvironment(
   return env;
 }
 
-export function tirionArguments(timeoutSeconds: number): string[] {
+export function tirionArguments(timeoutSeconds: number, providerProfile?: string): string[] {
+  const provider = providerProfile === undefined ? [] : ["--build-provider-profile", providerProfile];
   return [
+    ...provider,
     "--prompt",
     "-",
     "--access",
@@ -165,13 +171,13 @@ export class TirionRepairer implements Repairer {
   }
 
   async repair(request: RepairRequest): Promise<RepairResult> {
-    const { command = "tirion", leadingArgs = [], extraPath, source = process.env } = this.#options;
+    const { command = "tirion", leadingArgs = [], extraPath, source = process.env, providerProfile } = this.#options;
     const profile: SubagentProfile = {
       id: "tirion",
       name: "tirion",
       runtime: "code-agent",
       command,
-      args: [...leadingArgs, ...tirionArguments(request.timeoutSeconds)],
+      args: [...leadingArgs, ...tirionArguments(request.timeoutSeconds, providerProfile)],
     };
     const sandbox = new LocalSandbox({ mode: "local", root: request.worktree, inheritEnv: false });
     try {

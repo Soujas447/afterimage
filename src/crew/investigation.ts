@@ -470,13 +470,30 @@ export class InvestigationRun {
       this.#halt("deferred");
       return this.#settleAttempt(record, "deferred", result.outcome);
     }
-    if (result.status === "failed") {
-      this.#halt("repairer-failed");
-      return this.#settleAttempt(record, "failed", result.outcome);
-    }
+    if (result.status === "failed") return this.#afterStoppedRun(record, result);
     const status = await this.#commitAttempt(record);
     if (status === "no-change") this.#halt("no-change");
     return status;
+  }
+
+  /**
+   * A run that ended early (a refused command, a timeout) may still have left a good change. If it
+   * changed something, commit it and let the tests, gate and replay judge it. If not, try again.
+   */
+  async #afterStoppedRun(record: AttemptRecord, result: RepairResult): Promise<AttemptStatus> {
+    const reason = result.exitClassification === "" ? result.outcome : `${result.exitClassification} (${result.outcome})`;
+    const changes = await changedFiles(this.#worktree);
+    if (changes.length > 0) {
+      this.#log("fact", `the repairer stopped early (${reason}) but changed ${changes.length} file(s); the independent checks will judge the change`);
+      return this.#commitAttempt(record);
+    }
+    this.#settleAttempt(record, "failed", result.outcome);
+    if (!this.#canRetry()) {
+      this.#halt("repairer-failed");
+      return "failed";
+    }
+    this.#log("fact", `the repairer stopped early (${reason}) without changing anything; trying again`);
+    return this.#attempt(buildRetryBrief(this.#brief(), "your previous session", `It ended early: ${reason}. ${result.finalText}`));
   }
 
   #recordRepairer(record: AttemptRecord, result: RepairResult): void {

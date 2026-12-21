@@ -18,7 +18,8 @@ Needs Node.js 22.18 or later.
     npm test
 
 ## Tools used to build this
-- **Tirion** writes the code, from the briefs in `docs/briefs/`.
-- **Claude Code** wrote the research, architecture and briefs, and reviews the results.
+- **Tirion** (Sonar's coding agent) wrote the analyser, lab, sample service, Omega crew and SonarQube gate from the briefs in `docs/briefs/`. At run time it is the only agent that changes code: every repair is Tirion's.
+- **Claude Code** wrote the research, architecture and briefs, reviews the results, and from 21 December writes code directly. Commits say which tool wrote them.
+- **Antigravity (`agy`)** runs inside AFTERIMAGE as an independent, read-only reviewer of repairs. It writes no project code.
 
 MIT licensed.

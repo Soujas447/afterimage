@@ -48,3 +48,8 @@ test("the child gets only the allowed variables", () => {
   assert.ok(env["PATH"]?.startsWith("/extra"));
   assert.ok(tirionArguments(60).join(" ").startsWith("--prompt - --access workspace --prompt-permission-mode fail-on-ask --format result-json --timeout 60"));
 });
+
+test("a provider profile is passed to Tirion only when one is named", () => {
+  assert.ok(!tirionArguments(60).includes("--build-provider-profile"));
+  assert.deepEqual(tirionArguments(60, "chatgpt").slice(0, 2), ["--build-provider-profile", "chatgpt"]);
+});

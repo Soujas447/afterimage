@@ -15,3 +15,8 @@
 - Brief 05 built by Tirion in 29 minutes: Omega workflow, mailbox handoffs, hash-chained ledger, worktrees, held-out replay. 29 tests pass, using a test double for the repairer. Not yet run against the real Tirion.
 - Live run 1 with the real Tirion (one pass, 79 s): 8 findings, all 3 confirmed ones reproduced 3/3 and delegated. Tirion wrote correct one-line guards each time, then tried `npm`, which PowerShell blocks. Its sandbox ended the session (`permission_fail`), and the crew discarded the edits. 0 verified. Fixes in brief 09.
 - Brief 08 built by Tirion: token-free pull request gate, and one locale-independent comparison for all sorting (SonarQube S2871 x3).
+- Third SonarQube analysis (9f6b541): reliability fixed, gate still failing. Security rating C from 8 S8707 path-traversal findings, plus S3516, S8786 and S4036. Brief 10.
+- Claude Pro quota exhausted at about 21:50 IST. Briefs 07 and 09 stopped mid-way. Their partial edits are left in the working tree, uncommitted.
+- Antigravity CLI 1.5.32 available. Added to brief 09 as a read-only reviewer from a different vendor. Its weekly quota is also limited (14% Gemini, 31% Claude left), so it is optional and never blocks a run.
+- 21 Dec: at the owner's request the Claude plan is no longer used for Tirion, and Claude Code writes the remaining code directly. Tirion stays the only agent that makes repairs at run time, now on a ChatGPT sign-in.
+- Claude Code fixed the live-run fault: a session that stopped on a refused command is no longer discarded. If it changed files, the independent checks judge the change; if not, it is retried with the reason. The repair brief and AGENTS.md now name commands that work in Tirion's sandbox. Two tests reproduce the live failure.

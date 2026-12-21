@@ -9,3 +9,10 @@ A live run with the real Tirion reached correct edits in all three worktrees and
 6. Two findings with the same responsible handler are often one fault. Before investigating a queued finding, replay it against each repair already accepted in this run. If the repair removes it, record "resolved by the repair for <finding>" with that replay as evidence, and do not call Tirion.
 
 Add a test for each point using the existing test double.
+
+## 7. A second, independent reviewer
+Add a `reviewer` role (`agent:reviewer`) after `replay` and before `settle`: a different coding agent from a different vendor reads the finding, the diff and the test result and answers with JSON `{ "verdict": "agree" | "concerns", "concerns": string[], "notes": string }`. It runs Antigravity's CLI headless and read-only through `CommandSubagentRunner`: `agy --print - --mode plan --output-format json --print-timeout 300s --model <model>`. The executable comes from `AFTERIMAGE_REVIEWER` (default `agy` on PATH), and the model from `AFTERIMAGE_REVIEWER_MODEL` (default `gemini-4-neon-medium`). Parse `status` and `response` from its output; the answer is the JSON inside `response`.
+- The review is advice, and it is recorded as a `hypothesis`. It cannot make a repair verified. Concerns are attached to the report and to the pull request description for the person who merges.
+- If the reviewer is missing, fails, times out or reports a quota error, record `review: not available` with the reason and carry on. Never wait on it.
+- It never edits files. Run it in the worktree with `--mode plan`, and check that the worktree is unchanged afterwards; if it changed, discard the changes and record it.
+- Tests use a test double for the reviewer too.

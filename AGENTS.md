@@ -8,4 +8,4 @@ Read `docs/ARCHITECTURE.md` before changing anything. `src/model/types.ts` is th
 - Small functions, cognitive complexity under 15, no `any`, no dead code, no duplicated blocks. The SonarQube quality gate must pass honestly.
 - Never invent results, log lines, scores or timestamps. If something was not run, record that it was not run.
 - Stay inside the files your brief names. Do not commit.
-- Finish by running `npm run check` and the tests you touched, and report failures as they are.
+- Finish by running `node node_modules/typescript/bin/tsc --noEmit` and `node --test` on the tests you touched, and report failures as they are. `npm` is blocked inside Tirion's sandbox.

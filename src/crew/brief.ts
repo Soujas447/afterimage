@@ -94,8 +94,9 @@ export function buildBrief(input: BriefInput): string {
     "- Do not edit existing tests.",
     "- Other histories of the same system will be used to judge your change. You are not shown them; a change that fixes only the history above will be rejected.",
     "",
-    "## Running the tests",
-    `From the worktree root: \`${testLine}\``,
+    "## Checking your change",
+    `From the worktree root, run the tests with \`${testLine}\` and the type check with \`node node_modules/typescript/bin/tsc --noEmit\`.`,
+    "These two commands are all you need. Do not run `npm` or `npx`: they are blocked here, and a command that needs approval ends your session.",
     "",
   ].join("\n");
 }

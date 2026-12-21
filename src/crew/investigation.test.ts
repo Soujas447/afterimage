@@ -84,3 +84,21 @@ test("a run killed with SIGKILL during delegate resumes without repeating a fini
   assert.ok(readdirSync(path.join(root, "worktrees")).length === 1);
   assert.equal(verifyLedger(path.join(root, "run", "ledger.jsonl")).ok, true);
 });
+
+test("a session that edited and then stopped on a refused command is judged by the checks, not discarded", async () => {
+  const root = await setup();
+  const { result, repairer } = await investigate(root, "fixes-then-permission-fail");
+  assert.equal(repairer.calls, 1);
+  assert.equal(result.repair, "replay-passed-gate-unavailable");
+  const ledger = readFileSync(path.join(root, "run", "ledger.jsonl"), "utf8");
+  assert.match(ledger, /stopped early \(permission_fail/);
+});
+
+test("a session that stopped before editing is tried again with the reason", async () => {
+  const root = await setup();
+  const { result, repairer } = await investigate(root, "permission-fail-then-fixes");
+  assert.equal(repairer.calls, 2);
+  assert.equal(result.repair, "replay-passed-gate-unavailable");
+  const brief = readFileSync(path.join(root, "run", "ledger.jsonl"), "utf8");
+  assert.match(brief, /without changing anything; trying again/);
+});

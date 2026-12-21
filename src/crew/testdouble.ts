@@ -33,7 +33,15 @@ const REGRESSION_TEST =
   'import assert from "node:assert/strict";\nimport { test } from "node:test";\ntest("regression placeholder", () => assert.ok(true));\n';
 const CLOCK = () => new Date("2026-01-01T00:00:00.000Z");
 
-export type DoubleMode = "fixes-the-cause" | "fixes-only-the-minimal-history" | "hangs" | "usage-limit";
+export type DoubleMode =
+  | "fixes-the-cause"
+  | "fixes-only-the-minimal-history"
+  | "hangs"
+  | "usage-limit"
+  /** Edits correctly, then a refused command ends the session: what the first live run showed. */
+  | "fixes-then-permission-fail"
+  /** A refused command ends the first session before any edit; the second fixes the cause. */
+  | "permission-fail-then-fixes";
 
 /** A stand-in for Tirion that edits the storefront refund handler in a worktree. TEST DOUBLE. */
 export class TestDoubleRepairer implements Repairer {
@@ -51,19 +59,21 @@ export class TestDoubleRepairer implements Repairer {
     const done = (status: RepairResult["status"]): RepairResult => ({
       status, sessionId: "test-double", outcome: status, exitClassification: "", finalText: "test double", usage: null, exitCode: 0,
     });
+    const refused: RepairResult = { ...done("failed"), outcome: "failed", exitClassification: "permission_fail", exitCode: 1 };
     if (this.#mode === "usage-limit") return { ...done("deferred"), exitCode: 75 };
+    if (this.#mode === "permission-fail-then-fixes" && this.calls === 1) return refused;
     if (this.#mode === "hangs") {
       this.#onHang();
       await new Promise<never>(() => undefined);
     }
     const handler = path.join(request.worktree, "targets", "storefront", "src", "handlers", "refunds.ts");
-    const fix = this.#mode === "fixes-the-cause" ? CAUSE_FIX : MINIMAL_ONLY_FIX;
+    const fix = this.#mode === "fixes-only-the-minimal-history" ? MINIMAL_ONLY_FIX : CAUSE_FIX;
     const source = readFileSync(handler, "utf8").replaceAll("\r\n", "\n");
     if (source.includes(fix)) return done("completed");
     if (!source.includes(REFUND_CALL)) throw new Error("the refund handler no longer looks as the test double expects");
     writeFileSync(handler, source.replace(REFUND_CALL, fix));
     writeFileSync(path.join(path.dirname(handler), "..", "refund-once.test.ts"), REGRESSION_TEST);
-    return done("completed");
+    return this.#mode === "fixes-then-permission-fail" ? refused : done("completed");
   }
 }
 
