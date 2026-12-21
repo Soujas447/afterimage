@@ -5,6 +5,7 @@ import type { InvestigationState, StageResult } from "../crew/types.ts";
 import type { ReplayReport } from "../crew/verify.ts";
 import { isTrusted } from "../model/types.ts";
 import type { Finding, Invariant } from "../model/types.ts";
+import { combinedView } from "../report/combined.ts";
 import { buildReport, renderReport } from "../report/report.ts";
 import { isEvidenceName, isSafeSegment, isTranscriptName, readEvidence, readReceipts, readRun, transcriptsOf } from "../report/run.ts";
 import type { EvidenceName, RunSnapshot } from "../report/run.ts";
@@ -131,6 +132,7 @@ function overview(run: RunSnapshot): ApiResponse {
         : { id: top.id, sentence: sentenceFor(state, top), history: buildHistoryView(top, state.invariants) },
     needsPerson: report.needsPerson,
     tools: report.tools,
+    combined: state === null ? null : combinedView(state),
     humour: report.humour,
     pipeline:
       state === null

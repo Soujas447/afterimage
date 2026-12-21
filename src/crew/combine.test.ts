@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { combineIsDue, combineRepairs } from "./combine.ts";
+import type { GateResult, QualityGate } from "./gate.ts";
+import { runInvestigation } from "./investigation.ts";
+import type { InvestigationDeps } from "./investigation.ts";
+import { verifyLedger } from "./ledger.ts";
+import { buildReport } from "../report/report.ts";
+import { readRun } from "../report/run.ts";
+import { TestDoubleRepairer, createFixture, fixtureDeps, loadFinding } from "./testdouble.ts";
+import { commit, ensureWorktree, headRevision } from "./worktree.ts";
+
+const HANDLERS = "targets/storefront/src/handlers";
+
+/** A gate that passes whatever it is given and remembers the titles. TEST DOUBLE. */
+class PassingGate implements QualityGate {
+  readonly titles: string[] = [];
+
+  async check(input: { readonly title: string }): Promise<GateResult> {
+    this.titles.push(input.title);
+    const evidence = { pullRequestUrl: "https://example.test/pull/9", commit: "c", analysisDate: "d", dashboardUrl: "u" };
+    return { status: "passed", conditions: [], issues: [], evidence };
+  }
+}
+
+/** One repair verified by the real pipeline. Others are added by `alsoVerified`. */
+async function oneVerified(): Promise<{ deps: InvestigationDeps; gate: PassingGate; root: string }> {
+  const root = mkdtempSync(path.join(os.tmpdir(), "combine-"));
+  await createFixture(root);
+  const gate = new PassingGate();
+  const revision = await headRevision(path.join(root, "repo"));
+  const deps = { ...(await fixtureDeps(root, new TestDoubleRepairer("fixes-the-cause"), revision)), gate };
+  assert.equal((await runInvestigation(deps, loadFinding(root))).repair, "verified");
+  return { deps, gate, root };
+}
+
+/** Adds a second repair to the run's state: `change` applied to one file, on a branch of its own. */
+async function alsoVerified(deps: InvestigationDeps, id: string, file: string, change: (text: string) => string): Promise<void> {
+  const worktree = await ensureWorktree({ repoRoot: deps.repoRoot, worktreesDir: deps.worktreesDir, investigationId: id, base: deps.targetRevision });
+  const target = path.join(worktree.path, file);
+  writeFileSync(target, change(readFileSync(target, "utf8")));
+  const head = await commit(worktree, id);
+  deps.store.update((state) => {
+    const [first] = Object.values(state.investigations);
+    if (first !== undefined) state.investigations[id] = { ...structuredClone(first), id, head };
+  });
+}
+
+function ledgerText(deps: InvestigationDeps): string {
+  return readFileSync(path.join(deps.runDir, "ledger.jsonl"), "utf8");
+}
+
+test("verified repairs are merged, checked together and get one pull request and one receipt", async () => {
+  const { deps, gate } = await oneVerified();
+  assert.equal(combineIsDue(deps), false, "one repair has nothing to be combined with");
+  await alsoVerified(deps, "finding-b", "targets/storefront/README.md", (text) => `${text}\nNote.\n`);
+  await alsoVerified(deps, "finding-c", `${HANDLERS}/refunds.ts`, (text) => text.replace("    gateways.payments.refund(orderId, amount);", "    // changed elsewhere"));
+  assert.equal(combineIsDue(deps), true);
+
+  const combined = await combineRepairs(deps);
+  assert.equal(combined.repair, "verified");
+  assert.deepEqual(combined.included, [loadFinding(path.dirname(deps.runDir)).id, "finding-b"]);
+  assert.deepEqual(combined.leftOut, [{ id: "finding-c", conflicts: [`${HANDLERS}/refunds.ts`] }]);
+  assert.equal(combined.pullRequestUrl, "https://example.test/pull/9");
+  assert.equal(gate.titles.at(-1), "AFTERIMAGE: 2 verified repairs, checked together");
+  assert.equal(combineIsDue(deps), false, "the same set is not combined twice");
+
+  const { together } = buildReport(readRun(deps.runDir));
+  assert.equal(together.length, 3);
+  assert.match(together[0]?.text ?? "", /^2 verified repairs on one branch: .*tests passed, SonarQube passed, held-out replay passed/);
+  assert.match(together[2]?.text ?? "", /^Left out because it conflicts in .*refunds\.ts/);
+  assert.ok(together.every((claim) => claim.refs.length === 1));
+
+  const receipts = readFileSync(path.join(deps.runDir, "proof-receipts.json"), "utf8");
+  assert.match(receipts, new RegExp(`afterimage-combined-${combined.head.slice(0, 12)}`));
+  assert.match(ledgerText(deps), /explored the repaired service: \d+ histories, 0 confirmed faults left, 0 of them new/);
+  assert.equal(verifyLedger(path.join(deps.runDir, "ledger.jsonl")).ok, true);
+});
+
+test("a combination that breaks the tests is not published", async () => {
+  const { deps, gate } = await oneVerified();
+  await alsoVerified(deps, "finding-b", `${HANDLERS}/orders.ts`, (text) => text.replace('"order-confirmation"', '"wrong-template"').replace("gateways.payments.charge(orderId, amount);", ""));
+  const published = gate.titles.length;
+  const combined = await combineRepairs(deps);
+  assert.equal(combined.repair, "tests-failed");
+  assert.equal(combined.results.gate, undefined);
+  assert.equal(combined.pullRequestUrl, null);
+  assert.equal(gate.titles.length, published);
+});

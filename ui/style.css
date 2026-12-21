@@ -313,3 +313,13 @@ ol.folds .fold-title::before { content: counter(section, decimal-leading-zero) "
 .repair-heading { font-family: var(--serif); font-size: 22px; letter-spacing: 0; text-transform: none; color: var(--text); border: 0; margin: 44px 0 6px; padding: 0; }
 .repair-heading a { color: inherit; text-decoration: none; }
 .repair-heading a:hover { color: var(--signal); }
+
+/* Every verified repair on one branch. */
+.combined { display: grid; grid-template-columns: max-content 1fr; gap: 28px; align-items: center; padding: 20px 24px; background: var(--raised); border: 1px solid var(--rule); border-left: 3px solid var(--rule); }
+.combined.ok { border-left-color: var(--verified); }
+.combined.bad { border-left-color: var(--violation); }
+.combined.warn { border-left-color: var(--suspicious); }
+.combined-count { display: flex; flex-direction: column; gap: 4px; }
+.combined.ok .stat-value { color: var(--verified); }
+.combined-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.combined-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }

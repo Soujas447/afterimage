@@ -1,7 +1,7 @@
 import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeSync } from "node:fs";
 import path from "node:path";
 import type { Finding, Invariant } from "../model/types.ts";
-import type { InvestigationState } from "./types.ts";
+import type { InvestigationState, RepairStatus } from "./types.ts";
 
 const RETRYABLE = new Set(["EPERM", "EBUSY", "EACCES"]);
 const RENAME_ATTEMPTS = 8;
@@ -53,6 +53,27 @@ export interface ReviewItem {
   readonly title: string;
 }
 
+/** A verified repair that could not be merged with the others, and the files it conflicts in. */
+export interface LeftOut {
+  readonly id: string;
+  readonly conflicts: readonly string[];
+}
+
+/** The verified repairs of a run on one branch, judged as one change. */
+export interface CombinedRepair {
+  /** The revision and the repairs' commits: the same set is not combined twice. */
+  readonly signature: string;
+  readonly head: string;
+  readonly branch: string;
+  readonly included: readonly string[];
+  readonly leftOut: readonly LeftOut[];
+  readonly results: InvestigationState["results"];
+  readonly repair: RepairStatus;
+  /** Confirmed findings that showed only once the other faults were repaired. */
+  readonly surfaced: readonly string[];
+  readonly pullRequestUrl: string | null;
+}
+
 /** Everything a restarted run needs. Saved atomically after every change. */
 export interface RunState {
   readonly runId: string;
@@ -68,6 +89,8 @@ export interface RunState {
   invariants: Invariant[];
   investigations: Record<string, InvestigationState>;
   review: ReviewItem[];
+  /** Absent until at least two repairs are verified. */
+  combined?: CombinedRepair;
   /** Keys of the experiments already run: revision, scenario and perturbations. */
   experiments: string[];
   /** Rounds of exploration finished at `targetRevision`. */

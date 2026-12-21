@@ -3,6 +3,7 @@ import type { LedgerRecord } from "../crew/ledger.ts";
 import { writeFileAtomic } from "../crew/store.ts";
 import type { RunState } from "../crew/store.ts";
 import type { InvestigationState } from "../crew/types.ts";
+import { combinedClaims } from "./combined.ts";
 import { readRun } from "./run.ts";
 import type { RunSnapshot } from "./run.ts";
 import { renderToolUse, toolUse } from "./tools.ts";
@@ -26,6 +27,8 @@ export interface Report {
   readonly chain: { readonly ok: boolean; readonly problems: readonly string[] } | null;
   readonly needsPerson: readonly Claim[];
   readonly verified: readonly Claim[];
+  /** The verified repairs on one branch, judged as one change. */
+  readonly together: readonly Claim[];
   readonly attempted: readonly Claim[];
   readonly unresolved: readonly Claim[];
   readonly wentWrong: readonly Claim[];
@@ -36,7 +39,7 @@ export interface Report {
   readonly humour: string;
 }
 
-type Section = "needsPerson" | "verified" | "attempted" | "unresolved" | "wentWrong" | "neverRan";
+type Section = "needsPerson" | "verified" | "together" | "attempted" | "unresolved" | "wentWrong" | "neverRan";
 type Sections = Record<Section, Claim[]>;
 
 interface Context {
@@ -230,6 +233,7 @@ function demoteUnsupported(sections: Sections): Sections {
   const result: Sections = {
     needsPerson: kept(sections.needsPerson),
     verified: kept(sections.verified),
+    together: kept(sections.together),
     attempted: kept(sections.attempted),
     unresolved: kept(sections.unresolved),
     wentWrong: kept(sections.wentWrong),
@@ -252,6 +256,7 @@ function buildSections(ctx: Context): Sections {
   return demoteUnsupported({
     needsPerson: needsPerson(ctx),
     verified: all.filter((inv) => inv.repair === "verified").map((inv) => verifiedClaim(ctx, inv)),
+    together: combinedClaims(ctx.state, ctx.records),
     attempted: all.filter((inv) => inv.attempts.length > 0 && inv.repair !== "verified").map((inv) => attemptedClaim(ctx, inv)),
     unresolved: unresolvedClaims(ctx),
     wentWrong: wentWrongClaims(ctx),
@@ -259,7 +264,7 @@ function buildSections(ctx: Context): Sections {
   });
 }
 
-const EMPTY: Sections = { needsPerson: [], verified: [], attempted: [], unresolved: [], wentWrong: [], neverRan: [] };
+const EMPTY: Sections = { needsPerson: [], verified: [], together: [], attempted: [], unresolved: [], wentWrong: [], neverRan: [] };
 
 /** Builds the morning report from a run directory's contents. */
 export function buildReport(run: RunSnapshot): Report {
@@ -323,6 +328,7 @@ export function renderReport(report: Report): string {
     ...headerLines(report),
     ...section("Needs a person", report.needsPerson, "Nothing recorded needs a person."),
     ...section("Verified", report.verified, "Nothing was verified."),
+    ...section("All repairs together", report.together, "The repairs were not tried together in this run."),
     ...section("Attempted, not verified", report.attempted, "No repair was attempted and left unverified."),
     ...section("Unresolved", report.unresolved, "No confirmed finding is waiting."),
     ...section("What went wrong", report.wentWrong, "Nothing recorded went wrong."),

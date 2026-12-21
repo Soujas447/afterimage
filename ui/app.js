@@ -8,7 +8,7 @@ import { diffView, repairTone, replaySummary, testSummary } from "./evidence.js"
 import { mountHistory } from "./history.js";
 import { crewScreen } from "./crew.js";
 import { receiptList, secretScan, tirionSessions, toolPanel } from "./tools.js";
-import { attemptCards, badge, fold, repairCards, shortTitle, statTiles, track } from "./visual.js";
+import { attemptCards, badge, combinedCard, fold, repairCards, shortTitle, statTiles, track } from "./visual.js";
 
 const main = () => document.getElementById("main");
 
@@ -114,6 +114,8 @@ async function overview() {
     headline(data),
     h("h2", null, "Repairs"),
     repairCards(data.pipeline),
+    h("h2", null, "All repairs together"),
+    combinedCard(data.combined),
     h("h2", null, "Tools at work"),
     toolPanel(data.tools),
     h("h2", null, "Most serious open finding"),

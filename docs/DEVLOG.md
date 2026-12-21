@@ -65,3 +65,6 @@ Ran on f908dc4 against `targets/storefront`, 04:49:31 to 10:49:31 UTC. Killed wi
 - The repairs were done by 04:57. The remaining hours were watching and heartbeats, which is why the harder target was written.
 - The auditor could not reach SonarQube twice (05:27 and 10:42) and recorded it as unavailable.
 - The published copy leaves out four machine-readable session exports that contain a local user name (its OMISSIONS.md).
+
+## 21 Dec — the repairs together
+Claude Code added a last stage to the night: verified repairs are merged onto one branch, put through all four gates again, and the repaired service is explored for faults the first ones hid (`src/crew/combine.ts`). The report has a section for it and the overview a card. Publishing the first night briefly turned main's SonarQube gate red (22.4% duplicated lines): the exported Tirion transcripts share one page template. They are now zipped in the run folder, and the gate's settings were not touched. Checks: tsc clean; 220 tests pass.

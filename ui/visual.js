@@ -121,3 +121,33 @@ export function fold(title, badge, children, { open = false, hint = null } = {})
 export function badge(text, shade = "none") {
   return h("span", { class: `chip ${shade}` }, text);
 }
+
+const CHECK_NAMES = [["test", "Tests"], ["replay", "Replay"], ["gate", "SonarQube"]];
+
+function combinedNotes(combined) {
+  const left = combined.leftOut.map((item) => h("li", null, h("span", { class: "chip warn" }, "left out"), ` ${shortTitle(item.title)}`));
+  const surfaced = combined.surfaced.map((title) => h("li", null, h("span", { class: "chip bad" }, "surfaced"), ` ${shortTitle(title)}`));
+  return left.length + surfaced.length === 0 ? "" : h("ul", { class: "combined-notes" }, left, surfaced);
+}
+
+/** Every verified repair on one branch: how many, how the branch was judged, and the one pull request to review. */
+export function combinedCard(combined) {
+  if (combined === null) return h("p", { class: "empty" }, "The repairs have not been tried together.");
+  const link =
+    combined.pullRequestUrl === null
+      ? h("span", { class: "mono quiet" }, combined.branch)
+      : h("a", { class: "button", href: combined.pullRequestUrl, rel: "noreferrer" }, "One pull request to review \u2192");
+  const faults = combined.surfaced.length;
+  return h(
+    "div",
+    { class: `combined ${repairTone(combined.repair)}` },
+    h("div", { class: "combined-count" }, h("span", { class: "stat-value" }, String(combined.included)), h("span", { class: "stat-label" }, "repairs, one branch")),
+    h(
+      "div",
+      { class: "combined-body" },
+      h("span", { class: "chips", title: combined.replay }, CHECK_NAMES.map(([key, name]) => chip(name, combined.checks[key])), h("span", { class: `chip ${faults === 0 ? "ok" : "bad"}` }, `${faults} new faults`)),
+      combinedNotes(combined),
+      link,
+    ),
+  );
+}

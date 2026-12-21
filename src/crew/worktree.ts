@@ -147,6 +147,22 @@ export async function commit(worktree: Worktree, message: string): Promise<strin
   return headRevision(worktree.path);
 }
 
+/**
+ * Merges a commit into the worktree's branch. Returns the files in conflict, none when it merged. A
+ * conflicting merge is undone. A merge that fails for any other reason rejects.
+ */
+export async function mergeCommit(worktree: Worktree, revision: string, message: string): Promise<string[]> {
+  try {
+    await git(worktree.path, [...IDENTITY, "merge", "--no-ff", "--no-verify", "-m", message, revision]);
+    return [];
+  } catch (error) {
+    const conflicts = (await git(worktree.path, ["diff", "--name-only", "--diff-filter=U"])).split("\n").filter((file) => file !== "");
+    if (conflicts.length === 0) throw error;
+    await git(worktree.path, ["merge", "--abort"]);
+    return conflicts;
+  }
+}
+
 export interface ChangedFile {
   readonly status: "A" | "M" | "D";
   readonly file: string;

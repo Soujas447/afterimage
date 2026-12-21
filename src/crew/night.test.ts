@@ -7,6 +7,7 @@ import { unavailableGate } from "./gate.ts";
 import type { BranchGate } from "./gate.ts";
 import { runNight } from "./night.ts";
 import type { NightOptions } from "./night.ts";
+import type { RunState } from "./store.ts";
 import { TestDoubleRepairer } from "./testdouble.ts";
 import { verifyLedger } from "./ledger.ts";
 
@@ -47,6 +48,24 @@ test("a stale lock is taken over and recorded, heartbeats are rate limited, and 
   assert.equal(existsSync(path.join(runDir, "night.lock")), false);
   assert.equal(verifyLedger(path.join(runDir, "ledger.jsonl")).ok, true);
   assert.ok(summary.closed.length > 0);
+});
+
+test("an idle run with verified repairs tries them together, and gives up after three failures", async () => {
+  const runDir = path.join(mkdtempSync(path.join(os.tmpdir(), "night-")), "run");
+  const now = { ms: Date.parse("2026-01-01T00:00:00.000Z") };
+  await runNight(options(runDir, now, { hours: 0.0001 }));
+  const file = path.join(runDir, "state.json");
+  const state = JSON.parse(readFileSync(file, "utf8")) as RunState;
+  for (const id of ["finding-a", "finding-b"]) {
+    state.investigations[id] = {
+      id, findingId: id, baseRevision: "rev-1", stage: "done", completedStages: [], repair: "verified", attempts: [], results: {},
+      candidate: null, head: id, halted: null, deferredUntil: null, failures: 0, finished: true, checkpoint: null,
+    };
+  }
+  writeFileSync(file, JSON.stringify(state));
+  await runNight(options(runDir, now, { hours: 1 }));
+  const failures = readFileSync(path.join(runDir, "night.log"), "utf8").match(/combining the repairs failed: /g);
+  assert.equal(failures?.length, 3, "rev-1 is no revision of this repository, so no worktree can be made");
 });
 
 test("a live lock refuses a second run", async () => {

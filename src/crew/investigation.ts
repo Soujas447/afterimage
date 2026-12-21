@@ -153,7 +153,8 @@ interface TestRun {
   readonly output: string;
 }
 
-function runNodeTests(worktree: Worktree, targetDir: string): Promise<TestRun> {
+/** Runs the target's whole test suite in a worktree. */
+export function runNodeTests(worktree: Worktree, targetDir: string): Promise<TestRun> {
   const options = {
     cwd: worktree.path,
     env: childEnvironment(process.env),
@@ -170,7 +171,7 @@ function runNodeTests(worktree: Worktree, targetDir: string): Promise<TestRun> {
 }
 
 /** Open issues the pull request introduced go back to the repairer even when the gate passed. */
-function gateStageStatus(result: GateResult): StageResult["status"] {
+export function gateStageStatus(result: GateResult): StageResult["status"] {
   return result.status === "passed" && result.issues.length > 0 ? "failed" : result.status;
 }
 
@@ -191,7 +192,7 @@ function describeCondition(condition: GateCondition): string {
   return advice === undefined ? measured : `${measured}: ${advice}`;
 }
 
-function describeGate(result: GateResult): string {
+export function describeGate(result: GateResult): string {
   if (result.status === "unavailable") return result.reason;
   const failing = result.conditions.filter((condition) => condition.status === "ERROR");
   const conditions = failing.map(describeCondition);

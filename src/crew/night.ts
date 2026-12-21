@@ -2,6 +2,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, write
 import path from "node:path";
 import { mapRepository } from "../cartographer/index.ts";
 import type { Finding, RepoModel } from "../model/types.ts";
+import { combineIsDue, combineRepairs } from "./combine.ts";
 import type { BranchGate, QualityGate } from "./gate.ts";
 import type { TirionTools } from "./tirionTools.ts";
 import { runInvestigation } from "./investigation.ts";
@@ -137,6 +138,7 @@ class Night {
   readonly #explore: ExploreFn;
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #budgets: readonly number[];
+  #combineFailures = 0;
 
   constructor(parts: {
     options: NightOptions;
@@ -220,9 +222,23 @@ class Night {
     return this.#close(once ? "one pass finished" : "the deadline passed");
   }
 
-  /** One unit of work: an investigation if one is due, else the next round of exploration. */
+  /** One unit of work: an investigation if one is due, else the next round of exploration, else the repairs together. */
   async #cycle(): Promise<boolean> {
-    return (await this.#investigateNext()) || (await this.#exploreRound());
+    return (await this.#investigateNext()) || (await this.#exploreRound()) || (await this.#combine());
+  }
+
+  /** Tries the verified repairs together. A failure is recorded, and the same set waits before it is tried again. */
+  async #combine(): Promise<boolean> {
+    const deps = { ...this.#deps, targetRevision: this.#state.targetRevision };
+    if (this.#combineFailures >= MAX_FAILURES || !combineIsDue(deps)) return false;
+    try {
+      await combineRepairs(deps);
+      return true;
+    } catch (error) {
+      this.#combineFailures += 1;
+      this.#system(`combining the repairs failed: ${error instanceof Error ? error.message : String(error)}`);
+      return false;
+    }
   }
 
   #nextRunnable(): string | undefined {
