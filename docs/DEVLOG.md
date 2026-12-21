@@ -81,5 +81,6 @@ Claude Code added `targets/stripe-webhooks`: the Stripe webhook of vercel/nextjs
 - The rules are stated by our adapter, not by the project. It has not been tried against a real Stripe account, and nobody has reported it to the project.
 - A hand-written reference repair, not in the repository, passes the held-out replay for all four. At first it was rejected, and the stand-in was at fault: a deletion that arrived before its row existed left no trace, so the correct end state looked wrong. Another repair, which keeps deleted ids in a module variable, is rejected.
 - Repairs may no longer edit any `afterimage.*` file. Before, only the adapter was protected, so a repair could have changed the stand-ins instead of the code.
+- SonarQube failed the first version of the pull request, for a class with a `then` method in our stand-in for Supabase. It is now a promise with the query methods added. One issue stays open in Vercel's own file, a slow regular expression, because that code is kept unmodified.
 - Tirion has not repaired this target yet.
 - Checks: tsc clean; 229 tests pass.

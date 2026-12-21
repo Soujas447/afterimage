@@ -9,7 +9,7 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **Tirion's secret scanner, on SonarQube's secret rules,** checks every repair before it is pushed (`src/crew/tirionTools.ts`).
 - **The SonarQube Cloud quality gate judges every repair pull request,** for the exact pushed commit. Failing conditions go back to Tirion as advice, with the duplicated files named from the measures API (`src/crew/gate.ts`).
 - **The auditor reads main's own gate** every round.
-- **Main passes the "Sonar way" gate,** unchanged, with 0 open issues: <https://sonarcloud.io/project/overview?id=Soujas447_afterimage>.
+- **Main passes the "Sonar way" gate,** unchanged. Our code has 0 open issues; one is open in Vercel's `utils/helpers.ts`, a slow regular expression we left as it is because that code is kept unmodified: <https://sonarcloud.io/project/overview?id=Soujas447_afterimage>.
 - **Evidence:** in [`runs/2026-12-21T02-41-09-947Z`](../runs/2026-12-21T02-41-09-947Z), PR #2 passed the gate and was verified. On PRs #1 and #3, SonarQube failed Tirion's later attempts for duplicated test code. The record keeps those failures.
 
 ## Omega (25)

@@ -81,39 +81,33 @@ let current: Surroundings = { database: new Database(), stripe: new StripeTruth(
 
 type Matcher = (row: Row) => boolean;
 
-/** The part of the Supabase query builder the project uses. Awaiting it runs the query. */
-class Query {
-  readonly #run: (matches: Matcher) => Answer;
-  readonly #tests: Matcher[] = [];
+/** The part of the Supabase query builder the project uses. */
+interface Query extends Promise<Answer> {
+  eq(column: string, value: unknown): Query;
+  maybeSingle(): Promise<Answer>;
+  single(): Promise<Answer>;
+}
 
-  constructor(run: (matches: Matcher) => Answer) {
-    this.#run = run;
-  }
-
-  async #answer(): Promise<Answer> {
-    return this.#run((row) => this.#tests.every((passes) => passes(row)));
-  }
-
-  eq(column: string, value: unknown): this {
-    this.#tests.push((row) => row[column] === value);
-    return this;
-  }
-
-  async maybeSingle(): Promise<Answer> {
-    const { data, error } = await this.#answer();
+/** Runs once, after the filters chained onto it are in place. The real one runs only when awaited. */
+function query(run: (matches: Matcher) => Answer): Query {
+  const tests: Matcher[] = [];
+  const answer = Promise.resolve().then(() => run((row) => tests.every((passes) => passes(row))));
+  const maybeSingle = async (): Promise<Answer> => {
+    const { data, error } = await answer;
     return { data: Array.isArray(data) ? (data[0] ?? null) : null, error };
-  }
-
-  async single(): Promise<Answer> {
-    const answer = await this.maybeSingle();
-    return answer.data === null ? { data: null, error: { message: "no rows returned" } } : answer;
-  }
-
-  /** Supabase's builder is awaited directly, so this one has to be too. */
-  get then(): Promise<Answer>["then"] {
-    const answer = this.#answer();
-    return answer.then.bind(answer);
-  }
+  };
+  const built: Query = Object.assign(answer, {
+    eq: (column: string, value: unknown): Query => {
+      tests.push((row) => row[column] === value);
+      return built;
+    },
+    maybeSingle,
+    single: async (): Promise<Answer> => {
+      const first = await maybeSingle();
+      return first.data === null ? { data: null, error: { message: "no rows returned" } } : first;
+    },
+  });
+  return built;
 }
 
 /** Applies `change` to each row and stops at the first failure. */
@@ -131,10 +125,10 @@ export function createClient(): { from(table: string): unknown } {
     from: (table) => {
       const matching = (matches: Matcher): Row[] => current.database.rows(table).filter(matches);
       return {
-        select: () => new Query((matches) => ({ data: matching(matches), error: null })),
-        upsert: (rows: readonly Row[]) => new Query(() => each(rows, (row) => current.database.upsert(table, row))),
-        update: (values: object) => new Query((matches) => each(matching(matches), (row) => current.database.upsert(table, { ...row, ...values }))),
-        delete: () => new Query((matches) => each(matching(matches), (row) => current.database.remove(table, row.id))),
+        select: () => query((matches) => ({ data: matching(matches), error: null })),
+        upsert: (rows: readonly Row[]) => query(() => each(rows, (row) => current.database.upsert(table, row))),
+        update: (values: object) => query((matches) => each(matching(matches), (row) => current.database.upsert(table, { ...row, ...values }))),
+        delete: () => query((matches) => each(matching(matches), (row) => current.database.remove(table, row.id))),
       };
     },
   };
