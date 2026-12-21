@@ -33,8 +33,14 @@ test("protected files and regression tests", () => {
     { status: "M", file: "targets/x/afterimage.target.ts" },
     { status: "M", file: "targets/x/a.test.ts" },
     { status: "A", file: "targets/x/b.test.ts" },
+    { status: "M", file: "targets/x/afterimage.fakes.ts" },
+    { status: "M", file: "targets/x/orders.ts" },
   ] as const;
-  assert.equal(protectedChanges(files).length, 2);
+  assert.deepEqual(protectedChanges(files).map((change) => change.file), [
+    "targets/x/afterimage.target.ts",
+    "targets/x/a.test.ts",
+    "targets/x/afterimage.fakes.ts",
+  ]);
   assert.equal(addsRegressionTest(files), true);
   assert.equal(addsRegressionTest(files.slice(0, 2)), false);
 });

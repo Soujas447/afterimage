@@ -13,5 +13,13 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "targets"]
+  "include": ["src", "targets"],
+  "exclude": [
+    "node_modules",
+    "targets/stripe-webhooks/app/api/webhooks/route.ts",
+    "targets/stripe-webhooks/types_db.ts",
+    "targets/stripe-webhooks/utils/helpers.ts",
+    "targets/stripe-webhooks/utils/stripe/config.ts",
+    "targets/stripe-webhooks/utils/supabase/admin.ts"
+  ]
 }
