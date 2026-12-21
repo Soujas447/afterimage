@@ -21,6 +21,12 @@ export interface Handoff {
   readonly content: string;
 }
 
+/** The delivery a handoff lives in, and whether this call created it. */
+export interface Sent {
+  readonly id: string;
+  readonly fresh: boolean;
+}
+
 /** Handoffs between the crew's roles, kept in the run's `mailbox.json`. */
 export class Crew {
   readonly #store: FileAgentMailboxStore;
@@ -46,10 +52,10 @@ export class Crew {
     });
   }
 
-  /** Sends a handoff unless this investigation and stage already have one. Returns the delivery id. */
-  async send(handoff: Handoff): Promise<string> {
+  /** Sends a handoff unless this investigation and stage already have one. `fresh` is false for a resent stage. */
+  async send(handoff: Handoff): Promise<Sent> {
     const id = deliveryId(handoff.investigationId, handoff.stage);
-    if ((await this.#store.getDelivery(id)) !== undefined) return id;
+    if ((await this.#store.getDelivery(id)) !== undefined) return { id, fresh: false };
     const now = this.#clock().toISOString();
     await this.#store.appendDelivery({
       id,
@@ -66,7 +72,7 @@ export class Crew {
         timestamp: now,
       },
     });
-    return id;
+    return { id, fresh: true };
   }
 
   /** The receiver claims the delivery. False when it was claimed already, as after a crash. */

@@ -1,6 +1,8 @@
 import { execFile } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs";
 import path from "node:path";
+import { executable } from "./executable.ts";
+import { safeIdentifier } from "./paths.ts";
 
 const IDENTITY = ["-c", "user.name=afterimage", "-c", "user.email=afterimage@localhost"];
 const NOT_NODE_MODULES = [".", ":(exclude)node_modules"];
@@ -8,7 +10,7 @@ const NOT_NODE_MODULES = [".", ":(exclude)node_modules"];
 /** Runs git with an argument array, never through a shell. Rejects with git's own message. */
 export function git(cwd: string, args: readonly string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile("git", [...args], { cwd, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
+    execFile(executable("git"), [...args], { cwd, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error === null) resolve(stdout);
       else reject(new Error(`git ${args.join(" ")} failed: ${stderr.trim() || error.message}`));
     });
@@ -75,7 +77,7 @@ async function branchExists(root: string, branch: string): Promise<boolean> {
 /** Creates the worktree and branch `afterimage/<investigation>`, or reuses them when they exist. */
 export async function ensureWorktree(request: WorktreeRequest): Promise<Worktree> {
   const branch = `afterimage/${request.investigationId}`;
-  const dir = path.join(request.worktreesDir, request.investigationId);
+  const dir = path.join(request.worktreesDir, safeIdentifier(request.investigationId));
   const worktree: Worktree = { path: dir, branch, base: request.base };
   if (!existsSync(path.join(dir, ".git"))) {
     mkdirSync(request.worktreesDir, { recursive: true });

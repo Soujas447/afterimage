@@ -181,7 +181,7 @@ class Night {
 
   /** The cartographer hands its map to the analyst. A resumed run finds the same delivery. */
   async map(): Promise<void> {
-    const id = await this.#crew.send({
+    const { id } = await this.#crew.send({
       investigationId: "night",
       stage: "map",
       from: "cartographer",
@@ -275,7 +275,7 @@ class Night {
     const budget = this.#budgets[round];
     if (round >= maxRounds || budget === undefined) return false;
     const revision = this.#state.targetRevision;
-    const delivery = await this.#crew.send({
+    const { id: delivery } = await this.#crew.send({
       investigationId: "night",
       stage: `explore-${revision.slice(0, 8)}-${round}`,
       from: "analyst",

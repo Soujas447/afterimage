@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { executable } from "./executable.ts";
 import { asList, asNumber, asRecord, asText } from "./json.ts";
 import type { Worktree } from "./worktree.ts";
 import { git, headRevision } from "./worktree.ts";
@@ -63,9 +64,16 @@ export interface SonarConfig {
 export const DEFAULT_SONAR_URL = "https://sonarcloud.io";
 export const DEFAULT_PROJECT_KEY = "Soujas447_afterimage";
 
+/** Drops trailing slashes without a regular expression. */
+export function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end -= 1;
+  return url.slice(0, end);
+}
+
 export function sonarConfigFromEnv(env: Readonly<Record<string, string | undefined>>): SonarConfig {
   return {
-    serverUrl: (env["SONAR_HOST_URL"] ?? DEFAULT_SONAR_URL).replace(/\/+$/, ""),
+    serverUrl: withoutTrailingSlashes(env["SONAR_HOST_URL"] ?? DEFAULT_SONAR_URL),
     projectKey: env["SONAR_PROJECT_KEY"] ?? DEFAULT_PROJECT_KEY,
     publish: env["AFTERIMAGE_PUBLISH"] === "1",
     baseBranch: env["AFTERIMAGE_BASE_BRANCH"] ?? "main",
@@ -104,7 +112,7 @@ class Unavailable extends Error {}
 
 function run(command: string, args: readonly string[], cwd: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(command, [...args], { cwd, windowsHide: true }, (error, stdout, stderr) => {
+    execFile(executable(command), [...args], { cwd, windowsHide: true }, (error, stdout, stderr) => {
       if (error === null) resolve(stdout);
       else reject(new Error(`${command} ${args[0] ?? ""} failed: ${stderr.trim() || error.message}`));
     });

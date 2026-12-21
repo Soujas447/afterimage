@@ -1,10 +1,12 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { sonarCloudGate } from "./crew/gate.ts";
 import { verifyLedger } from "./crew/ledger.ts";
 import { runNight } from "./crew/night.ts";
 import type { NightSummary } from "./crew/night.ts";
+import { confine } from "./crew/paths.ts";
 import { RunStore } from "./crew/store.ts";
 import { TirionRepairer, tirionOptionsFromEnv } from "./crew/tirion.ts";
 
@@ -18,9 +20,19 @@ const USAGE = [
 
 const ONE_PASS_HOURS = 24;
 
-function newRunDir(): string {
-  const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
-  return path.join("runs", stamp);
+/** The checkout this CLI belongs to. Targets must live inside it, and runs inside its `runs` folder. */
+const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const RUNS = path.join(PROJECT, "runs");
+
+/** A run folder named on the command line, confined to `runs/`. */
+function runDirFrom(given: string | undefined): string {
+  if (given === undefined) return path.join(RUNS, new Date().toISOString().replaceAll(/[:.]/g, "-"));
+  return confine(RUNS, path.isAbsolute(given) ? given : path.resolve(given));
+}
+
+/** A target named on the command line or in a run's state, confined to this checkout. */
+function targetFrom(given: string): string {
+  return confine(PROJECT, path.isAbsolute(given) ? given : path.resolve(given));
 }
 
 function print(summary: NightSummary): void {
@@ -64,7 +76,7 @@ function verify(runDir: string): number {
 async function resume(runDir: string, hours: number | undefined): Promise<number> {
   const statePath = path.join(runDir, "state.json");
   if (!existsSync(statePath)) throw new Error(`no run state at ${statePath}`);
-  print(await start(RunStore.load(statePath).state.target, runDir, hours, false));
+  print(await start(targetFrom(RunStore.load(statePath).state.target), runDir, hours, false));
   return 0;
 }
 
@@ -83,18 +95,18 @@ async function run(argv: readonly string[]): Promise<number> {
   switch (command) {
     case "night":
       if (values.target === undefined || hours === undefined) throw new Error("night needs --target and --hours");
-      print(await start(values.target, values.run ?? newRunDir(), hours, false));
+      print(await start(targetFrom(values.target), runDirFrom(values.run), hours, false));
       return 0;
     case "investigate":
       if (values.target === undefined || !values.once) throw new Error("investigate needs --target and --once");
-      print(await start(values.target, values.run ?? newRunDir(), hours ?? ONE_PASS_HOURS, true));
+      print(await start(targetFrom(values.target), runDirFrom(values.run), hours ?? ONE_PASS_HOURS, true));
       return 0;
     case "resume":
       if (values.run === undefined) throw new Error("resume needs --run");
-      return resume(values.run, hours);
+      return resume(runDirFrom(values.run), hours);
     case "verify-ledger":
       if (values.run === undefined) throw new Error("verify-ledger needs --run");
-      return verify(values.run);
+      return verify(runDirFrom(values.run));
     default:
       console.error(USAGE);
       return 2;

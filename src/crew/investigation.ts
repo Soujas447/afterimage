@@ -9,6 +9,7 @@ import type { QualityGate, GateResult } from "./gate.ts";
 import { runLab } from "./lab.ts";
 import type { Ledger } from "./ledger.ts";
 import type { Crew } from "./mailbox.ts";
+import { safeIdentifier } from "./paths.ts";
 import { addsRegressionTest, protectedChanges, repairStatus } from "./status.ts";
 import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
 import type { RunStore } from "./store.ts";
@@ -227,7 +228,7 @@ export class InvestigationRun {
   }
 
   #evidence(name: string): string {
-    const dir = path.join(this.#deps.runDir, "evidence", this.#finding.id);
+    const dir = path.join(this.#deps.runDir, "evidence", safeIdentifier(this.#finding.id));
     mkdirSync(dir, { recursive: true });
     return path.join(dir, name);
   }
@@ -339,7 +340,7 @@ export class InvestigationRun {
     this.#save(() => {
       inv.stage = name;
     });
-    const id = await this.#deps.crew.send({
+    const { id } = await this.#deps.crew.send({
       investigationId: inv.id,
       stage: name,
       from: route.from,

@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import type { IncomingMessage, Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { sonarCloudGate } from "./gate.ts";
+import { sonarCloudGate, sonarConfigFromEnv, withoutTrailingSlashes } from "./gate.ts";
 import type { GateResult, SonarPorts } from "./gate.ts";
 
 const COMMIT = "c0ffee";
@@ -163,4 +163,12 @@ test("without AFTERIMAGE_PUBLISH=1 nothing is published", async () => {
   const gate = sonarCloudGate({}, ports({ publish: async () => ((published = true), PULL_REQUEST) }));
   assert.equal((await gate.check(input)).status, "unavailable");
   assert.equal(published, false);
+});
+
+test("trailing slashes are dropped from the server URL and nothing else changes", () => {
+  assert.equal(withoutTrailingSlashes("https://sonarcloud.io///"), "https://sonarcloud.io");
+  assert.equal(withoutTrailingSlashes("https://sonarcloud.io"), "https://sonarcloud.io");
+  assert.equal(withoutTrailingSlashes("///"), "");
+  assert.equal(sonarConfigFromEnv({ SONAR_HOST_URL: "https://example.test/sonar/" }).serverUrl, "https://example.test/sonar");
+  assert.equal(sonarConfigFromEnv({}).publish, false);
 });
