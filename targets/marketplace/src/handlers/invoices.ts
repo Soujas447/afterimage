@@ -16,7 +16,7 @@ export function registerInvoices({ bus, store }: Market): void {
 
   bus.on("invoice.reminder-due", ({ payload }) => {
     const invoice = store.invoices.get(payload.invoiceId);
-    if (!invoice) return;
+    if (!invoice || TERMINAL_INVOICE_STATES.includes(invoice.status)) return;
     invoice.status = "overdue";
     store.invoices.save(invoice);
   });
