@@ -203,6 +203,20 @@ test("a secret in a file the repair touched fails the gate before anything is pu
   assert.equal(saved.blocking.length, 1);
 });
 
+test("without a secret scan nothing is published, and a passing gate cannot make the repair verified", async () => {
+  const root = await setup();
+  let published = 0;
+  const gate: QualityGate = {
+    check: () => {
+      published += 1;
+      return Promise.resolve(PASSED_GATE);
+    },
+  };
+  const { result } = await withTools(root, new FakeTools({ outcome: "unavailable", findings: [], detail: "no scanner" }), gate);
+  assert.equal(published, 0);
+  assert.equal(result.repair, "replay-passed-gate-unavailable");
+});
+
 test("a secret that was already in the base does not block the repair", async () => {
   const root = await setup();
   const old = { path: "targets/storefront/README.md", line: 1, rule: "stripe-api-key", rspec: "S6732", name: "Stripe API Key" };

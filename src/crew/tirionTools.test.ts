@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { TirionCli, findingsIn, parseSecretScan } from "./tirionTools.ts";
+import { TirionCli, findingsIn, parseSecretScan, scanOfChange } from "./tirionTools.ts";
 
 /** The shape `tirion secrets scan --json` printed for a repository holding a Stripe key. */
 const WITH_FINDING = JSON.stringify({
@@ -57,4 +57,32 @@ const out=a[a.indexOf('--output')+1]; if(a[0]==='-C'&&a[2]==='sessions'){(await 
 test("a missing program is reported as an unavailable scan", async () => {
   const tools = new TirionCli({ command: path.join(os.tmpdir(), "no-such-tirion-here") });
   assert.equal((await tools.scanSecrets(os.tmpdir())).outcome, "unavailable");
+});
+
+/** What the scanner printed for a repository holding one UTF-16 file. */
+const incomplete = (incompleteFiles: number): string =>
+  JSON.stringify({
+    data: {
+      outcome: "incomplete",
+      complete: false,
+      scanned_files: 265,
+      incomplete_files: incompleteFiles,
+      findings: [],
+      diagnostics: [
+        { path: "a.zip", code: "binary_or_archive", skipped: true },
+        { path: "t/types_db.ts", code: "unsupported_text_encoding", skipped: false },
+      ],
+    },
+  });
+
+test("a file the scanner cannot read is named, and spoils the scan only of a change that touches it", () => {
+  const scan = parseSecretScan(incomplete(1), 1);
+  assert.equal(scan.outcome, "clean");
+  assert.match(scan.detail, /265 files scanned, no secret found; not readable: t\/types_db\.ts/);
+  assert.equal(scanOfChange(scan, ["t/route.ts"]).outcome, "clean");
+  assert.equal(scanOfChange(scan, ["t/route.ts", "t\\types_db.ts"]).outcome, "unavailable");
+});
+
+test("an incomplete scan that does not account for every missed file checked nothing we can rely on", () => {
+  assert.equal(parseSecretScan(incomplete(2), 1).outcome, "unavailable");
 });

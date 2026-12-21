@@ -31,7 +31,7 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 
 ## Real team trust (20)
 - **An append-only ledger,** each record hash-chained to the one before it (`verify-ledger`). Every record is tagged fact, inference, hypothesis or verdict.
-- **Nothing reaches `verified` without all four gates:** tests, secret scan, SonarQube and held-out replay. A gate that did not run is recorded as not run.
+- **Nothing reaches `verified` without all four gates:** tests, secret scan, SonarQube and held-out replay. A gate that did not run is recorded as not run, and without a secret scan nothing is published. (Two runs started on 21 December before that rule was enforced; see [DEVLOG.md](DEVLOG.md).)
 - **One pull request to review, not a pile.** Verified repairs are merged onto one branch and judged again together (`src/crew/combine.ts`). Built and tested on 21 December; *no published run includes it yet.*
 - **Repairs wait as pull requests.** Nothing is merged. Each run has its own branches, so it never pushes over an earlier run's pull request.
 - **The morning report and the interface are read-only.** They show only what the run's files record, with ledger hashes next to the claims.

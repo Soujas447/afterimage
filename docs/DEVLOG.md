@@ -94,3 +94,11 @@ It was tried by hand with real Tirion sessions, outside any night, so these resu
 - The older test double called "fixes only the minimal history" turned out not to fix even that one, so it was not used as evidence here.
 - Only a finished investigation can now enter the combined branch.
 - Checks: tsc clean; 236 tests pass.
+
+## 21 Dec — repairs marked verified without a secret scan
+Two nights started at 17:16 UTC (`night-2026-12-21-critic` and `night-2026-12-21-stripe`), the first with the critic. All 16 repairs and both combined branches were marked `verified`, but none of their secret scans had completed. Vercel's `types_db.ts` is UTF-16, which Tirion's scanner cannot read, so it called each whole scan incomplete. The ledger and receipts of those runs say so ("not run: secrets"); the status did not.
+- The crew was wrong to publish a branch and verify a repair without a scan. Now nothing is published without one, and the repair stops short of `verified`.
+- The scanner names the files it could not read. A scan counts when the change does not touch them, and the record names them. When it does touch them, the change was not scanned.
+- The marketplace run's combined branch was scanned again by hand: 265 files read, no secret found, one file unreadable (`types_db.ts`).
+- The logs of those two runs were not changed.
+- Checks: tsc clean; 239 tests pass.

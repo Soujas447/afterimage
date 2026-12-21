@@ -23,6 +23,8 @@ export interface SecretScan {
   readonly outcome: "clean" | "findings" | "unavailable";
   readonly findings: readonly SecretFinding[];
   readonly detail: string;
+  /** Files the scanner opened but could not read, such as one in UTF-16. Nothing is known about them. */
+  readonly unread?: readonly string[];
 }
 
 /** The programs Tirion offers besides repair: its SonarQube secret scanner and its session export. */
@@ -47,7 +49,17 @@ function unavailable(detail: string): SecretScan {
   return { outcome: "unavailable", findings: [], detail };
 }
 
-/** Reads `tirion secrets scan --json`. Exit 0 is clean and exit 1 has findings; anything else did not scan. */
+/** The files that made a scan incomplete, or null when the scanner does not account for all of them. */
+function unreadFiles(data: Record<string, unknown>): string[] | null {
+  const paths = asList(data["diagnostics"])
+    .map(asRecord)
+    .filter((entry) => entry["skipped"] === false)
+    .map((entry) => asText(entry["path"]))
+    .filter((file) => file !== "");
+  return paths.length > 0 && paths.length === asNumber(data["incomplete_files"]) ? paths : null;
+}
+
+/** Reads `tirion secrets scan --json`. Exit 0 is clean and exit 1 has findings or files it could not read; anything else did not scan. */
 export function parseSecretScan(stdout: string, exitCode: number): SecretScan {
   let data: Record<string, unknown>;
   try {
@@ -62,7 +74,16 @@ export function parseSecretScan(stdout: string, exitCode: number): SecretScan {
   if (outcome === "findings" && findings.length > 0) {
     return { outcome: "findings", findings, detail: `${findings.length} secret(s) found in ${scanned} files scanned` };
   }
+  const unread = outcome === "incomplete" && exitCode === 1 && findings.length === 0 ? unreadFiles(data) : null;
+  if (unread !== null) return { outcome: "clean", findings: [], unread, detail: `${scanned} files scanned, no secret found; not readable: ${unread.join(", ")}` };
   return unavailable(`the scanner reported "${outcome}" with exit ${exitCode}`);
+}
+
+/** The scan as it bears on a change: a touched file the scanner could not read means the change was not scanned. */
+export function scanOfChange(scan: SecretScan, files: readonly string[]): SecretScan {
+  const touched = new Set(files.map((file) => file.replaceAll("\\", "/")));
+  const missed = (scan.unread ?? []).filter((file) => touched.has(file.replaceAll("\\", "/")));
+  return missed.length === 0 ? scan : unavailable(`the scanner could not read ${missed.join(", ")}, which the change touches`);
 }
 
 /** Findings in the files a change touched. Secrets already in the base are not the repair's doing. */

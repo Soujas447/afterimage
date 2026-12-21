@@ -23,7 +23,7 @@ import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
 import type { RunStore } from "./store.ts";
 import { childEnvironment } from "./tirion.ts";
 import type { Repairer, RepairResult } from "./tirion.ts";
-import { findingsIn } from "./tirionTools.ts";
+import { findingsIn, scanOfChange } from "./tirionTools.ts";
 import type { TirionTools } from "./tirionTools.ts";
 import { describeReceipt, fileReceipt } from "./receipt.ts";
 import type { SecretsVerdict } from "./receipt.ts";
@@ -670,8 +670,8 @@ export class InvestigationRun {
   }
 
   async #runGate(head: string): Promise<StageResult> {
-    const leaked = await this.#secretsIn(head);
-    if (leaked !== null) return leaked;
+    const stopped = await this.#secretsIn(head);
+    if (stopped !== null) return stopped;
     const result = await this.#deps.gate.check({
       worktree: this.#worktree,
       investigationId: this.#finding.id,
@@ -683,15 +683,18 @@ export class InvestigationRun {
 
   /**
    * Tirion's scanner, built on SonarQube's secret rules, reads the worktree before anything is pushed.
-   * A secret in a file the repair touched fails the gate without publishing the branch.
+   * A secret in a file the repair touched fails the gate without publishing the branch. Without a scan
+   * the branch is not published either, and the gate counts as not run.
    */
   async #secretsIn(head: string): Promise<StageResult | null> {
     const { tools } = this.#deps;
     if (tools === undefined) return null;
-    const scan = await tools.scanSecrets(this.#worktree.path);
-    const touched = findingsIn(scan, (await changedFiles(this.#worktree)).map((change) => change.file));
+    const files = (await changedFiles(this.#worktree)).map((change) => change.file);
+    const scan = scanOfChange(await tools.scanSecrets(this.#worktree.path), files);
+    const touched = findingsIn(scan, files);
     writeJsonAtomic(this.#evidence("secrets.json"), { commit: head, ...scan, blocking: touched });
     this.#log("fact", `secret scan ${scan.outcome} for ${head.slice(0, 12)}: ${scan.detail}`, { outcome: scan.outcome, blocking: touched.length });
+    if (scan.outcome === "unavailable") return { commit: head, status: "unavailable", summary: `not published, because the secret scan did not run: ${scan.detail}` };
     if (touched.length === 0) return null;
     const where = touched.map((finding) => `- ${finding.name} (${finding.rspec}) at ${finding.path}:${finding.line ?? "?"}`);
     return { commit: head, status: "failed", summary: ["The change adds a secret, so it was not published. Remove it:", ...where].join("\n") };

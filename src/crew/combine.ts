@@ -10,7 +10,7 @@ import type { SecretsVerdict } from "./receipt.ts";
 import { repairStatus } from "./status.ts";
 import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
 import type { CombinedRepair, LeftOut } from "./store.ts";
-import { findingsIn } from "./tirionTools.ts";
+import { findingsIn, scanOfChange } from "./tirionTools.ts";
 import type { InvestigationState, RecordKind, StageResult } from "./types.ts";
 import { replayHeldOut } from "./verify.ts";
 import type { ReplayReport } from "./verify.ts";
@@ -95,8 +95,9 @@ class Combination {
   async #scan(head: string): Promise<SecretsVerdict | null> {
     const { tools } = this.#deps;
     if (tools === undefined) return null;
-    const scan = await tools.scanSecrets(this.#worktree.path);
-    const blocking = findingsIn(scan, (await changedFiles(this.#worktree)).map((change) => change.file));
+    const files = (await changedFiles(this.#worktree)).map((change) => change.file);
+    const scan = scanOfChange(await tools.scanSecrets(this.#worktree.path), files);
+    const blocking = findingsIn(scan, files);
     writeJsonAtomic(this.#evidence("secrets.json"), { commit: head, ...scan, blocking });
     this.#log("fact", `secret scan ${scan.outcome} for ${head.slice(0, 12)}: ${scan.detail}`);
     return { commit: head, outcome: scan.outcome, detail: scan.detail, blocking: blocking.length };
@@ -196,9 +197,10 @@ class Combination {
     return combined;
   }
 
-  /** The gate publishes the branch, so a secret stops it first. */
+  /** The gate publishes the branch, so a secret, or a scan that did not run, stops it first. */
   async #judge(head: string, count: number, secrets: SecretsVerdict | null, onUrl: (url: string) => void): Promise<StageResult> {
     if ((secrets?.blocking ?? 0) > 0) return { commit: head, status: "failed", summary: "the combined change holds a secret, so it was not published" };
+    if (secrets?.outcome === "unavailable") return { commit: head, status: "unavailable", summary: `not published, because the secret scan did not run: ${secrets.detail}` };
     const result = await this.#gate(count);
     if (result.status !== "unavailable") onUrl(result.evidence.pullRequestUrl);
     return { commit: head, status: gateStageStatus(result), summary: describeGate(result) };
