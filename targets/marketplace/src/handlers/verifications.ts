@@ -16,7 +16,7 @@ export function registerVerifications({ bus, store }: Market): void {
 
   bus.on("verification.timed-out", ({ payload }) => {
     const verification = store.verifications.get(payload.verificationId);
-    if (!verification || verification.status === "expired") return;
+    if (!verification || TERMINAL_VERIFICATION_STATES.includes(verification.status)) return;
     verification.status = "expired";
     store.verifications.save(verification);
   });
