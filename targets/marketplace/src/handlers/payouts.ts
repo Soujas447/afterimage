@@ -10,9 +10,9 @@ export function registerPayouts({ bus, store, gateways }: Market): void {
   bus.on("payout.approved", ({ payload }) => {
     const payout = store.payouts.get(payload.payoutId);
     if (payout?.status !== "requested") return;
-    gateways.bank.transfer(payout.id, payout.amount);
     payout.status = "sent";
     store.payouts.save(payout);
+    gateways.bank.transfer(payout.id, payout.amount);
   });
 
   bus.on("payout.settled", ({ payload }) => {
