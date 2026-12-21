@@ -10,11 +10,14 @@ export interface ToolUse {
   readonly tirion: TirionUsage & { readonly transcripts: number; readonly resumed: number };
   readonly secretScans: Tally;
   readonly gateChecks: Tally;
+  /** SonarQube's gate on the base branch itself, read each round. */
+  readonly baseGate: Tally;
   readonly omega: { readonly receipts: readonly ReceiptSummary[]; readonly checkpointsResumed: number };
 }
 
 const SECRET_SCAN = /^secret scan (clean|findings|unavailable) for /;
 const GATE_CHECK = /^gate (passed|failed|unavailable) for /;
+const BASE_GATE = /^SonarQube gate on [^:]+: (OK|ERROR|unavailable)/;
 
 function tally(records: readonly LedgerRecord[], pattern: RegExp): Tally {
   const counts: Record<string, number> = {};
@@ -40,6 +43,7 @@ export function toolUse(run: RunSnapshot): ToolUse {
     },
     secretScans: tally(run.records, SECRET_SCAN),
     gateChecks: tally(run.records, GATE_CHECK),
+    baseGate: tally(run.records, BASE_GATE),
     omega: {
       receipts: readReceipts(run.dir),
       checkpointsResumed: countWhere(run.records, (message) => message.startsWith("resuming from checkpoint ")),
@@ -73,6 +77,7 @@ export function renderToolUse(use: ToolUse): string[] {
     `- Tirion repaired in ${tirion.sessions} session(s), ${tirion.resumed} of them continuing an earlier session: ${tokens}, ${cost}. ${tirion.transcripts} transcript(s) exported as evidence.`,
     `- Tirion's secret scan, on SonarQube's secret rules, before any push: ${describeTally(use.secretScans, "not recorded in this run")}.`,
     `- SonarQube quality gate on the repair pull requests: ${describeTally(use.gateChecks, "not recorded in this run")}.`,
+    `- SonarQube quality gate on main, read by the auditor during the night: ${describeTally(use.baseGate, "not recorded in this run")}.`,
     `- Omega ran every investigation as a checkpointed workflow (${omega.checkpointsResumed} resumed from a checkpoint) and filed ${omega.receipts.length} evidence proof receipt(s):`,
     ...omega.receipts.map(receiptLine),
     "",

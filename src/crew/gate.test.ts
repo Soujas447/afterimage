@@ -36,6 +36,7 @@ function answer(state: FakeSonar, path: string): unknown {
   }
   if (path === "/api/qualitygates/project_status") return { projectStatus: state.gate };
   if (path === "/api/measures/component_tree") return { components: state.measures ?? [] };
+  if (path === "/api/project_analyses/search") return { analyses: [{ revision: COMMIT, date: "2026-12-21T05:00:00+0000" }] };
   return { issues: state.issues };
 }
 
@@ -203,4 +204,28 @@ test("duplicated files are not looked up when duplication did not fail, and a fa
   const broken = await check({ analysed: COMMIT, gate: DUPLICATION_GATE, issues: [ISSUE], failing: "/api/measures/component_tree" });
   assert.ok(broken.result.status === "failed");
   assert.deepEqual(broken.result.issues.map((issue) => issue.key), ["i1"]);
+});
+
+test("the base branch's own gate is read without publishing anything", async () => {
+  const sonar = await startSonar({ analysed: null, gate: { status: "ERROR", conditions: [{ metricKey: "new_reliability_rating", status: "ERROR", actualValue: "3", errorThreshold: "1" }] }, issues: [] });
+  let published = 0;
+  try {
+    const gate = sonarCloudGate({ SONAR_HOST_URL: sonar.url, SONAR_PROJECT_KEY: "proj" }, ports({ publish: async () => { published += 1; return PULL_REQUEST; } }));
+    const main = await gate.baseStatus?.();
+    assert.deepEqual(main, { status: "ERROR", branch: "main", revision: COMMIT, analysisDate: "2026-12-21T05:00:00+0000", failing: ["new_reliability_rating"] });
+    assert.ok(sonar.requests.includes("/api/qualitygates/project_status?projectKey=proj&branch=main"));
+    assert.equal(published, 0);
+  } finally {
+    await sonar.close();
+  }
+});
+
+test("an unreadable base branch gate is unavailable, with the reason", async () => {
+  const sonar = await startSonar({ analysed: null, gate: { status: "OK" }, issues: [], failing: "/api/qualitygates/project_status" });
+  try {
+    const main = await sonarCloudGate({ SONAR_HOST_URL: sonar.url, SONAR_PROJECT_KEY: "proj" }, ports()).baseStatus?.();
+    assert.equal(main?.status, "unavailable");
+  } finally {
+    await sonar.close();
+  }
 });

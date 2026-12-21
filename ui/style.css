@@ -231,3 +231,10 @@ details.raw pre { margin-top: 8px; }
 .tool-card .facts { grid-template-columns: max-content 1fr; font-size: 13px; }
 .receipt { border-left: 2px solid var(--rule); padding: 2px 0 2px 12px; margin: 8px 0; }
 .receipt-checks { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 16px; }
+
+/* The crew. */
+.crew-roles { list-style: none; padding: 0; margin: 12px 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.crew-role { background: var(--raised); border: 1px solid var(--rule); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.crew-role strong { font-family: var(--serif); font-size: 18px; font-weight: 500; text-transform: capitalize; }
+.crew-route { white-space: nowrap; }
+.crew-table td { vertical-align: top; }

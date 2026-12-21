@@ -44,7 +44,8 @@ export function toolPanel(tools) {
       ["Transcripts", count(tirion.transcripts)],
     ]),
     card("SonarQube", "Judges every repair pull request, and its secret rules guard every push.", [
-      ["Quality gate", tallyText(tools.gateChecks, "not run in this run")],
+      ["Gate on repair PRs", tallyText(tools.gateChecks, "not run in this run")],
+      ["Gate on main", tallyText(tools.baseGate, "not read in this run")],
       ["Secret scan", tallyText(tools.secretScans, "not run in this run")],
     ]),
     card("Omega", "Runs each investigation as a checkpointed workflow and files a proof receipt for each verdict.", [

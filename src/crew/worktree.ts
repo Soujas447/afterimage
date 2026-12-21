@@ -38,6 +38,19 @@ export interface WorktreeRequest {
   readonly worktreesDir: string;
   readonly investigationId: string;
   readonly base: string;
+  /**
+   * The run the worktree belongs to. Finding ids repeat from run to run, so without it a new run
+   * would reuse an old run's worktree and push over the branch behind an earlier pull request.
+   */
+  readonly runId?: string;
+}
+
+/** The branch and folder of one investigation: `afterimage/<run>/<finding>`, or `afterimage/<finding>` without a run. */
+export function worktreePlace(request: WorktreeRequest): { readonly branch: string; readonly dir: string } {
+  const id = safeIdentifier(request.investigationId);
+  if (request.runId === undefined) return { branch: `afterimage/${id}`, dir: path.join(request.worktreesDir, id) };
+  const run = safeIdentifier(request.runId.toLowerCase());
+  return { branch: `afterimage/${run}/${id}`, dir: path.join(request.worktreesDir, run, id) };
 }
 
 function isLink(file: string): boolean {
@@ -74,13 +87,12 @@ async function branchExists(root: string, branch: string): Promise<boolean> {
   }
 }
 
-/** Creates the worktree and branch `afterimage/<investigation>`, or reuses them when they exist. */
+/** Creates the investigation's worktree and branch (see `worktreePlace`), or reuses them when they exist. */
 export async function ensureWorktree(request: WorktreeRequest): Promise<Worktree> {
-  const branch = `afterimage/${request.investigationId}`;
-  const dir = path.join(request.worktreesDir, safeIdentifier(request.investigationId));
+  const { branch, dir } = worktreePlace(request);
   const worktree: Worktree = { path: dir, branch, base: request.base };
   if (!existsSync(path.join(dir, ".git"))) {
-    mkdirSync(request.worktreesDir, { recursive: true });
+    mkdirSync(path.dirname(dir), { recursive: true });
     await git(request.repoRoot, ["worktree", "prune"]);
     const args = (await branchExists(request.repoRoot, branch))
       ? ["worktree", "add", dir, branch]

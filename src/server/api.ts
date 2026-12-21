@@ -10,6 +10,7 @@ import { isEvidenceName, isSafeSegment, isTranscriptName, readEvidence, readRece
 import type { EvidenceName, RunSnapshot } from "../report/run.ts";
 import { asSentence, currentResult, repairSteps, repairWords } from "../report/words.ts";
 import { attemptsOf } from "./attempts.ts";
+import { crewView } from "./crew.ts";
 import { buildHistoryView } from "./history.ts";
 import { groupByHour } from "./overnight.ts";
 import { readSettings } from "./settings.ts";
@@ -246,6 +247,10 @@ function overnight(run: RunSnapshot): ApiResponse {
   return ok({ run: runSummary(run), hours: groupByHour(run.records) });
 }
 
+function crew(run: RunSnapshot): ApiResponse {
+  return ok({ run: runSummary(run), crew: crewView(run.dir, run.records) });
+}
+
 function reportBody(run: RunSnapshot): ApiResponse {
   const report = buildReport(run);
   return ok({ run: runSummary(run), report, markdown: renderReport(report) });
@@ -268,6 +273,7 @@ const ROUTES: readonly { readonly pattern: RegExp; readonly handler: Handler }[]
   { pattern: /^\/api\/experiments$/, handler: (_p, ctx) => experiments(readRun(ctx.runDir)) },
   { pattern: /^\/api\/repairs$/, handler: (_p, ctx) => repairs(readRun(ctx.runDir)) },
   { pattern: /^\/api\/overnight$/, handler: (_p, ctx) => overnight(readRun(ctx.runDir)) },
+  { pattern: /^\/api\/crew$/, handler: (_p, ctx) => crew(readRun(ctx.runDir)) },
   { pattern: /^\/api\/report$/, handler: (_p, ctx) => reportBody(readRun(ctx.runDir)) },
   { pattern: /^\/api\/settings$/, handler: async (_p, ctx) => ok(await readSettings(ctx.env, ctx.ports)) },
   { pattern: /^\/api\/evidence\/([^/]+)\/([^/]+)$/, handler: ([id, name], ctx) => evidenceFile(readRun(ctx.runDir), id ?? "", name ?? "") },

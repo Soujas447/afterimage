@@ -89,6 +89,8 @@ export interface InvestigationDeps {
   /** The target's directory, repo-relative with forward slashes. */
   readonly targetDir: string;
   readonly worktreesDir: string;
+  /** Scopes branches and worktrees to this run, so a later run never touches an earlier run's pull requests. */
+  readonly runId?: string;
   /** The revision the findings were made at; new worktrees branch from it. */
   readonly targetRevision: string;
   /** Candidates per scenario in the held-out replay. */
@@ -221,6 +223,7 @@ export class InvestigationRun {
     const worktree = await ensureWorktree({
       repoRoot: deps.repoRoot,
       worktreesDir: deps.worktreesDir,
+      ...(deps.runId === undefined ? {} : { runId: deps.runId }),
       investigationId: finding.id,
       base: inv?.baseRevision ?? deps.targetRevision,
     });

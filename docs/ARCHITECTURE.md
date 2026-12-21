@@ -37,5 +37,21 @@ Trusted means developer-stated, or inferred from at least two independent kinds 
 
 Repair states: `proposed -> applied -> tests-passed -> gate-passed -> verified`. A missing Sonar configuration yields `gate-unavailable`, which can never become `verified`. Repairs stay on branches; a person merges.
 
+Each run has its own branches and worktrees, `afterimage/<run>/<finding>`, because finding ids repeat from run to run and a later run must never push over an earlier pull request.
+
+## The crew
+Seven agents hand work to each other through Omega's file mailbox (`FileAgentMailboxStore`). The receiving agent claims each handoff and acknowledges it with the ledger hashes behind its answer: cartographer → analyst → experimenter → investigator → analyst → repairer → verifier → auditor. The repairer is Tirion, run headlessly through Omega's `CommandSubagentRunner` in a `LocalSandbox` that inherits no environment.
+
+## Gates around a repair
+1. Tests: the target's whole suite, which must include a new regression test.
+2. Secret scan: `tirion secrets scan`, with SonarQube's secret rules, on the worktree before any push. A secret in a touched file fails the gate, and nothing is published.
+3. SonarQube Cloud quality gate on the pull request, for the exact pushed commit. Open issues the change introduced also fail.
+4. Held-out replay: histories Tirion never saw must keep every invariant and agree with the baseline.
+
+A failure goes back to Tirion as evidence, in the same session (`--resume`), up to three attempts. The auditor also reads main's own gate every round.
+
+## Proof
+Every settled repair gets an Omega evidence proof receipt (`proof-receipts.json`). It holds the four checks, tied to one commit, plus the ledger hashes and evidence files behind them. Omega traces every tool call (`traces/`).
+
 ## Evidence
 Append-only `ledger.jsonl`, each record hash-chained to the previous one, real clock times only. Every record is tagged `fact`, `inference`, `hypothesis` or `verdict`.

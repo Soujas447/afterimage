@@ -6,6 +6,7 @@ import { h } from "./dom.js";
 import { NOT_RUN, clock, percent, plural, shortHash, shown, verdictMark, verdictWord, when } from "./format.js";
 import { attemptTable, diffView, pipelineStrip, repairTone, replaySummary, testSummary } from "./evidence.js";
 import { mountHistory } from "./history.js";
+import { crewScreen } from "./crew.js";
 import { receiptList, secretScan, tirionSessions, toolPanel } from "./tools.js";
 
 const main = () => document.getElementById("main");
@@ -398,6 +399,12 @@ async function settings() {
   ];
 }
 
+async function crew() {
+  const data = await get("/api/crew");
+  showChain(data.run);
+  return noRun(data.run) ?? crewScreen(data.crew);
+}
+
 const SCREENS = [
   [/^#\/investigations\/(.+)$/, investigation, "#/investigations"],
   [/^#\/histories\/(.+)$/, historyScreen, "#/histories"],
@@ -406,6 +413,7 @@ const SCREENS = [
   [/^#\/experiments$/, experiments, "#/experiments"],
   [/^#\/repairs$/, repairs, "#/repairs"],
   [/^#\/overnight$/, overnight, "#/overnight"],
+  [/^#\/crew$/, crew, "#/crew"],
   [/^#\/report$/, report, "#/report"],
   [/^#\/settings$/, settings, "#/settings"],
   [/^#?\/?(?:overview)?$/, overview, "#/overview"],

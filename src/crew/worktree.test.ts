@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { changedFiles, commit, ensureWorktree, git, headRevision, removeWorktree } from "./worktree.ts";
+import { changedFiles, commit, ensureWorktree, git, headRevision, removeWorktree, worktreePlace } from "./worktree.ts";
 import type { Worktree } from "./worktree.ts";
 
 async function repository(ignoreNodeModules: boolean): Promise<string> {
@@ -38,3 +38,14 @@ for (const ignored of [true, false]) {
     }
   });
 }
+
+test("each run gets its own branch and folder, so a later run never pushes over an earlier pull request", () => {
+  const request = { repoRoot: "/r", worktreesDir: path.join("/r", "w"), investigationId: "finding-28ebf0bd89ad", base: "b" };
+  const first = worktreePlace({ ...request, runId: "2026-12-21T02-41-09-947Z" });
+  const second = worktreePlace({ ...request, runId: "2026-12-22T10-00-00-000Z" });
+  assert.equal(first.branch, "afterimage/2026-12-21t02-41-09-947z/finding-28ebf0bd89ad");
+  assert.notEqual(first.branch, second.branch);
+  assert.notEqual(first.dir, second.dir);
+  assert.equal(worktreePlace(request).branch, "afterimage/finding-28ebf0bd89ad");
+  assert.throws(() => worktreePlace({ ...request, runId: "../../etc" }));
+});

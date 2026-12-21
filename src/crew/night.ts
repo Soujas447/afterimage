@@ -2,7 +2,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, write
 import path from "node:path";
 import { mapRepository } from "../cartographer/index.ts";
 import type { Finding, RepoModel } from "../model/types.ts";
-import type { QualityGate } from "./gate.ts";
+import type { BranchGate, QualityGate } from "./gate.ts";
 import type { TirionTools } from "./tirionTools.ts";
 import { runInvestigation } from "./investigation.ts";
 import type { InvestigationDeps, InvestigationResult } from "./investigation.ts";
@@ -58,6 +58,13 @@ export interface NightOptions {
   readonly revisionOf?: (repoRoot: string) => Promise<string>;
   readonly pid?: number;
   readonly isAlive?: (pid: number) => boolean;
+}
+
+/** One ledger line for the base branch's gate. The report counts these by their status word. */
+export function describeBase(main: BranchGate): string {
+  if (main.status === "unavailable") return `SonarQube gate on ${main.branch}: unavailable (${main.reason})`;
+  const failing = main.failing.length === 0 ? "" : `; failing ${main.failing.join(", ")}`;
+  return `SonarQube gate on ${main.branch}: ${main.status} for ${main.revision.slice(0, 12)}, analysed ${main.analysisDate}${failing}`;
 }
 
 export interface NightSummary {
@@ -164,6 +171,7 @@ class Night {
       repoRoot: root,
       targetDir: toPosix(path.relative(root, targetAbs)),
       worktreesDir: path.join(root, ".afterimage", "worktrees"),
+      runId: store.state.runId,
       targetRevision: store.state.targetRevision,
       replayBudget: options.replayBudget ?? 120,
       repairTimeoutSeconds: options.repairTimeoutSeconds ?? 1800,
@@ -294,7 +302,16 @@ class Night {
     });
     const record = this.#absorb(result, round, budget);
     await this.#crew.acknowledge(delivery, "experimenter", `round ${round + 1} finished`, [record]);
+    await this.#checkBase();
     return true;
+  }
+
+  /** The auditor reads SonarQube's verdict on the base branch itself, so the night knows main is still green. */
+  async #checkBase(): Promise<void> {
+    const read = this.#options.gate.baseStatus;
+    if (read === undefined) return;
+    const main = await read.call(this.#options.gate);
+    this.#ledger.append({ kind: "fact", stage: "sonar", role: "auditor", message: describeBase(main) });
   }
 
   /** Records a round: new experiments by key, new findings by id. Returns the ledger hash of the round's fact. */
@@ -340,7 +357,7 @@ class Night {
 
   /** Nothing to do: wait, say so now and then, and watch the target's revision. */
   async #idle(): Promise<void> {
-    this.#heartbeat();
+    if (this.#heartbeat()) await this.#checkBase();
     const deadline = Date.parse(this.#state.deadline);
     const wait = Math.min(this.#options.intervalMs ?? 5 * MINUTE, Math.max(deadline - this.#now(), 0), this.#untilDeferred());
     await this.#sleep(wait);
@@ -355,14 +372,16 @@ class Night {
     return due.length === 0 ? Number.POSITIVE_INFINITY : Math.max(Math.min(...due), 0);
   }
 
-  #heartbeat(): void {
+  /** Says the run is alive now and then. True when it did. */
+  #heartbeat(): boolean {
     const last = this.#state.lastHeartbeat;
     const now = this.#now();
-    if (last !== null && now - Date.parse(last) < (this.#options.heartbeatMs ?? 15 * MINUTE)) return;
+    if (last !== null && now - Date.parse(last) < (this.#options.heartbeatMs ?? 15 * MINUTE)) return false;
     this.#system(`heartbeat: waiting for a change at revision ${this.#state.targetRevision.slice(0, 12)}, ${this.#state.queue.length} queued`);
     this.#store.update((state) => {
       state.lastHeartbeat = new Date(now).toISOString();
     });
+    return true;
   }
 
   async #watchRevision(): Promise<void> {

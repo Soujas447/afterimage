@@ -9,13 +9,37 @@ Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AF
 - [Architecture](docs/ARCHITECTURE.md)
 - [Research and prior art](docs/RESEARCH.md)
 - [Development log](docs/DEVLOG.md)
+- [Judging criteria, with where to check each claim](docs/SCORECARD.md)
+- [Demo script](docs/DEMO.md)
 
-## Develop
-Needs Node.js 22.18 or later.
+## Run it
+Needs Node.js 22.18 or later, git, and for repairs Tirion signed in to a model provider.
 
     npm install
     npm run check
     npm test
+
+    # One pass: map, explore, investigate each confirmed finding, then stop.
+    node src/cli.ts investigate --target targets/storefront --once --run runs/try
+
+    # The night: keep exploring and repairing for six hours.
+    node src/cli.ts night --target targets/storefront --hours 6 --run runs/night
+
+    # Pull the plug at any moment, then carry on from the last checkpoint.
+    node src/cli.ts resume --run runs/night
+
+    node src/cli.ts verify-ledger --run runs/night    # check the hash chain
+    node src/cli.ts report --run runs/night           # write the morning report
+    node src/cli.ts ui --run runs/night               # the interface, on http://127.0.0.1:4173
+
+| Variable | Effect |
+|---|---|
+| `AFTERIMAGE_PUBLISH=1` | Push repair branches and open pull requests (never merged) so SonarQube Cloud judges them. Without it the gate is recorded as not run, and no repair can be `verified`. |
+| `AFTERIMAGE_TIRION_PROFILE` | Tirion provider profile for repairs, such as `chatgpt`. |
+| `AFTERIMAGE_TIRION`, `AFTERIMAGE_TIRION_PATH` | Where Tirion is, when it is not on `PATH`. |
+| `SONAR_PROJECT_KEY`, `SONAR_HOST_URL` | The SonarQube Cloud project. Its results are read from the public API, with no token. |
+
+Each run is a folder under `runs/`: `ledger.jsonl` (hash-chained), `state.json`, `mailbox.json` (Omega mailbox), `proof-receipts.json` (Omega receipts), `traces/` (Omega traces), `evidence/<finding>/` (brief, diff, test output, gate result, replay, secret scan, Tirion transcripts) and `report.md`.
 
 ## How AFTERIMAGE uses Tirion, SonarQube and Omega
 Each of these is part of how the system runs, not just a tool used to build it.

@@ -43,8 +43,21 @@ export interface GateInput {
   readonly title: string;
 }
 
+/** The quality gate of the base branch itself, as SonarQube Cloud last analysed it. */
+export type BranchGate =
+  | {
+      readonly status: "OK" | "ERROR";
+      readonly branch: string;
+      readonly revision: string;
+      readonly analysisDate: string;
+      readonly failing: readonly string[];
+    }
+  | { readonly status: "unavailable"; readonly branch: string; readonly reason: string };
+
 export interface QualityGate {
   check(input: GateInput): Promise<GateResult>;
+  /** Reads the base branch's own gate. Read-only: nothing is pushed. */
+  baseStatus?(): Promise<BranchGate>;
 }
 
 /** The gate used when nothing is configured. */
@@ -247,6 +260,16 @@ class SonarClient {
     }
   }
 
+  async branch(name: string): Promise<BranchGate> {
+    const project = asRecord((await this.#get("/api/qualitygates/project_status", { projectKey: this.#config.projectKey, branch: name }))["projectStatus"]);
+    const status = asText(project["status"]);
+    if (status !== "OK" && status !== "ERROR") throw new Unavailable(`the gate of ${name} was "${status}", not OK or ERROR`);
+    const analyses = asList((await this.#get("/api/project_analyses/search", { project: this.#config.projectKey, branch: name, ps: "1" }))["analyses"]);
+    const latest = asRecord(analyses[0]);
+    const failing = asList(project["conditions"]).map(toCondition).filter((c) => c.status === "ERROR").map((c) => c.metric);
+    return { status, branch: name, revision: asText(latest["revision"]), analysisDate: asText(latest["date"]), failing };
+  }
+
   async issues(pullRequest: PullRequest): Promise<GateIssue[]> {
     const query = { componentKeys: this.#config.projectKey, pullRequest: String(pullRequest.number), resolved: "false", ps: "500" };
     return asList((await this.#get("/api/issues/search", query))["issues"]).map(toIssue);
@@ -291,6 +314,13 @@ export function sonarCloudGate(
         return await analyse(config, ports, input);
       } catch (error) {
         return { status: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    async baseStatus(): Promise<BranchGate> {
+      try {
+        return await new SonarClient(ports, config).branch(config.baseBranch);
+      } catch (error) {
+        return { status: "unavailable", branch: config.baseBranch, reason: error instanceof Error ? error.message : String(error) };
       }
     },
   };

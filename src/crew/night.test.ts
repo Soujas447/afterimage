@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { unavailableGate } from "./gate.ts";
+import type { BranchGate } from "./gate.ts";
 import { runNight } from "./night.ts";
 import type { NightOptions } from "./night.ts";
 import { TestDoubleRepairer } from "./testdouble.ts";
@@ -60,4 +61,16 @@ test("the CLI and the crew proper never import the test double", () => {
   for (const file of ["src/cli.ts", "src/crew/night.ts", "src/crew/investigation.ts", "src/crew/tirion.ts", "src/crew/gate.ts"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /testdouble/, file);
   }
+});
+
+test("the auditor records main's own SonarQube gate after each round and at each heartbeat", async () => {
+  const runDir = path.join(mkdtempSync(path.join(os.tmpdir(), "night-")), "run");
+  const now = { ms: Date.parse("2026-01-01T00:00:00.000Z") };
+  let reads = 0;
+  const main: BranchGate = { status: "OK", branch: "main", revision: "dca3058aaaaaaaaa", analysisDate: "2026-12-21T05:00:00+0000", failing: [] };
+  const gate = { ...unavailableGate("test"), baseStatus: async (): Promise<BranchGate> => { reads += 1; return main; } };
+  await runNight(options(runDir, now, { hours: 0.5, gate }));
+  const ledger = readFileSync(path.join(runDir, "ledger.jsonl"), "utf8");
+  assert.match(ledger, /SonarQube gate on main: OK for dca3058aaaaa, analysed 2026-12-21T05:00:00\+0000/);
+  assert.ok(reads >= 2, `read ${reads} times`);
 });
