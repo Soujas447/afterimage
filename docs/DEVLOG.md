@@ -84,3 +84,13 @@ Claude Code added `targets/stripe-webhooks`: the Stripe webhook of vercel/nextjs
 - SonarQube failed the first version of the pull request, for a class with a `then` method in our stand-in for Supabase. It is now a promise with the query methods added. One issue stays open in Vercel's own file, a slow regular expression, because that code is kept unmodified.
 - Tirion has not repaired this target yet.
 - Checks: tsc clean; 229 tests pass.
+
+## 21 Dec — a critic
+Claude Code added a second agent, the critic (`src/crew/critic.ts`), and a `challenge` step after the held-out replay. It is a separate Tirion session that reads a finished repair and proposes histories to break it. The lab runs them before and after the repair, and only what the lab confirms counts. A confirmed objection goes back to the repairer. The critic cannot approve: a repair it did not review is recorded that way.
+It was tried by hand with real Tirion sessions, outside any night, so these results have no ledger:
+- **Good repairs:** the twelve verified marketplace repairs of the third night. No objection was confirmed. Of the 80 histories proposed, 76 held and 4 could not run.
+- **A plausible wrong repair,** written by hand: it skips duplicate refunds but still pays before saving. All three critics broke it, each time first with a crash between the refund and the save.
+- The first brief was too weak. The critic answered with an empty list for good repairs, and once for a bad one, because the brief did not say what `crash-after-effect` does. It now explains each perturbation and asks for at least six histories.
+- The older test double called "fixes only the minimal history" turned out not to fix even that one, so it was not used as evidence here.
+- Only a finished investigation can now enter the combined branch.
+- Checks: tsc clean; 236 tests pass.

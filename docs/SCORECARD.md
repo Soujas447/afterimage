@@ -13,9 +13,9 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **Evidence:** in [`runs/2026-12-21T02-41-09-947Z`](../runs/2026-12-21T02-41-09-947Z), PR #2 passed the gate and was verified. On PRs #1 and #3, SonarQube failed Tirion's later attempts for duplicated test code. The record keeps those failures.
 
 ## Omega (25)
-- **One Omega workflow per investigation,** seven tool steps, with a checkpoint saved before each step (`AgentWorkflowRunner`, `runner.resume`).
+- **One Omega workflow per investigation,** eight tool steps, with a checkpoint saved before each step (`AgentWorkflowRunner`, `runner.resume`).
 - **A killed process resumes** without repeating a finished step. A test kills a child process with SIGKILL during a repair and resumes it (`src/crew/investigation.test.ts`).
-- **Seven agents hand work over through Omega's file mailbox,** with claims and acknowledgements (`src/crew/mailbox.ts`).
+- **Eight agents hand work over through Omega's file mailbox,** with claims and acknowledgements (`src/crew/mailbox.ts`).
 - **Tirion runs through Omega's `CommandSubagentRunner`** in a `LocalSandbox` that inherits no environment.
 - **Omega traces every tool call** to `runs/<run>/traces/`.
 - **Omega files an evidence proof receipt** for every settled repair (`runs/<run>/proof-receipts.json`), with a fingerprint and an integrity check.
@@ -24,8 +24,9 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **What that night does not show:** six hours of repairs. The repairs were finished by 04:57. After that the run watched for a new revision, with a heartbeat and a check of main's gate every 15 minutes. Two of those checks could not reach SonarQube and are recorded as unavailable.
 
 ## Agents working together (20)
-- **Seven roles:** cartographer, analyst, experimenter, investigator, repairer (Tirion), verifier, auditor. Each does one job and hands the result on.
+- **Eight roles:** cartographer, analyst, experimenter, investigator, repairer (Tirion), verifier, critic (a second Tirion session), auditor. Each does one job and hands the result on.
 - **The Crew screen** shows every handoff in order, what came back, and whether the ledger records it cites exist. In the first verified run (`2026-12-21T02-41-09-947Z`), 115 of 115 cited records are in the ledger.
+- **Two agents that disagree, and a lab that settles it.** The critic tries to break each repair with new event histories, and only what the lab confirms counts (`src/crew/critic.ts`). Tried by hand on 21 December (results in [DEVLOG.md](DEVLOG.md)); *no published run includes it yet.*
 - **Deterministic agents find and judge; Tirion repairs.** The model sees one minimal history. It never sees the histories used to judge it.
 
 ## Real team trust (20)

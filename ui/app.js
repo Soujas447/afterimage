@@ -7,6 +7,7 @@ import { NOT_RUN, clock, percent, plural, shortHash, shown, verdictMark, verdict
 import { diffView, repairTone, replaySummary, testSummary } from "./evidence.js";
 import { mountHistory } from "./history.js";
 import { crewScreen } from "./crew.js";
+import { criticSection } from "./critic.js";
 import { receiptList, secretScan, tirionSessions, toolPanel } from "./tools.js";
 import { attemptCards, badge, combinedCard, fold, repairCards, shortTitle, statTiles, track } from "./visual.js";
 
@@ -243,6 +244,7 @@ async function investigation(id) {
       fold("Secret scan", secretsBadge(data.secrets), [secretScan(data.secrets)], { hint: "Tirion's scanner, on SonarQube's secret rules, reads the repair before anything is pushed." }),
       fold("SonarQube", stageBadge(data.sonar), sonarSection(data.sonar)),
       fold("Held-out replay", stageBadge(data.replay), replaySection(data.replay)),
+      data.critic.result === null ? null : fold("Critic", stageBadge(data.critic), [stageResult(data.critic, "Critic"), criticSection(data.critic.reviews, data.id)], { hint: "A second Tirion session proposes histories to break the repair. Only what the lab confirms counts." }),
       fold("Omega proof receipt", badge(String(data.receipts.length), data.receipts.some((r) => r.passed) ? "ok" : "none"), [receiptList(data.receipts)]),
       fold("Audit trail", badge(String(data.audit.length)), [data.audit.length === 0 ? empty("No records.") : h("ul", { class: "claim-list" }, data.audit.map((record) => h("li", null, h("span", null, h("span", { class: "mono quiet" }, `${clock(record.at)} `), h("span", { class: `label ${record.kind}` }, record.kind), `${shown(record.role, "system")}: ${record.message}`), hash(record.hash))))]),
     ),

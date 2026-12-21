@@ -26,13 +26,15 @@ export const EVIDENCE_FILES = [
   "tests.txt",
   "gate.json",
   "replay.json",
+  "critic.json",
   "tirion.json",
   "secrets.json",
 ] as const;
 /** Tirion's own HTML export of one repair session, one per attempt. */
 export type TranscriptName = `tirion-session-${number}.html`;
 export type EvidenceName = (typeof EVIDENCE_FILES)[number] | TranscriptName;
-const TRANSCRIPT = /^tirion-session-[1-9]\d{0,2}\.html$/;
+const REPAIR_TRANSCRIPT = /^tirion-session-[1-9]\d{0,2}\.html$/;
+const CRITIC_TRANSCRIPT = /^critic-session-[0-9a-f]{12}\.html$/;
 
 const KINDS: readonly string[] = ["fact", "inference", "hypothesis", "verdict", "system"];
 const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -42,7 +44,7 @@ export function isEvidenceName(name: string): name is EvidenceName {
 }
 
 export function isTranscriptName(name: string): name is TranscriptName {
-  return TRANSCRIPT.test(name);
+  return REPAIR_TRANSCRIPT.test(name) || CRITIC_TRANSCRIPT.test(name);
 }
 
 /** A single path segment that cannot climb out of its directory. */
@@ -149,7 +151,7 @@ export function readEvidence(dir: string, investigationId: string, name: Evidenc
 export function transcriptsOf(dir: string, investigationId: string): TranscriptName[] {
   const folder = path.join(dir, "evidence", investigationId);
   if (!isSafeSegment(investigationId) || !existsSync(folder)) return [];
-  const names = readdirSync(folder).filter(isTranscriptName);
+  const names = readdirSync(folder).filter((name): name is TranscriptName => REPAIR_TRANSCRIPT.test(name));
   const attempt = (name: string): number => Number(name.replace(/\D/g, ""));
   return names.sort((a, b) => attempt(a) - attempt(b));
 }

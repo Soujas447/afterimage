@@ -54,6 +54,7 @@ function start(target: string, runDir: string, hours: number | undefined, once: 
     runDir,
     clock: () => new Date(),
     repairer: new TirionRepairer(tirionOptionsFromEnv(process.env)),
+    critic: new TirionRepairer(tirionOptionsFromEnv(process.env)),
     tools: new TirionCli(tirionOptionsFromEnv(process.env)),
     gate: sonarCloudGate(process.env),
     once,

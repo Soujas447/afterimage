@@ -33,20 +33,21 @@ Perturbations: `duplicate`, `delay`, `reorder`, `crash-before-ack` (handler stat
 Trusted means developer-stated, or inferred from at least two independent kinds of evidence.
 
 ## Investigation lifecycle (one Omega workflow per investigation)
-`reproduce -> diagnose -> delegate(Tirion, own git worktree) -> tests -> sonar gate -> held-out replay -> settle`
+`reproduce -> diagnose -> delegate(Tirion, own git worktree) -> tests -> sonar gate -> held-out replay -> challenge -> settle`
 
 Repair states: `proposed -> applied -> tests-passed -> gate-passed -> verified`. A missing Sonar configuration yields `gate-unavailable`, which can never become `verified`. Repairs stay on branches; a person merges.
 
 Each run has its own branches and worktrees, `afterimage/<run>/<finding>`, because finding ids repeat from run to run and a later run must never push over an earlier pull request.
 
 ## The crew
-Seven agents hand work to each other through Omega's file mailbox (`FileAgentMailboxStore`). The receiving agent claims each handoff and acknowledges it with the ledger hashes behind its answer: cartographer → analyst → experimenter → investigator → analyst → repairer → verifier → auditor. The repairer is Tirion, run headlessly through Omega's `CommandSubagentRunner` in a `LocalSandbox` that inherits no environment.
+Eight agents hand work to each other through Omega's file mailbox (`FileAgentMailboxStore`). The receiving agent claims each handoff and acknowledges it with the ledger hashes behind its answer: cartographer → analyst → experimenter → investigator → analyst → repairer → verifier → critic → auditor. The repairer and the critic are separate Tirion sessions, run headlessly through Omega's `CommandSubagentRunner` in a `LocalSandbox` that inherits no environment.
 
 ## Gates around a repair
 1. Tests: the target's whole suite, which must include a new regression test.
 2. Secret scan: `tirion secrets scan`, with SonarQube's secret rules, on the worktree before any push. A secret in a touched file fails the gate, and nothing is published.
 3. SonarQube Cloud quality gate on the pull request, for the exact pushed commit. Open issues the change introduced also fail.
 4. Held-out replay: histories Tirion never saw must keep every invariant and agree with the baseline. A held-out history that ends exactly as it did before the repair is not counted as a new divergence.
+5. Critic (`src/crew/critic.ts`): a second Tirion session reads the repair and proposes up to 12 histories of one to four perturbations. Its answer is untrusted text: only histories made of the scenario's own events are kept. The lab judges them as the replay does. A confirmed objection fails the repair (`objection-upheld`) and goes back to Tirion in full. If the critic does not answer, or proposes nothing that can run, the record says so. That does not block the repair, because the critic never counts as approval. The worktree is reset to the repair before and after the session.
 
 A failure goes back to Tirion as evidence, in the same session (`--resume`), up to three attempts. The auditor also reads main's own gate every round.
 
@@ -54,7 +55,7 @@ A failure goes back to Tirion as evidence, in the same session (`--resume`), up 
 Repairs that hold alone can still disagree, and one fault can hide behind another. When the queue is empty and at least two repairs are verified, the verifier merges them onto one branch, `afterimage/<run>/combined` (`src/crew/combine.ts`). When two repairs add a test file of the same name, both files are kept, one renamed. A repair that conflicts in any other way is left out and named. The branch then faces the same four gates: the whole test suite, every included finding's own held-out replay, the secret scan and the SonarQube gate. It is published only if tests and replay pass. Last, the repaired service is explored again, and a confirmed fault the original did not show is recorded and left for a person. The result is one pull request, never merged by the crew. A new verified repair makes a new combination.
 
 ## Proof
-Every settled repair gets an Omega evidence proof receipt (`proof-receipts.json`). It holds the four checks, tied to one commit, plus the ledger hashes and evidence files behind them. Omega traces every tool call (`traces/`).
+Every settled repair gets an Omega evidence proof receipt (`proof-receipts.json`). It holds the checks, tied to one commit, plus the ledger hashes and evidence files behind them. Omega traces every tool call (`traces/`).
 
 ## Evidence
 Append-only `ledger.jsonl`, each record hash-chained to the previous one, real clock times only. Every record is tagged `fact`, `inference`, `hypothesis` or `verdict`.

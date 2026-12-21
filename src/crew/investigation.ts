@@ -13,6 +13,7 @@ import type { AgentWorkflowRunOutput, AgentWorkflowStreamEvent, ToolDefinition }
 import type { Finding, Invariant, RepoModel, SourceRef } from "../model/types.ts";
 import { buildBrief, buildRetryBrief, testArguments } from "./brief.ts";
 import type { GateCondition, GateResult, QualityGate } from "./gate.ts";
+import { reviewRepair } from "./critic.ts";
 import { runLab } from "./lab.ts";
 import type { Ledger } from "./ledger.ts";
 import type { Crew } from "./mailbox.ts";
@@ -57,12 +58,13 @@ export const MAX_ATTEMPTS = 3;
 const TEST_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_EVIDENCE_CHARS = 6000;
 
-type CheckedStage = "test" | "gate" | "replay";
-const PIPELINE: readonly CheckedStage[] = ["test", "gate", "replay"];
+type CheckedStage = "test" | "gate" | "replay" | "challenge";
+const PIPELINE: readonly CheckedStage[] = ["test", "gate", "replay", "challenge"];
 const HALT_FOR: Record<CheckedStage, Halt> = {
   test: "tests-failed",
   gate: "gate-failed",
   replay: "replay-failed",
+  challenge: "objection-upheld",
 };
 
 /** Who hands the work to whom at each stage. The receiver does the stage. */
@@ -73,7 +75,8 @@ const ROUTES: Record<Stage, { readonly from: Role; readonly to: Role }> = {
   test: { from: "repairer", to: "verifier" },
   gate: { from: "verifier", to: "auditor" },
   replay: { from: "auditor", to: "verifier" },
-  settle: { from: "verifier", to: "auditor" },
+  challenge: { from: "verifier", to: "critic" },
+  settle: { from: "critic", to: "auditor" },
 };
 
 export interface InvestigationDeps {
@@ -82,6 +85,8 @@ export interface InvestigationDeps {
   readonly ledger: Ledger;
   readonly crew: Crew;
   readonly repairer: Repairer;
+  /** Tries to break each repair that passed the replay. Without one the record says that nobody did. */
+  readonly critic?: Repairer;
   readonly gate: QualityGate;
   readonly clock: Clock;
   readonly model: RepoModel;
@@ -201,7 +206,7 @@ export function describeGate(result: GateResult): string {
   return [`quality gate ${result.status}${open} (${result.evidence.pullRequestUrl})`, ...conditions, ...issues].join("\n");
 }
 
-/** One investigation: the seven steps of the Omega workflow and the state each leaves behind. */
+/** One investigation: the eight steps of the Omega workflow and the state each leaves behind. */
 export class InvestigationRun {
   readonly #deps: InvestigationDeps;
   readonly #finding: Finding;
@@ -414,6 +419,7 @@ export class InvestigationRun {
       case "test":
       case "gate":
       case "replay":
+      case "challenge":
         return this.#verifyUpTo(name);
       case "settle":
         return this.#settle();
@@ -559,14 +565,13 @@ export class InvestigationRun {
     });
     this.#log("fact", `repairer ${result.status}: ${result.outcome}`, { sessionId: result.sessionId, exitCode: result.exitCode, usage: result.usage });
     if (result.finalText !== "") this.#log("hypothesis", `the repairer reports: ${result.finalText.slice(0, 500)}`);
-    await this.#exportTranscript(record, result.sessionId);
+    await this.#exportTranscript(`tirion-session-${record.n}.html`, result.sessionId);
   }
 
   /** Tirion's own record of the session, every tool call and reply, kept as evidence beside the diff. */
-  async #exportTranscript(record: AttemptRecord, sessionId: string | null): Promise<void> {
+  async #exportTranscript(name: string, sessionId: string | null): Promise<void> {
     const { tools } = this.#deps;
     if (tools === undefined || sessionId === null) return;
-    const name = `tirion-session-${record.n}.html`;
     const saved = await tools.exportSession(this.#worktree.path, sessionId, this.#evidence(name));
     this.#log("fact", saved ? `Tirion's transcript of session ${sessionId} saved as ${name}` : `Tirion could not export session ${sessionId}`, { sessionId, file: saved ? name : null });
   }
@@ -648,6 +653,8 @@ export class InvestigationRun {
         return this.#runGate(head);
       case "replay":
         return this.#runReplay(head);
+      case "challenge":
+        return this.#runChallenge(head);
     }
   }
 
@@ -708,6 +715,32 @@ export class InvestigationRun {
     return report.passed
       ? { commit: head, status: "passed", summary: `${report.heldOut} held-out histories held` }
       : { commit: head, status: "failed", summary: `Other histories, which are not shown, still break the invariant or diverge (${report.failures.length} checks failed in ${report.heldOut} histories). Fix the cause, not this one history.` };
+  }
+
+  /** The critic proposes histories, the lab runs them. Its confirmed objections go back to the repairer in full. */
+  async #runChallenge(head: string): Promise<StageResult> {
+    const { critic, repoRoot, targetDir, repairTimeoutSeconds, store } = this.#deps;
+    if (critic === undefined) return { commit: head, status: "unavailable", summary: "no critic was configured" };
+    await resetWorktree(this.#worktree, head);
+    const review = await reviewRepair({
+      critic,
+      finding: this.#finding,
+      invariants: store.state.invariants,
+      diff: await diff(this.#worktree),
+      targetDir,
+      worktree: this.#worktree.path,
+      timeoutSeconds: repairTimeoutSeconds,
+      baselineFile: this.#targetFile(repoRoot),
+      patchedFile: this.#targetFile(this.#worktree.path),
+      discardEdits: () => resetWorktree(this.#worktree, head),
+    });
+    const { status, summary, answer, outcomes, rejected } = review;
+    const previous = this.#readEvidence("critic.json")?.["reviews"];
+    writeJsonAtomic(this.#evidence("critic.json"), { reviews: [...(Array.isArray(previous) ? previous : []), { commit: head, at: this.#now(), ...review }] });
+    const upheld = outcomes.filter((outcome) => outcome.problems.length > 0).length;
+    this.#log("fact", `the critic proposed ${outcomes.length + rejected} histories; the lab ran ${outcomes.filter((outcome) => outcome.ran).length} and confirmed ${upheld} objections`, { sessionId: answer.sessionId, usage: answer.usage, unusable: rejected });
+    await this.#exportTranscript(`critic-session-${head.slice(0, 12)}.html`, answer.sessionId);
+    return { commit: head, status, summary };
   }
 
   #readEvidence(name: string): Record<string, unknown> | null {

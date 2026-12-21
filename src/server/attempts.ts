@@ -10,6 +10,8 @@ export interface AttemptView {
   readonly tests: CheckState;
   readonly gate: CheckState;
   readonly replay: CheckState;
+  /** Whether the repair held in the histories the critic proposed. */
+  readonly critic: CheckState;
   /** The held-out replay's own words, such as "ran 425 histories and found 7 problems". */
   readonly replayDetail: string | null;
   /** The ledger records the row is built from. */
@@ -17,9 +19,9 @@ export interface AttemptView {
 }
 
 const COMMITTED = /^committed ([0-9a-f]{7,40}) on /;
-const CHECKED = /^(test|gate|replay) (passed|failed) for ([0-9a-f]{7,40})$/;
+const CHECKED = /^(test|gate|replay|challenge) (passed|failed) for ([0-9a-f]{7,40})$/;
 const REPLAY_RAN = /^held-out replay (ran .+)$/;
-const CHECK_NAMES = { test: "tests", gate: "gate", replay: "replay" } as const;
+const CHECK_NAMES = { test: "tests", gate: "gate", replay: "replay", challenge: "critic" } as const;
 
 type Mutable = { -readonly [K in keyof AttemptView]: AttemptView[K] } & { refs: string[] };
 
@@ -44,7 +46,7 @@ export function attemptsOf(records: readonly LedgerRecord[], investigationId: st
     const committed = COMMITTED.exec(record.message);
     if (committed !== null) {
       const commit = committed[1] ?? "";
-      attempts.push({ n: attempts.length + 1, commit, at: record.at, tests: "not run", gate: "not run", replay: "not run", replayDetail: null, refs: [record.hash] });
+      attempts.push({ n: attempts.length + 1, commit, at: record.at, tests: "not run", gate: "not run", replay: "not run", critic: "not run", replayDetail: null, refs: [record.hash] });
       continue;
     }
     const last = attempts.at(-1);

@@ -2,7 +2,7 @@ import { FileOmegaProofReceiptStore, createOmegaEvidenceProofReceipt } from "@fu
 import type { OmegaEvidenceProofReceipt, OmegaProofReceiptRecord, OmegaProofReceiptStatus } from "@future-agi/omega-core";
 import type { RepairStatus, StageResult } from "./types.ts";
 
-type Checked = "test" | "gate" | "replay";
+type Checked = "test" | "gate" | "replay" | "challenge";
 
 /** What the secret scan left for this commit, as `secrets.json` records it. */
 export interface SecretsVerdict {
@@ -31,6 +31,7 @@ const ASSERTIONS: Record<Checked | "secrets", string> = {
   test: "the target's whole test suite passes with the repair, including a new regression test",
   gate: "the SonarQube quality gate passes on the pull request with no new open issue",
   replay: "held-out histories the repairer never saw keep every invariant and agree with the baseline",
+  challenge: "histories a second agent proposed to break the repair keep every invariant and agree with the baseline",
   secrets: "Tirion's SonarQube secret rules find no secret in a file the repair touched",
 };
 
@@ -56,13 +57,14 @@ function secretsCheck(head: string, secrets: SecretsVerdict | null): Check {
   return { id: "secrets", status: secrets.blocking > 0 ? "failed" : "passed", assertions, summary: secrets.detail };
 }
 
-/** The Omega evidence proof receipt for one settled repair: four independent checks and what backs them. */
+/** The Omega evidence proof receipt for one settled repair: its independent checks and what backs them. */
 export function repairReceipt(input: ReceiptInput): OmegaEvidenceProofReceipt {
   const checks = [
     stageCheck("test", input.head, input.results.test),
     secretsCheck(input.head, input.secrets),
     stageCheck("gate", input.head, input.results.gate),
     stageCheck("replay", input.head, input.results.replay),
+    ...(input.results.challenge === undefined ? [] : [stageCheck("challenge", input.head, input.results.challenge)]),
   ];
   return createOmegaEvidenceProofReceipt({
     surface: "afterimage-repair",

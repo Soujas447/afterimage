@@ -104,8 +104,8 @@ export async function ensureWorktree(request: WorktreeRequest): Promise<Worktree
 }
 
 /** Throws away uncommitted edits, keeping the commits already made. */
-export async function resetWorktree(worktree: Worktree): Promise<void> {
-  await git(worktree.path, ["reset", "--hard", "HEAD"]);
+export async function resetWorktree(worktree: Worktree, revision = "HEAD"): Promise<void> {
+  await git(worktree.path, ["reset", "--hard", revision]);
   await git(worktree.path, ["clean", "-fd", "-e", "node_modules"]);
 }
 

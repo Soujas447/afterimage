@@ -1,4 +1,4 @@
-// The crew: seven agents that hand work to each other through Omega's mailbox. Each handoff is
+// The crew: agents that hand work to each other through Omega's mailbox. Each handoff is
 // claimed by the agent it was sent to and acknowledged with the ledger records that back its answer.
 
 import { enc } from "./api.js";
@@ -13,10 +13,11 @@ const DUTIES = {
   investigator: "reproduces a finding 3 times out of 3",
   repairer: "Tirion: writes the repair and its regression test",
   verifier: "runs the tests and the held-out replay",
+  critic: "Tirion again, as a second agent: tries to break the repair",
   auditor: "reads SonarQube and settles the verdict",
 };
 
-/** The seven agents as a chain, in the order work flows between them. Duties are in tooltips. */
+/** The agents as a chain, in the order work flows between them. Duties are in tooltips. */
 function roleFlow(roles) {
   return h(
     "ol",

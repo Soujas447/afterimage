@@ -1,5 +1,7 @@
 import type { InvestigationState, StageResult } from "../crew/types.ts";
 
+export type CheckName = keyof InvestigationState["results"];
+
 const REPAIR_WORDS: Readonly<Record<string, string>> = {
   none: "no repair attempted",
   proposed: "proposed",
@@ -13,6 +15,7 @@ const REPAIR_WORDS: Readonly<Record<string, string>> = {
   "tests-failed": "tests failed",
   "gate-failed": "SonarQube gate failed",
   "replay-failed": "held-out replay failed",
+  "objection-upheld": "the lab confirmed an objection of the critic",
   deferred: "deferred until the repairer is available",
   errored: "errored",
 };
@@ -29,7 +32,7 @@ export interface RepairStep {
 }
 
 /** The result of a check, only when it was computed for the branch's current commit. */
-export function currentResult(inv: InvestigationState, stage: "test" | "gate" | "replay"): StageResult | undefined {
+export function currentResult(inv: InvestigationState, stage: CheckName): StageResult | undefined {
   const result = inv.results[stage];
   return result !== undefined && result.commit === inv.head ? result : undefined;
 }
@@ -40,7 +43,13 @@ function stepState(result: StageResult | undefined, unavailable: string): string
   return result.status === "failed" ? "failed" : unavailable;
 }
 
-/** Proposed, applied, tests passed, gate passed, replay passed, verified, each said in words. */
+/** The critic's step. A run made before there was a critic has none. */
+function criticStep(inv: InvestigationState): RepairStep[] {
+  const result = currentResult(inv, "challenge");
+  return result === undefined ? [] : [{ name: "critic answered", state: stepState(result, "not run") }];
+}
+
+/** Proposed, applied, tests passed, gate passed, replay passed, critic answered, verified, each said in words. */
 export function repairSteps(inv: InvestigationState): RepairStep[] {
   const made = inv.head !== null;
   return [
@@ -49,6 +58,7 @@ export function repairSteps(inv: InvestigationState): RepairStep[] {
     { name: "tests passed", state: made ? stepState(currentResult(inv, "test"), "not run") : "not reached" },
     { name: "gate passed", state: made ? stepState(currentResult(inv, "gate"), "SonarQube did not run") : "not reached" },
     { name: "replay passed", state: made ? stepState(currentResult(inv, "replay"), "not run") : "not reached" },
+    ...criticStep(inv),
     { name: "verified", state: inv.repair === "verified" ? "reached" : "not reached" },
   ];
 }

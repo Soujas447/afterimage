@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import {
   createContext,
   evaluate,
+  executeHistory,
   investigateAll,
   mergeInvariants,
   neighbourhood,
@@ -21,6 +22,7 @@ import type {
   LabRequest,
   LabResults,
   NeighbourhoodResult,
+  OutlineResult,
   ReproduceResult,
   ScenarioRun,
 } from "./lab.ts";
@@ -134,8 +136,21 @@ async function runNeighbourhood(
   return { scenarios };
 }
 
+async function outline(request: Extract<LabRequest, { command: "outline" }>): Promise<OutlineResult> {
+  const adapter = await loadAdapter(request.targetFile);
+  const scenarios: OutlineResult["scenarios"][number][] = [];
+  for (const scenario of adapter.scenarios) {
+    const { effectCounts } = nominalFacts(await executeHistory(adapter, scenario, []));
+    const events = scenario.events.map(({ id, type }) => ({ id, type, effects: effectCounts[id] ?? 0 }));
+    scenarios.push({ id: scenario.id, events });
+  }
+  return { scenarios };
+}
+
 async function handle(request: LabRequest): Promise<LabResults[LabRequest["command"]]> {
   switch (request.command) {
+    case "outline":
+      return outline(request);
     case "explore":
       return explore(request);
     case "reproduce":

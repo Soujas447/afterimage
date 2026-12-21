@@ -21,12 +21,13 @@ export const ROLES = [
   "investigator",
   "repairer",
   "verifier",
+  "critic",
   "auditor",
 ] as const;
 export type Role = (typeof ROLES)[number];
 
 /** The workflow steps of one investigation, in order. */
-export const STAGES = ["reproduce", "diagnose", "delegate", "test", "gate", "replay", "settle"] as const;
+export const STAGES = ["reproduce", "diagnose", "delegate", "test", "gate", "replay", "challenge", "settle"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
@@ -46,6 +47,7 @@ export type RepairStatus =
   | "tests-failed"
   | "gate-failed"
   | "replay-failed"
+  | "objection-upheld"
   | "deferred"
   | "errored";
 
@@ -57,7 +59,8 @@ export type Halt =
   | "repairer-failed"
   | "tests-failed"
   | "gate-failed"
-  | "replay-failed";
+  | "replay-failed"
+  | "objection-upheld";
 
 export type AttemptStatus = "running" | "committed" | "no-change" | "deferred" | "failed";
 
@@ -86,7 +89,8 @@ export interface InvestigationState {
   completedStages: Stage[];
   repair: RepairStatus;
   attempts: AttemptRecord[];
-  results: { test?: StageResult; gate?: StageResult; replay?: StageResult };
+  /** `challenge` is the critic's review. It can fail a repair, never verify one. */
+  results: { test?: StageResult; gate?: StageResult; replay?: StageResult; challenge?: StageResult };
   /** The candidate that reproduces the finding, once `reproduce` found it. */
   candidate: Candidate | null;
   /** The branch's latest commit made by a repair attempt. */

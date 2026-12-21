@@ -10,6 +10,8 @@ import { buildReport, renderReport } from "../report/report.ts";
 import { isEvidenceName, isSafeSegment, isTranscriptName, readEvidence, readReceipts, readRun, transcriptsOf } from "../report/run.ts";
 import type { EvidenceName, RunSnapshot } from "../report/run.ts";
 import { asSentence, currentResult, repairSteps, repairWords } from "../report/words.ts";
+import type { CheckName } from "../report/words.ts";
+import { asList, asRecord } from "../crew/json.ts";
 import { attemptsOf } from "./attempts.ts";
 import { crewView } from "./crew.ts";
 import { buildHistoryView } from "./history.ts";
@@ -164,7 +166,7 @@ function byKind(records: readonly LedgerRecord[], id: string, stage: string, kin
   return records.filter((r) => r.investigationId === id && r.stage === stage && r.kind === kind);
 }
 
-function stageBlock(inv: InvestigationState | undefined, stage: "test" | "gate" | "replay"): { result: StageResult | null; current: boolean } {
+function stageBlock(inv: InvestigationState | undefined, stage: CheckName): { result: StageResult | null; current: boolean } {
   const result = inv?.results[stage];
   if (result === undefined || inv === undefined) return { result: null, current: false };
   return { result, current: currentResult(inv, stage) !== undefined };
@@ -195,6 +197,7 @@ function investigationBody(run: RunSnapshot, state: RunState, finding: Finding):
     tests: { ...stageBlock(inv, "test"), output: evidence("tests.txt") },
     sonar: { ...stageBlock(inv, "gate"), gate: parseJson(evidence("gate.json")) as GateResult | null },
     replay: { ...stageBlock(inv, "replay"), report: parseJson(evidence("replay.json")) as ReplayReport | null },
+    critic: { ...stageBlock(inv, "challenge"), reviews: asList(asRecord(parseJson(evidence("critic.json")))["reviews"]) },
     audit: records.filter((r) => r.investigationId === finding.id),
     attempts: attemptsOf(records, finding.id),
     tirion: { sessions: parseJson(evidence("tirion.json")), transcripts: transcriptsOf(run.dir, finding.id) },
