@@ -1,0 +1,234 @@
+== commit bbd2dd8577f0008117ffafdd1061cef94769a4d8, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 2.7924
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.5042
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.3783
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.3399
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.3856
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.3297
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 11.074
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5998
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.5561
+  type: 'test'
+  ...
+# Subtest: a completed refund request redelivered does not refund the payment again
+ok 10 - a completed refund request redelivered does not refund the payment again
+  ---
+  duration_ms: 1.3181
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154.9998
+
+== commit 642ab3c729d4a08268311ab153d4e873822df986, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 2.2355
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.4518
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.4467
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.3926
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.4604
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.4085
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 13.0079
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5317
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.6513
+  type: 'test'
+  ...
+# Subtest: a repeated pending refund request completes without sending a second gateway refund
+ok 10 - a repeated pending refund request completes without sending a second gateway refund
+  ---
+  duration_ms: 1.5425
+  type: 'test'
+  ...
+# Subtest: a completed refund request redelivered does not refund the payment again
+ok 11 - a completed refund request redelivered does not refund the payment again
+  ---
+  duration_ms: 3.0863
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169.8553
+
+== commit 25de7e195e98143ec472e2a24d344d42afd0382a, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 3.4952
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.7371
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.4265
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.4665
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 1.2119
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.6858
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 14.4149
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.7116
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.7514
+  type: 'test'
+  ...
+# Subtest: a repeated pending refund request completes without sending a second gateway refund
+ok 10 - a repeated pending refund request completes without sending a second gateway refund
+  ---
+  duration_ms: 3.2754
+  type: 'test'
+  ...
+# Subtest: distinct refund requests for one order send only one gateway refund
+ok 11 - distinct refund requests for one order send only one gateway refund
+  ---
+  duration_ms: 1.6417
+  type: 'test'
+  ...
+# Subtest: a completed refund request redelivered does not refund the payment again
+ok 12 - a completed refund request redelivered does not refund the payment again
+  ---
+  duration_ms: 1.9233
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.4662
+

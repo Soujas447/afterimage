@@ -1,0 +1,435 @@
+{
+  "id": "finding-409313c0b853",
+  "verdict": "confirmed",
+  "title": "Once an order reaches \"delivered\" it never changes state. Broken on order while handling payment.captured.",
+  "invariantId": "terminal-state:order:delivered",
+  "minimal": {
+    "id": "exp-5a9db4d3a7c3",
+    "scenarioId": "order-delivered",
+    "hypothesis": "If payment.captured is delivered a second time after shipment.delivered, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "duplicate",
+        "eventId": "evt-o-1-created:payment.captured",
+        "afterEventId": "evt-o-1-delivered"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "order",
+          "id": "o-1",
+          "state": "delivered",
+          "fields": {
+            "customerId": "c-1",
+            "amount": 4200
+          }
+        },
+        {
+          "kind": "payment",
+          "id": "o-1",
+          "state": "captured",
+          "fields": {
+            "orderId": "o-1",
+            "amount": 4200
+          }
+        },
+        {
+          "kind": "shipment",
+          "id": "shp-o-1",
+          "state": "delivered",
+          "fields": {
+            "orderId": "o-1",
+            "carrierRef": "trk-1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "payment.charge",
+          "key": "o-1",
+          "eventId": "evt-o-1-created"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-1",
+          "eventId": "evt-o-1-created"
+        },
+        {
+          "kind": "courier.book",
+          "key": "o-1",
+          "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-1",
+          "eventId": "evt-o-1-delivered"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "order",
+          "id": "o-1",
+          "state": "paid",
+          "fields": {
+            "customerId": "c-1",
+            "amount": 4200
+          }
+        },
+        {
+          "kind": "payment",
+          "id": "o-1",
+          "state": "captured",
+          "fields": {
+            "orderId": "o-1",
+            "amount": 4200
+          }
+        },
+        {
+          "kind": "shipment",
+          "id": "shp-o-1",
+          "state": "delivered",
+          "fields": {
+            "orderId": "o-1",
+            "carrierRef": "trk-1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "payment.charge",
+          "key": "o-1",
+          "eventId": "evt-o-1-created"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-1",
+          "eventId": "evt-o-1-created"
+        },
+        {
+          "kind": "courier.book",
+          "key": "o-1",
+          "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-1",
+          "eventId": "evt-o-1-delivered"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:order:delivered",
+        "deliverySeq": 4,
+        "explanation": "order o-1 left terminal state delivered for paid on event evt-o-1-created:payment.captured"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "3492ed2abb1a524719cfdf49d23d3d740ccfd6f59d28a9a9e861364affa6a098"
+  },
+  "history": {
+    "scenarioId": "order-delivered",
+    "perturbations": [
+      {
+        "type": "duplicate",
+        "eventId": "evt-o-1-created:payment.captured",
+        "afterEventId": "evt-o-1-delivered"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "evt-o-1-created",
+          "type": "order.created",
+          "source": "web",
+          "correlationId": "o-1",
+          "causationIds": [],
+          "occurredAt": 1000,
+          "payload": {
+            "orderId": "o-1",
+            "customerId": "c-1",
+            "amount": 4200
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-1-created:payment.captured"
+        ],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-1",
+            "from": null,
+            "to": "pending",
+            "eventId": "evt-o-1-created",
+            "seq": 0
+          },
+          {
+            "entityKind": "payment",
+            "entityId": "o-1",
+            "from": null,
+            "to": "captured",
+            "eventId": "evt-o-1-created",
+            "seq": 0
+          }
+        ],
+        "effects": [
+          {
+            "kind": "payment.charge",
+            "key": "o-1",
+            "eventId": "evt-o-1-created"
+          },
+          {
+            "kind": "mail.send",
+            "key": "o-1",
+            "eventId": "evt-o-1-created"
+          }
+        ]
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "evt-o-1-created:payment.captured",
+          "type": "payment.captured",
+          "source": "storefront",
+          "correlationId": "o-1",
+          "causationIds": [
+            "evt-o-1-created"
+          ],
+          "occurredAt": 1001,
+          "payload": {
+            "orderId": "o-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-1-created:payment.captured:shipment.requested"
+        ],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-1",
+            "from": "pending",
+            "to": "paid",
+            "eventId": "evt-o-1-created:payment.captured",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "evt-o-1-created:payment.captured:shipment.requested",
+          "type": "shipment.requested",
+          "source": "storefront",
+          "correlationId": "o-1",
+          "causationIds": [
+            "evt-o-1-created:payment.captured"
+          ],
+          "occurredAt": 1002,
+          "payload": {
+            "orderId": "o-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-1",
+            "from": "paid",
+            "to": "shipped",
+            "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+            "seq": 2
+          },
+          {
+            "entityKind": "shipment",
+            "entityId": "shp-o-1",
+            "from": null,
+            "to": "booked",
+            "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+            "seq": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "courier.book",
+            "key": "o-1",
+            "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "evt-o-1-delivered",
+          "type": "shipment.delivered",
+          "source": "courier",
+          "correlationId": "o-1",
+          "causationIds": [
+            "evt-o-1-created:payment.captured:shipment.requested"
+          ],
+          "occurredAt": 1500,
+          "payload": {
+            "orderId": "o-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-1",
+            "from": "shipped",
+            "to": "delivered",
+            "eventId": "evt-o-1-delivered",
+            "seq": 3
+          },
+          {
+            "entityKind": "shipment",
+            "entityId": "shp-o-1",
+            "from": "booked",
+            "to": "delivered",
+            "eventId": "evt-o-1-delivered",
+            "seq": 3
+          }
+        ],
+        "effects": [
+          {
+            "kind": "mail.send",
+            "key": "o-1",
+            "eventId": "evt-o-1-delivered"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "event": {
+          "id": "evt-o-1-created:payment.captured",
+          "type": "payment.captured",
+          "source": "storefront",
+          "correlationId": "o-1",
+          "causationIds": [
+            "evt-o-1-created"
+          ],
+          "occurredAt": 1001,
+          "payload": {
+            "orderId": "o-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "duplicate",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-1-created:payment.captured:shipment.requested"
+        ],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-1",
+            "from": "delivered",
+            "to": "paid",
+            "eventId": "evt-o-1-created:payment.captured",
+            "seq": 4
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "order",
+          "id": "o-1",
+          "state": "paid",
+          "fields": {
+            "customerId": "c-1",
+            "amount": 4200
+          }
+        },
+        {
+          "kind": "payment",
+          "id": "o-1",
+          "state": "captured",
+          "fields": {
+            "orderId": "o-1",
+            "amount": 4200
+          }
+        },
+        {
+          "kind": "shipment",
+          "id": "shp-o-1",
+          "state": "delivered",
+          "fields": {
+            "orderId": "o-1",
+            "carrierRef": "trk-1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "payment.charge",
+          "key": "o-1",
+          "eventId": "evt-o-1-created"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-1",
+          "eventId": "evt-o-1-created"
+        },
+        {
+          "kind": "courier.book",
+          "key": "o-1",
+          "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-1",
+          "eventId": "evt-o-1-delivered"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-0fb9969ce1ad",
+    "exp-c5db50c1eca8",
+    "exp-f26d02352a9a",
+    "exp-2c5cba006baa",
+    "exp-afddb4ed266d",
+    "exp-ccb1c0e21005",
+    "exp-6162be335add",
+    "exp-eb0932872973",
+    "exp-0f52874b09a7"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 7,
+      "endLine": 7,
+      "excerpt": "export const TERMINAL_ORDER_STATES: readonly OrderStatus[] = [\"delivered\", \"cancelled\"];"
+    },
+    {
+      "file": "src/handlers/orders.ts",
+      "line": 19,
+      "endLine": 19,
+      "excerpt": "    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;"
+    }
+  ]
+}

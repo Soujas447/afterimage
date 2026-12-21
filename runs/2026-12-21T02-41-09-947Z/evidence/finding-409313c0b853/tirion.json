@@ -1,0 +1,47 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-21T02:41:56.586Z",
+    "status": "completed",
+    "sessionId": "sess_467c0158881ad607",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Fixed `payment.captured` to transition an order to `paid` only when it is `pending`. This prevents duplicate captures from changing shipped or terminal orders.\n\nAdded a regression test for a duplicate capture after delivery. All 10 storefront tests and `tsc --noEmit` passed.",
+    "usage": {
+      "inputTokens": 71165,
+      "outputTokens": 1163,
+      "estimatedUsdMicros": 2063
+    },
+    "exitCode": 0
+  },
+  {
+    "attempt": 2,
+    "at": "2026-12-21T02:43:21.439Z",
+    "status": "completed",
+    "sessionId": "sess_1df75edceda63a38",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Changed shipment request handling to ignore any request when a shipment already exists, preventing a duplicate request from reopening a delivered shipment or booking it again. Added a regression test for that case.\n\nBoth requested checks passed: storefront tests (11/11) and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 81322,
+      "outputTokens": 1539,
+      "estimatedUsdMicros": 2331
+    },
+    "exitCode": 0
+  },
+  {
+    "attempt": 3,
+    "at": "2026-12-21T02:45:01.952Z",
+    "status": "completed",
+    "sessionId": "sess_1abb4b0171efa161",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Added a regression test that replays the `order-delivered` scenario, redelivers its payment capture, and verifies the order remains delivered. The existing payment handler already guards on `pending`, so no handler change was needed.\n\nBoth requested checks passed: the storefront tests and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 106118,
+      "outputTokens": 1274,
+      "estimatedUsdMicros": 2610
+    },
+    "exitCode": 0
+  }
+]

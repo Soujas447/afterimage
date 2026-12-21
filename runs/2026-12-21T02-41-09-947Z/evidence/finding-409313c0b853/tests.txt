@@ -1,0 +1,234 @@
+== commit 1906adb1e88c3686789bda7211e39b19a77bcee1, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 1.9656
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.4341
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.251
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.7431
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.3058
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.2306
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 10.4132
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5597
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.5252
+  type: 'test'
+  ...
+# Subtest: a duplicate payment capture cannot move a delivered order out of its terminal state
+ok 10 - a duplicate payment capture cannot move a delivered order out of its terminal state
+  ---
+  duration_ms: 3.1413
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.8401
+
+== commit fc14c8a60e2eef6639e9840744524dd3ca8bfb90, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 3.123
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.4544
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.3651
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.3542
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.343
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.2512
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 10.6797
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5664
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.6123
+  type: 'test'
+  ...
+# Subtest: a duplicate payment capture cannot move a delivered order out of its terminal state
+ok 10 - a duplicate payment capture cannot move a delivered order out of its terminal state
+  ---
+  duration_ms: 2.5701
+  type: 'test'
+  ...
+# Subtest: a repeated shipment request cannot reopen a delivered shipment
+ok 11 - a repeated shipment request cannot reopen a delivered shipment
+  ---
+  duration_ms: 2.3214
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.1381
+
+== commit 62c268674cbc4ddaf766c95fecfb4d979ba755d6, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 4.0427
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.6645
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.4856
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.4045
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.4791
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.3679
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 15.1064
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 1.1642
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.676
+  type: 'test'
+  ...
+# Subtest: redelivering a capture after shipment delivery preserves the terminal order state
+ok 10 - redelivering a capture after shipment delivery preserves the terminal order state
+  ---
+  duration_ms: 11.9138
+  type: 'test'
+  ...
+# Subtest: a duplicate payment capture cannot move a delivered order out of its terminal state
+ok 11 - a duplicate payment capture cannot move a delivered order out of its terminal state
+  ---
+  duration_ms: 1.258
+  type: 'test'
+  ...
+# Subtest: a repeated shipment request cannot reopen a delivered shipment
+ok 12 - a repeated shipment request cannot reopen a delivered shipment
+  ---
+  duration_ms: 2.6464
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194.9534
+

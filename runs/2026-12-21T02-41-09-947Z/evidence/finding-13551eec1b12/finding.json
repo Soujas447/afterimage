@@ -1,0 +1,578 @@
+{
+  "id": "finding-13551eec1b12",
+  "verdict": "confirmed",
+  "title": "A refund for an order is sent to the payment gateway only once. Broken on payment.refund while handling refund.requested.",
+  "invariantId": "refund-once-per-order",
+  "minimal": {
+    "id": "exp-08404704265d",
+    "scenarioId": "order-refunded",
+    "hypothesis": "If refund.requested is delivered a second time after refund.completed, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "duplicate",
+        "eventId": "evt-o-3-refund-requested",
+        "afterEventId": "evt-o-3-refund-requested:refund.completed"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "order",
+          "id": "o-3",
+          "state": "delivered",
+          "fields": {
+            "customerId": "c-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "payment",
+          "id": "o-3",
+          "state": "refunded",
+          "fields": {
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "refund",
+          "id": "r-3",
+          "state": "completed",
+          "fields": {
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "shipment",
+          "id": "shp-o-3",
+          "state": "delivered",
+          "fields": {
+            "orderId": "o-3",
+            "carrierRef": "trk-1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "payment.charge",
+          "key": "o-3",
+          "eventId": "evt-o-3-created"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-created"
+        },
+        {
+          "kind": "courier.book",
+          "key": "o-3",
+          "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-delivered"
+        },
+        {
+          "kind": "payment.refund",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested:refund.completed"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "order",
+          "id": "o-3",
+          "state": "delivered",
+          "fields": {
+            "customerId": "c-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "payment",
+          "id": "o-3",
+          "state": "refunded",
+          "fields": {
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "refund",
+          "id": "r-3",
+          "state": "completed",
+          "fields": {
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "shipment",
+          "id": "shp-o-3",
+          "state": "delivered",
+          "fields": {
+            "orderId": "o-3",
+            "carrierRef": "trk-1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "payment.charge",
+          "key": "o-3",
+          "eventId": "evt-o-3-created"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-created"
+        },
+        {
+          "kind": "courier.book",
+          "key": "o-3",
+          "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-delivered"
+        },
+        {
+          "kind": "payment.refund",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested:refund.completed"
+        },
+        {
+          "kind": "payment.refund",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "refund-once-per-order",
+        "deliverySeq": 6,
+        "explanation": "effect payment.refund with key o-3 happened 2 times, by event evt-o-3-refund-requested"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "58fc5156dab437fa1cbce8fc60d68710cfb4dfb0039d6a45db9ed0d1296ca67c"
+  },
+  "history": {
+    "scenarioId": "order-refunded",
+    "perturbations": [
+      {
+        "type": "duplicate",
+        "eventId": "evt-o-3-refund-requested",
+        "afterEventId": "evt-o-3-refund-requested:refund.completed"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "evt-o-3-created",
+          "type": "order.created",
+          "source": "web",
+          "correlationId": "o-3",
+          "causationIds": [],
+          "occurredAt": 3000,
+          "payload": {
+            "orderId": "o-3",
+            "customerId": "c-3",
+            "amount": 9900
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-3-created:payment.captured"
+        ],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-3",
+            "from": null,
+            "to": "pending",
+            "eventId": "evt-o-3-created",
+            "seq": 0
+          },
+          {
+            "entityKind": "payment",
+            "entityId": "o-3",
+            "from": null,
+            "to": "captured",
+            "eventId": "evt-o-3-created",
+            "seq": 0
+          }
+        ],
+        "effects": [
+          {
+            "kind": "payment.charge",
+            "key": "o-3",
+            "eventId": "evt-o-3-created"
+          },
+          {
+            "kind": "mail.send",
+            "key": "o-3",
+            "eventId": "evt-o-3-created"
+          }
+        ]
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "evt-o-3-created:payment.captured",
+          "type": "payment.captured",
+          "source": "storefront",
+          "correlationId": "o-3",
+          "causationIds": [
+            "evt-o-3-created"
+          ],
+          "occurredAt": 3001,
+          "payload": {
+            "orderId": "o-3"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-3-created:payment.captured:shipment.requested"
+        ],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-3",
+            "from": "pending",
+            "to": "paid",
+            "eventId": "evt-o-3-created:payment.captured",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "evt-o-3-created:payment.captured:shipment.requested",
+          "type": "shipment.requested",
+          "source": "storefront",
+          "correlationId": "o-3",
+          "causationIds": [
+            "evt-o-3-created:payment.captured"
+          ],
+          "occurredAt": 3002,
+          "payload": {
+            "orderId": "o-3"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-3",
+            "from": "paid",
+            "to": "shipped",
+            "eventId": "evt-o-3-created:payment.captured:shipment.requested",
+            "seq": 2
+          },
+          {
+            "entityKind": "shipment",
+            "entityId": "shp-o-3",
+            "from": null,
+            "to": "booked",
+            "eventId": "evt-o-3-created:payment.captured:shipment.requested",
+            "seq": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "courier.book",
+            "key": "o-3",
+            "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "evt-o-3-delivered",
+          "type": "shipment.delivered",
+          "source": "courier",
+          "correlationId": "o-3",
+          "causationIds": [
+            "evt-o-3-created:payment.captured:shipment.requested"
+          ],
+          "occurredAt": 3500,
+          "payload": {
+            "orderId": "o-3"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "order",
+            "entityId": "o-3",
+            "from": "shipped",
+            "to": "delivered",
+            "eventId": "evt-o-3-delivered",
+            "seq": 3
+          },
+          {
+            "entityKind": "shipment",
+            "entityId": "shp-o-3",
+            "from": "booked",
+            "to": "delivered",
+            "eventId": "evt-o-3-delivered",
+            "seq": 3
+          }
+        ],
+        "effects": [
+          {
+            "kind": "mail.send",
+            "key": "o-3",
+            "eventId": "evt-o-3-delivered"
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "event": {
+          "id": "evt-o-3-refund-requested",
+          "type": "refund.requested",
+          "source": "support",
+          "correlationId": "o-3",
+          "causationIds": [
+            "evt-o-3-delivered"
+          ],
+          "occurredAt": 3900,
+          "payload": {
+            "refundId": "r-3",
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-3-refund-requested:refund.completed"
+        ],
+        "transitions": [
+          {
+            "entityKind": "refund",
+            "entityId": "r-3",
+            "from": null,
+            "to": "requested",
+            "eventId": "evt-o-3-refund-requested",
+            "seq": 4
+          }
+        ],
+        "effects": [
+          {
+            "kind": "payment.refund",
+            "key": "o-3",
+            "eventId": "evt-o-3-refund-requested"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "event": {
+          "id": "evt-o-3-refund-requested:refund.completed",
+          "type": "refund.completed",
+          "source": "storefront",
+          "correlationId": "o-3",
+          "causationIds": [
+            "evt-o-3-refund-requested"
+          ],
+          "occurredAt": 3901,
+          "payload": {
+            "refundId": "r-3",
+            "orderId": "o-3"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "payment",
+            "entityId": "o-3",
+            "from": "captured",
+            "to": "refunded",
+            "eventId": "evt-o-3-refund-requested:refund.completed",
+            "seq": 5
+          },
+          {
+            "entityKind": "refund",
+            "entityId": "r-3",
+            "from": "requested",
+            "to": "completed",
+            "eventId": "evt-o-3-refund-requested:refund.completed",
+            "seq": 5
+          }
+        ],
+        "effects": [
+          {
+            "kind": "mail.send",
+            "key": "o-3",
+            "eventId": "evt-o-3-refund-requested:refund.completed"
+          }
+        ]
+      },
+      {
+        "seq": 6,
+        "event": {
+          "id": "evt-o-3-refund-requested",
+          "type": "refund.requested",
+          "source": "support",
+          "correlationId": "o-3",
+          "causationIds": [
+            "evt-o-3-delivered"
+          ],
+          "occurredAt": 3900,
+          "payload": {
+            "refundId": "r-3",
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        "attempt": 1,
+        "cause": "duplicate",
+        "acknowledged": true,
+        "emitted": [
+          "evt-o-3-refund-requested:refund.completed"
+        ],
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "payment.refund",
+            "key": "o-3",
+            "eventId": "evt-o-3-refund-requested"
+          }
+        ]
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "order",
+          "id": "o-3",
+          "state": "delivered",
+          "fields": {
+            "customerId": "c-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "payment",
+          "id": "o-3",
+          "state": "refunded",
+          "fields": {
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "refund",
+          "id": "r-3",
+          "state": "completed",
+          "fields": {
+            "orderId": "o-3",
+            "amount": 9900
+          }
+        },
+        {
+          "kind": "shipment",
+          "id": "shp-o-3",
+          "state": "delivered",
+          "fields": {
+            "orderId": "o-3",
+            "carrierRef": "trk-1"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "payment.charge",
+          "key": "o-3",
+          "eventId": "evt-o-3-created"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-created"
+        },
+        {
+          "kind": "courier.book",
+          "key": "o-3",
+          "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-delivered"
+        },
+        {
+          "kind": "payment.refund",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested"
+        },
+        {
+          "kind": "mail.send",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested:refund.completed"
+        },
+        {
+          "kind": "payment.refund",
+          "key": "o-3",
+          "eventId": "evt-o-3-refund-requested"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-93e72bb57d6a",
+    "exp-b050f1eefc46",
+    "exp-fae82632d35e",
+    "exp-499613d04092",
+    "exp-533bd6cfc9ef"
+  ],
+  "refs": [
+    {
+      "file": "src/handlers/refunds.ts",
+      "line": 14,
+      "endLine": 14,
+      "excerpt": "    gateways.payments.refund(orderId, amount);"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+== commit cd83b61330d83b4442d65d17965e8b83a2d11545, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 2.631
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.4694
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.257
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.2448
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.3159
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 1.0819
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 11.4032
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5714
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.5676
+  type: 'test'
+  ...
+# Subtest: a late payment capture cannot move a cancelled order
+ok 10 - a late payment capture cannot move a cancelled order
+  ---
+  duration_ms: 3.1242
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.735
+
+== commit 03fba1378685e6b88de199d698554fd8077250fc, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 2.9604
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.725
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.5659
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.5146
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.7396
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.5387
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 13.7783
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5129
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.4948
+  type: 'test'
+  ...
+# Subtest: payment capture cannot move a cancelled order or request shipment
+ok 10 - payment capture cannot move a cancelled order or request shipment
+  ---
+  duration_ms: 2.0804
+  type: 'test'
+  ...
+# Subtest: a late payment capture cannot move a cancelled order
+ok 11 - a late payment capture cannot move a cancelled order
+  ---
+  duration_ms: 2.402
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 164.7687
+

@@ -1,0 +1,144 @@
+2026-12-21T02:41:10.058Z [system] boot (start) at revision 7937bfe31219
+2026-12-21T02:41:10.129Z [fact] cartographer map mapped 12 files: 10 handlers, 7 candidate invariants
+2026-12-21T02:41:10.593Z [fact] experimenter explore round 1 at budget 100: 1614 histories run, 58 impossible and 4 unsupported ones skipped, 373 new experiments, 8 findings
+2026-12-21T02:41:10.604Z [verdict] analyst finding-fb9e7bb3a420 suspicious, left for a person: order o-1 ends "pending"; every valid ordering ends "delivered"
+2026-12-21T02:41:10.607Z [verdict] analyst finding-409313c0b853 confirmed: Once an order reaches "delivered" it never changes state. Broken on order while handling payment.captured.
+2026-12-21T02:41:10.610Z [verdict] analyst finding-6515b2679a0f needs-review, left for a person: courier.book happens at most once for the same business key. Broken on courier.book while handling shipment.requested.
+2026-12-21T02:41:10.614Z [verdict] analyst finding-28ebf0bd89ad confirmed: Once an order reaches "cancelled" it never changes state. Broken on order while handling payment.captured.
+2026-12-21T02:41:10.617Z [verdict] analyst finding-13551eec1b12 confirmed: A refund for an order is sent to the payment gateway only once. Broken on payment.refund while handling refund.requested.
+2026-12-21T02:41:10.621Z [verdict] analyst finding-73bc347fbd1e suspicious, left for a person: effect mail.send s-5 happens 3 times; every valid ordering has it 2 times
+2026-12-21T02:41:10.625Z [verdict] analyst finding-c5a72842f4b4 suspicious, left for a person: subscription s-5 ends "active"; every valid ordering ends "cancelled"
+2026-12-21T02:41:10.628Z [verdict] analyst finding-7e0f9badb04e needs-review, left for a person: Once a subscription reaches "cancelled" it never changes state. Broken on subscription while handling subscription.renewed.
+2026-12-21T02:41:10.934Z [system] investigator finding-409313c0b853/reproduce step started
+2026-12-21T02:41:11.120Z [fact] investigator finding-409313c0b853/reproduce the minimal history reproduced 3/3 times
+2026-12-21T02:41:11.124Z [system] investigator finding-409313c0b853/reproduce step finished: reproduced 3/3
+2026-12-21T02:41:11.156Z [system] analyst finding-409313c0b853/diagnose step started
+2026-12-21T02:41:11.161Z [inference] analyst finding-409313c0b853/diagnose the violation happens while handling payment.captured
+2026-12-21T02:41:11.162Z [hypothesis] analyst finding-409313c0b853/diagnose the cause lies in the handler of payment.captured; a repair must hold in other histories too
+2026-12-21T02:41:11.162Z [system] analyst finding-409313c0b853/diagnose step finished: responsible event type payment.captured; brief of 4311 characters
+2026-12-21T02:41:11.191Z [system] repairer finding-409313c0b853/delegate step started
+2026-12-21T02:41:11.195Z [system] repairer finding-409313c0b853/delegate attempt 1: handing the task to the repairer
+2026-12-21T02:41:56.593Z [fact] repairer finding-409313c0b853/delegate repairer completed: completed
+2026-12-21T02:41:56.593Z [hypothesis] repairer finding-409313c0b853/delegate the repairer reports: Fixed `payment.captured` to transition an order to `paid` only when it is `pending`. This prevents duplicate captures from changing shipped or terminal orders.
+
+Added a regression test for a duplicate capture after delivery. All 10 storefront tests and `tsc --noEmit` passed.
+2026-12-21T02:41:57.182Z [fact] repairer finding-409313c0b853/delegate committed 1906adb1e88c3686789bda7211e39b19a77bcee1 on afterimage/finding-409313c0b853
+2026-12-21T02:41:57.182Z [system] repairer finding-409313c0b853/delegate step finished: attempt 1: committed
+2026-12-21T02:41:57.215Z [system] verifier finding-409313c0b853/test step started
+2026-12-21T02:41:57.562Z [fact] verifier finding-409313c0b853/test test passed for 1906adb1e88c
+2026-12-21T02:41:57.562Z [system] verifier finding-409313c0b853/test step finished: all tests passed
+2026-12-21T02:41:57.593Z [system] auditor finding-409313c0b853/gate step started
+2026-12-21T02:42:30.669Z [fact] auditor finding-409313c0b853/gate gate passed for 1906adb1e88c
+2026-12-21T02:42:30.670Z [system] auditor finding-409313c0b853/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/1)
+2026-12-21T02:42:30.703Z [system] verifier finding-409313c0b853/replay step started
+2026-12-21T02:42:31.274Z [fact] verifier finding-409313c0b853/replay held-out replay ran 425 histories and found 7 problems
+2026-12-21T02:42:31.278Z [fact] verifier finding-409313c0b853/replay replay failed for 1906adb1e88c
+2026-12-21T02:42:31.281Z [system] verifier finding-409313c0b853/replay attempt 2: handing the task to the repairer
+2026-12-21T02:43:21.448Z [fact] verifier finding-409313c0b853/replay repairer completed: completed
+2026-12-21T02:43:21.449Z [hypothesis] verifier finding-409313c0b853/replay the repairer reports: Changed shipment request handling to ignore any request when a shipment already exists, preventing a duplicate request from reopening a delivered shipment or booking it again. Added a regression test for that case.
+
+Both requested checks passed: storefront tests (11/11) and `tsc --noEmit`.
+2026-12-21T02:43:21.999Z [fact] verifier finding-409313c0b853/replay committed fc14c8a60e2eef6639e9840744524dd3ca8bfb90 on afterimage/finding-409313c0b853
+2026-12-21T02:43:22.355Z [fact] verifier finding-409313c0b853/replay test passed for fc14c8a60e2e
+2026-12-21T02:44:04.050Z [fact] verifier finding-409313c0b853/replay gate failed for fc14c8a60e2e
+2026-12-21T02:44:04.054Z [system] verifier finding-409313c0b853/replay attempt 3: handing the task to the repairer
+2026-12-21T02:45:01.959Z [fact] verifier finding-409313c0b853/replay repairer completed: completed
+2026-12-21T02:45:01.960Z [hypothesis] verifier finding-409313c0b853/replay the repairer reports: Added a regression test that replays the `order-delivered` scenario, redelivers its payment capture, and verifies the order remains delivered. The existing payment handler already guards on `pending`, so no handler change was needed.
+
+Both requested checks passed: the storefront tests and `tsc --noEmit`.
+2026-12-21T02:45:02.509Z [fact] verifier finding-409313c0b853/replay committed 62c268674cbc4ddaf766c95fecfb4d979ba755d6 on afterimage/finding-409313c0b853
+2026-12-21T02:45:02.903Z [fact] verifier finding-409313c0b853/replay test passed for 62c268674cbc
+2026-12-21T02:45:35.126Z [fact] verifier finding-409313c0b853/replay gate failed for 62c268674cbc
+2026-12-21T02:45:35.129Z [system] verifier finding-409313c0b853/replay step finished: gate failed after 3 attempts
+2026-12-21T02:45:35.165Z [system] auditor finding-409313c0b853/settle step started
+2026-12-21T02:45:35.322Z [verdict] auditor finding-409313c0b853/settle repair gate-failed
+2026-12-21T02:45:35.372Z [fact] auditor finding-409313c0b853/settle the branch afterimage/finding-409313c0b853 stays for a person to review
+2026-12-21T02:45:35.372Z [system] auditor finding-409313c0b853/settle step finished: repair gate-failed
+2026-12-21T02:45:35.402Z [system] investigation finding-409313c0b853 ended: gate-failed
+2026-12-21T02:45:35.711Z [system] investigator finding-28ebf0bd89ad/reproduce step started
+2026-12-21T02:45:35.909Z [fact] investigator finding-28ebf0bd89ad/reproduce the minimal history reproduced 3/3 times
+2026-12-21T02:45:35.920Z [system] investigator finding-28ebf0bd89ad/reproduce step finished: reproduced 3/3
+2026-12-21T02:45:35.950Z [system] analyst finding-28ebf0bd89ad/diagnose step started
+2026-12-21T02:45:35.955Z [inference] analyst finding-28ebf0bd89ad/diagnose the violation happens while handling payment.captured
+2026-12-21T02:45:35.956Z [hypothesis] analyst finding-28ebf0bd89ad/diagnose the cause lies in the handler of payment.captured; a repair must hold in other histories too
+2026-12-21T02:45:35.956Z [system] analyst finding-28ebf0bd89ad/diagnose step finished: responsible event type payment.captured; brief of 3984 characters
+2026-12-21T02:45:35.986Z [system] repairer finding-28ebf0bd89ad/delegate step started
+2026-12-21T02:45:35.990Z [system] repairer finding-28ebf0bd89ad/delegate attempt 1: handing the task to the repairer
+2026-12-21T02:46:30.139Z [fact] repairer finding-28ebf0bd89ad/delegate repairer completed: completed
+2026-12-21T02:46:30.140Z [hypothesis] repairer finding-28ebf0bd89ad/delegate the repairer reports: Updated the payment handler to transition an order to `paid` only from `pending`. This prevents late or duplicate captures from changing cancelled or other non-pending orders. Added a regression test confirming a capture for a cancelled order leaves it cancelled and emits no shipment request.
+
+Verification passed: all 10 storefront tests and `tsc --noEmit`.
+2026-12-21T02:46:30.691Z [fact] repairer finding-28ebf0bd89ad/delegate committed cd83b61330d83b4442d65d17965e8b83a2d11545 on afterimage/finding-28ebf0bd89ad
+2026-12-21T02:46:30.692Z [system] repairer finding-28ebf0bd89ad/delegate step finished: attempt 1: committed
+2026-12-21T02:46:30.720Z [system] verifier finding-28ebf0bd89ad/test step started
+2026-12-21T02:46:31.086Z [fact] verifier finding-28ebf0bd89ad/test test passed for cd83b61330d8
+2026-12-21T02:46:31.087Z [system] verifier finding-28ebf0bd89ad/test step finished: all tests passed
+2026-12-21T02:46:31.118Z [system] auditor finding-28ebf0bd89ad/gate step started
+2026-12-21T02:47:08.067Z [fact] auditor finding-28ebf0bd89ad/gate gate passed for cd83b61330d8
+2026-12-21T02:47:08.068Z [system] auditor finding-28ebf0bd89ad/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/2)
+2026-12-21T02:47:08.100Z [system] verifier finding-28ebf0bd89ad/replay step started
+2026-12-21T02:47:08.663Z [fact] verifier finding-28ebf0bd89ad/replay held-out replay ran 425 histories and found 7 problems
+2026-12-21T02:47:08.666Z [fact] verifier finding-28ebf0bd89ad/replay replay failed for cd83b61330d8
+2026-12-21T02:47:08.669Z [system] verifier finding-28ebf0bd89ad/replay attempt 2: handing the task to the repairer
+2026-12-21T02:47:46.724Z [fact] verifier finding-28ebf0bd89ad/replay repairer completed: completed
+2026-12-21T02:47:46.725Z [hypothesis] verifier finding-28ebf0bd89ad/replay the repairer reports: Changed the payment handler to ignore captures for terminal orders, while preserving handling for other non-terminal states. Added a regression test confirming a late capture leaves a cancelled order unchanged and emits no shipment request.
+
+Both requested checks passed: storefront tests (11 passed) and `tsc --noEmit`.
+2026-12-21T02:47:47.283Z [fact] verifier finding-28ebf0bd89ad/replay committed 03fba1378685e6b88de199d698554fd8077250fc on afterimage/finding-28ebf0bd89ad
+2026-12-21T02:47:47.650Z [fact] verifier finding-28ebf0bd89ad/replay test passed for 03fba1378685
+2026-12-21T02:48:31.272Z [fact] verifier finding-28ebf0bd89ad/replay gate passed for 03fba1378685
+2026-12-21T02:48:31.832Z [fact] verifier finding-28ebf0bd89ad/replay held-out replay ran 425 histories and found no problem
+2026-12-21T02:48:31.836Z [fact] verifier finding-28ebf0bd89ad/replay replay passed for 03fba1378685
+2026-12-21T02:48:31.836Z [system] verifier finding-28ebf0bd89ad/replay step finished: 425 held-out histories held
+2026-12-21T02:48:31.871Z [system] auditor finding-28ebf0bd89ad/settle step started
+2026-12-21T02:48:32.007Z [verdict] auditor finding-28ebf0bd89ad/settle repair verified
+2026-12-21T02:48:32.050Z [fact] auditor finding-28ebf0bd89ad/settle the branch afterimage/finding-28ebf0bd89ad stays for a person to review
+2026-12-21T02:48:32.050Z [system] auditor finding-28ebf0bd89ad/settle step finished: repair verified
+2026-12-21T02:48:32.074Z [system] investigation finding-28ebf0bd89ad ended: verified
+2026-12-21T02:48:32.376Z [system] investigator finding-13551eec1b12/reproduce step started
+2026-12-21T02:48:32.560Z [fact] investigator finding-13551eec1b12/reproduce the minimal history reproduced 3/3 times
+2026-12-21T02:48:32.564Z [system] investigator finding-13551eec1b12/reproduce step finished: reproduced 3/3
+2026-12-21T02:48:32.607Z [system] analyst finding-13551eec1b12/diagnose step started
+2026-12-21T02:48:32.613Z [inference] analyst finding-13551eec1b12/diagnose the violation happens while handling refund.requested
+2026-12-21T02:48:32.614Z [hypothesis] analyst finding-13551eec1b12/diagnose the cause lies in the handler of refund.requested; a repair must hold in other histories too
+2026-12-21T02:48:32.614Z [system] analyst finding-13551eec1b12/diagnose step finished: responsible event type refund.requested; brief of 5406 characters
+2026-12-21T02:48:32.645Z [system] repairer finding-13551eec1b12/delegate step started
+2026-12-21T02:48:32.648Z [system] repairer finding-13551eec1b12/delegate attempt 1: handing the task to the repairer
+2026-12-21T02:49:14.126Z [fact] repairer finding-13551eec1b12/delegate repairer completed: completed
+2026-12-21T02:49:14.126Z [hypothesis] repairer finding-13551eec1b12/delegate the repairer reports: Fixed duplicate refunds by returning before the gateway call when the refund is already terminal or the order’s payment is already refunded. Added a regression test that redelivers a completed refund request and verifies the gateway is called only once.
+
+Both required checks passed: `node "--test" "targets/storefront/**/*.test.ts"` (10 tests) and `node node_modules/typescript/bin/tsc --noEmit`.
+2026-12-21T02:49:14.709Z [fact] repairer finding-13551eec1b12/delegate committed bbd2dd8577f0008117ffafdd1061cef94769a4d8 on afterimage/finding-13551eec1b12
+2026-12-21T02:49:14.709Z [system] repairer finding-13551eec1b12/delegate step finished: attempt 1: committed
+2026-12-21T02:49:14.741Z [system] verifier finding-13551eec1b12/test step started
+2026-12-21T02:49:15.110Z [fact] verifier finding-13551eec1b12/test test passed for bbd2dd8577f0
+2026-12-21T02:49:15.111Z [system] verifier finding-13551eec1b12/test step finished: all tests passed
+2026-12-21T02:49:15.141Z [system] auditor finding-13551eec1b12/gate step started
+2026-12-21T02:49:53.242Z [fact] auditor finding-13551eec1b12/gate gate passed for bbd2dd8577f0
+2026-12-21T02:49:53.243Z [system] auditor finding-13551eec1b12/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/3)
+2026-12-21T02:49:53.277Z [system] verifier finding-13551eec1b12/replay step started
+2026-12-21T02:49:53.832Z [fact] verifier finding-13551eec1b12/replay held-out replay ran 425 histories and found 6 problems
+2026-12-21T02:49:53.836Z [fact] verifier finding-13551eec1b12/replay replay failed for bbd2dd8577f0
+2026-12-21T02:49:53.839Z [system] verifier finding-13551eec1b12/replay attempt 2: handing the task to the repairer
+2026-12-21T02:50:50.436Z [fact] verifier finding-13551eec1b12/replay repairer completed: completed
+2026-12-21T02:50:50.437Z [hypothesis] verifier finding-13551eec1b12/replay the repairer reports: Fixed the replay cause in `targets/storefront/src/handlers/refunds.ts`: an existing pending refund now skips the gateway call but can still publish `refund.completed`, so a redelivery after lost acknowledgement can finish processing without refunding twice. Requests for an order whose payment is already refunded also skip the gateway call.
+
+Added a regression test for a repeated request while the refund is still pending. The storefront tests passed (11/11), and `tsc --noEmit` passed.
+2026-12-21T02:50:51.026Z [fact] verifier finding-13551eec1b12/replay committed 642ab3c729d4a08268311ab153d4e873822df986 on afterimage/finding-13551eec1b12
+2026-12-21T02:50:51.389Z [fact] verifier finding-13551eec1b12/replay test passed for 642ab3c729d4
+2026-12-21T02:51:18.070Z [fact] verifier finding-13551eec1b12/replay gate failed for 642ab3c729d4
+2026-12-21T02:51:18.074Z [system] verifier finding-13551eec1b12/replay attempt 3: handing the task to the repairer
+2026-12-21T02:52:15.424Z [fact] verifier finding-13551eec1b12/replay repairer completed: completed
+2026-12-21T02:52:15.424Z [hypothesis] verifier finding-13551eec1b12/replay the repairer reports: Updated refund handling to suppress gateway refunds when any refund is already recorded for the order, including requests with a different refund ID. Added a regression test for distinct refund requests on one order.
+
+Both requested checks passed: TypeScript type check and all 12 storefront tests.
+2026-12-21T02:52:16.005Z [fact] verifier finding-13551eec1b12/replay committed 25de7e195e98143ec472e2a24d344d42afd0382a on afterimage/finding-13551eec1b12
+2026-12-21T02:52:16.389Z [fact] verifier finding-13551eec1b12/replay test passed for 25de7e195e98
+2026-12-21T02:52:54.279Z [fact] verifier finding-13551eec1b12/replay gate failed for 25de7e195e98
+2026-12-21T02:52:54.282Z [system] verifier finding-13551eec1b12/replay step finished: gate failed after 3 attempts
+2026-12-21T02:52:54.318Z [system] auditor finding-13551eec1b12/settle step started
+2026-12-21T02:52:54.455Z [verdict] auditor finding-13551eec1b12/settle repair gate-failed
+2026-12-21T02:52:54.502Z [fact] auditor finding-13551eec1b12/settle the branch afterimage/finding-13551eec1b12 stays for a person to review
+2026-12-21T02:52:54.503Z [system] auditor finding-13551eec1b12/settle step finished: repair gate-failed
+2026-12-21T02:52:54.528Z [system] investigation finding-13551eec1b12 ended: gate-failed
+2026-12-21T02:52:54.532Z [system] closing: one pass finished

@@ -1,0 +1,13 @@
+{
+  "passed": false,
+  "heldOut": 425,
+  "failures": [
+    "held-out history order-delivered [[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-1-created:payment.captured\"}],null] newly diverges from every valid ordering",
+    "held-out history order-delivered [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-1-created\",\"afterEventId\":\"evt-o-1-created\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-1-created:payment.captured\"}],null] newly diverges from every valid ordering",
+    "held-out history order-delivered [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-1-created\",\"afterEventId\":\"evt-o-1-created:payment.captured\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-1-created:payment.captured\"}],null] newly diverges from every valid ordering",
+    "held-out history order-delivered [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-1-created\",\"afterEventId\":\"evt-o-1-created:payment.captured:shipment.requested\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-1-created:payment.captured\"}],null] newly diverges from every valid ordering",
+    "held-out history order-delivered [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-1-created\",\"afterEventId\":\"evt-o-1-delivered\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-1-created:payment.captured\"}],null] newly diverges from every valid ordering",
+    "held-out history order-refunded [[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-3-created:payment.captured\"}],null] newly diverges from every valid ordering",
+    "held-out history order-refunded [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-3-created\",\"afterEventId\":\"evt-o-3-created\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-3-created:payment.captured\"}],null] newly diverges from every valid ordering"
+  ]
+}

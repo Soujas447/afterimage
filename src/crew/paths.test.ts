@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { confine, PathOutsideRootError, safeIdentifier } from "./paths.ts";
+import { confine, PathOutsideRootError, recordedTarget, safeIdentifier } from "./paths.ts";
 
 function scratch(): string {
   return mkdtempSync(path.join(os.tmpdir(), "afterimage-paths-"));
@@ -55,4 +55,11 @@ test("safeIdentifier accepts finding ids and refuses anything that could name an
   for (const bad of ["", "..", "../x", "a/b", "a\\b", "Finding", "-x", "a".repeat(129), "x\u0000"]) {
     assert.throws(() => safeIdentifier(bad), /not a safe identifier/, bad);
   }
+});
+
+test("recordedTarget keeps a target inside the working directory relative and leaves others alone", () => {
+  const cwd = path.join(os.tmpdir(), "afterimage-cwd");
+  assert.equal(recordedTarget(cwd, path.join(cwd, "targets", "storefront")), path.join("targets", "storefront"));
+  assert.equal(recordedTarget(cwd, path.join(os.tmpdir(), "elsewhere")), path.join(os.tmpdir(), "elsewhere"));
+  assert.equal(recordedTarget(cwd, cwd), cwd);
 });

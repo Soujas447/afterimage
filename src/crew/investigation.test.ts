@@ -5,10 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import type { GateResult, QualityGate } from "./gate.ts";
 import { runInvestigation } from "./investigation.ts";
 import { verifyLedger } from "./ledger.ts";
 import { TestDoubleRepairer, createFixture, fixtureDeps, loadFinding } from "./testdouble.ts";
 import type { DoubleMode } from "./testdouble.ts";
+import type { Repairer } from "./tirion.ts";
 import { headRevision } from "./worktree.ts";
 
 const CHILD = fileURLToPath(new URL("./resume.fixture.ts", import.meta.url));
@@ -101,4 +103,27 @@ test("a session that stopped before editing is tried again with the reason", asy
   assert.equal(result.repair, "replay-passed-gate-unavailable");
   const brief = readFileSync(path.join(root, "run", "ledger.jsonl"), "utf8");
   assert.match(brief, /without changing anything; trying again/);
+});
+
+test("a failed duplication gate reaches the repairer as advice that names the files", async () => {
+  const root = await setup();
+  const double = new TestDoubleRepairer("fixes-the-cause");
+  const tasks: string[] = [];
+  const repairer: Repairer = {
+    repair: (request) => {
+      tasks.push(request.task);
+      return double.repair(request);
+    },
+  };
+  const evidence = { pullRequestUrl: "https://github.com/o/r/pull/9", commit: "c", analysisDate: "2026-12-21T02:52:24+0000", dashboardUrl: "https://sonarcloud.io/x" };
+  const condition = { metric: "new_duplicated_lines_density", status: "ERROR", actual: "37.0", threshold: "3" };
+  const duplicated = { key: "d", rule: "new-duplicated-lines", severity: "MAJOR", message: "15 new lines here repeat code elsewhere in the change", component: "targets/storefront/src/handlers/refunds.test.ts", line: null };
+  const answers: GateResult[] = [{ status: "failed", conditions: [condition], issues: [duplicated], evidence }];
+  const gate: QualityGate = { check: () => Promise.resolve(answers.shift() ?? { status: "unavailable", reason: "test: no more answers" }) };
+  const deps = { ...(await fixtureDeps(root, repairer, await headRevision(path.join(root, "repo")))), gate };
+  await runInvestigation(deps, loadFinding(root));
+  const retry = tasks[1] ?? "";
+  assert.match(retry, /The previous attempt failed at: gate/);
+  assert.match(retry, /new_duplicated_lines_density: 37\.0 \(threshold 3\): too much of the new code repeats other new code/);
+  assert.match(retry, /refunds\.test\.ts/);
 });

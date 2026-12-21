@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "heldOut": 425,
+  "failures": [
+    "held-out history order-refunded [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-3-refund-requested\",\"afterEventId\":\"evt-o-3-refund-requested\"}],null] still breaks refund-once-per-order",
+    "held-out history order-refunded [[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-3-refund-requested\"}],null] still breaks refund-once-per-order",
+    "held-out history order-refunded [[{\"type\":\"crash-after-effect\",\"eventId\":\"evt-o-3-refund-requested\",\"effectIndex\":1}],null] still breaks refund-once-per-order",
+    "held-out history order-refunded [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-3-created\",\"afterEventId\":\"evt-o-3-created\"},{\"type\":\"duplicate\",\"eventId\":\"evt-o-3-refund-requested\",\"afterEventId\":\"evt-o-3-refund-requested\"}],null] still breaks refund-once-per-order",
+    "held-out history order-refunded [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-3-created\",\"afterEventId\":\"evt-o-3-created\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-o-3-refund-requested\"}],null] still breaks refund-once-per-order",
+    "held-out history order-refunded [[{\"type\":\"duplicate\",\"eventId\":\"evt-o-3-created\",\"afterEventId\":\"evt-o-3-created\"},{\"type\":\"crash-after-effect\",\"eventId\":\"evt-o-3-refund-requested\",\"effectIndex\":1}],null] still breaks refund-once-per-order"
+  ]
+}

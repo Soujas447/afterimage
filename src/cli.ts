@@ -6,7 +6,7 @@ import { sonarCloudGate } from "./crew/gate.ts";
 import { verifyLedger } from "./crew/ledger.ts";
 import { runNight } from "./crew/night.ts";
 import type { NightSummary } from "./crew/night.ts";
-import { confine } from "./crew/paths.ts";
+import { confine, recordedTarget } from "./crew/paths.ts";
 import { RunStore } from "./crew/store.ts";
 import { TirionRepairer, tirionOptionsFromEnv } from "./crew/tirion.ts";
 import { writeReport } from "./report/report.ts";
@@ -49,7 +49,7 @@ function print(summary: NightSummary): void {
 
 function start(target: string, runDir: string, hours: number | undefined, once: boolean): Promise<NightSummary> {
   return runNight({
-    target,
+    target: recordedTarget(process.cwd(), target),
     runDir,
     clock: () => new Date(),
     repairer: new TirionRepairer(tirionOptionsFromEnv(process.env)),

@@ -41,3 +41,12 @@ export function safeIdentifier(value: string): string {
   if (!IDENTIFIER.test(value)) throw new Error(`${JSON.stringify(value)} is not a safe identifier`);
   return value;
 }
+
+/**
+ * A target as a run records it: relative to `cwd` when it lies inside it, so a run log carries no
+ * local user path. Resume resolves it against the same directory.
+ */
+export function recordedTarget(cwd: string, target: string): string {
+  const relative = path.relative(cwd, target);
+  return relative === "" || relative.startsWith("..") || path.isAbsolute(relative) ? target : relative;
+}

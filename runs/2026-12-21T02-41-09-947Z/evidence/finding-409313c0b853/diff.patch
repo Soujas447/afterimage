@@ -1,0 +1,111 @@
+diff --git a/targets/storefront/src/handlers/payment-terminal.test.ts b/targets/storefront/src/handlers/payment-terminal.test.ts
+new file mode 100644
+index 0000000..9f76903
+--- /dev/null
++++ b/targets/storefront/src/handlers/payment-terminal.test.ts
+@@ -0,0 +1,14 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import adapter from "../../afterimage.target.ts";
++
++test("redelivering a capture after shipment delivery preserves the terminal order state", async () => {
++  const world = adapter.createWorld();
++  const scenario = adapter.scenarios.find((item) => item.id === "order-delivered");
++  assert.ok(scenario);
++  for (const event of scenario.events) await world.deliver(event);
++  const capture = scenario.events.find((event) => event.type === "payment.captured");
++  assert.ok(capture);
++  await world.deliver(capture);
++  assert.equal(world.snapshot().entities.find((entity) => entity.id === "o-1")?.state, "delivered");
++});
+diff --git a/targets/storefront/src/handlers/payments.test.ts b/targets/storefront/src/handlers/payments.test.ts
+new file mode 100644
+index 0000000..f3ebc22
+--- /dev/null
++++ b/targets/storefront/src/handlers/payments.test.ts
+@@ -0,0 +1,26 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { createApp } from "../app.ts";
++import type { AppEvent } from "../bus.ts";
++
++function event(id: string, type: string, payload: Record<string, unknown>): AppEvent {
++  return { id, type, source: "test", correlationId: id, causationIds: [], occurredAt: 0, payload };
++}
++
++async function settle(app: ReturnType<typeof createApp>, first: AppEvent): Promise<void> {
++  const queue = [first];
++  for (let next = queue.shift(); next; next = queue.shift()) {
++    queue.push(...(await app.bus.dispatch(next)));
++  }
++}
++
++test("a duplicate payment capture cannot move a delivered order out of its terminal state", async () => {
++  const app = createApp();
++  await settle(app, event("created-o-1", "order.created", { orderId: "o-1", customerId: "c-1", amount: 2500 }));
++  await settle(app, event("delivered-o-1", "shipment.delivered", { orderId: "o-1" }));
++
++  await settle(app, event("duplicate-capture", "payment.captured", { orderId: "o-1" }));
++
++  assert.equal(app.store.orders.get("o-1")?.status, "delivered");
++  assert.equal(app.store.shipments.get("shp-o-1")?.status, "delivered");
++});
+diff --git a/targets/storefront/src/handlers/payments.ts b/targets/storefront/src/handlers/payments.ts
+index 311f5bc..a09e2e0 100644
+--- a/targets/storefront/src/handlers/payments.ts
++++ b/targets/storefront/src/handlers/payments.ts
+@@ -3,7 +3,7 @@ import type { Deps } from "../deps.ts";
+ export function registerPaymentHandlers({ bus, store }: Deps): void {
+   bus.on("payment.captured", (event) => {
+     const order = store.orders.get(event.payload.orderId);
+-    if (!order) return;
++    if (!order || order.status !== "pending") return;
+     order.status = "paid";
+     store.orders.save(order);
+     bus.publish("shipment.requested", { orderId: order.id }, event);
+diff --git a/targets/storefront/src/handlers/shipments.test.ts b/targets/storefront/src/handlers/shipments.test.ts
+new file mode 100644
+index 0000000..22ace91
+--- /dev/null
++++ b/targets/storefront/src/handlers/shipments.test.ts
+@@ -0,0 +1,27 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { createApp } from "../app.ts";
++import type { AppEvent } from "../bus.ts";
++
++function event(id: string, type: string, payload: Record<string, unknown>): AppEvent {
++  return { id, type, source: "test", correlationId: id, causationIds: [], occurredAt: 0, payload };
++}
++
++async function settle(app: ReturnType<typeof createApp>, first: AppEvent): Promise<void> {
++  const queue = [first];
++  for (let next = queue.shift(); next; next = queue.shift()) {
++    queue.push(...(await app.bus.dispatch(next)));
++  }
++}
++
++test("a repeated shipment request cannot reopen a delivered shipment", async () => {
++  const app = createApp();
++  await settle(app, event("created", "order.created", { orderId: "o-1", customerId: "c-1", amount: 2500 }));
++  await settle(app, event("delivered", "shipment.delivered", { orderId: "o-1" }));
++  const delivered = app.store.shipments.get("shp-o-1");
++
++  await settle(app, event("repeat-request", "shipment.requested", { orderId: "o-1" }));
++
++  assert.deepEqual(app.store.shipments.get("shp-o-1"), delivered);
++  assert.equal(app.store.orders.get("o-1")?.status, "delivered");
++});
+diff --git a/targets/storefront/src/handlers/shipments.ts b/targets/storefront/src/handlers/shipments.ts
+index 4e5da2b..93224de 100644
+--- a/targets/storefront/src/handlers/shipments.ts
++++ b/targets/storefront/src/handlers/shipments.ts
+@@ -5,7 +5,7 @@ export function registerShipmentHandlers({ bus, store, gateways }: Deps): void {
+   bus.on("shipment.requested", (event) => {
+     const { orderId } = event.payload;
+     const shipmentId = shipmentIdFor(orderId);
+-    if (store.shipments.get(shipmentId)?.status === "booked") return;
++    if (store.shipments.get(shipmentId)) return;
+     const carrierRef = gateways.courier.book(orderId);
+     store.shipments.save({ id: shipmentId, orderId, carrierRef, status: "booked" });
+     const order = store.orders.get(orderId);

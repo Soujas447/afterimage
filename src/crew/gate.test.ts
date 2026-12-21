@@ -16,6 +16,8 @@ interface FakeSonar {
   analysed: string | null;
   gate: unknown;
   issues: unknown[];
+  /** Files with measures, as /api/measures/component_tree returns them. */
+  measures?: unknown[];
   /** The path whose answer is an HTTP error. */
   failing?: string;
 }
@@ -33,6 +35,7 @@ function answer(state: FakeSonar, path: string): unknown {
     return { pullRequests: [{ key: "6", commit: { sha: COMMIT } }, ...entries] };
   }
   if (path === "/api/qualitygates/project_status") return { projectStatus: state.gate };
+  if (path === "/api/measures/component_tree") return { components: state.measures ?? [] };
   return { issues: state.issues };
 }
 
@@ -171,4 +174,33 @@ test("trailing slashes are dropped from the server URL and nothing else changes"
   assert.equal(withoutTrailingSlashes("///"), "");
   assert.equal(sonarConfigFromEnv({ SONAR_HOST_URL: "https://example.test/sonar/" }).serverUrl, "https://example.test/sonar");
   assert.equal(sonarConfigFromEnv({}).publish, false);
+});
+
+/** The shape SonarQube Cloud returned for pull request 3 on 21 Dec 2026. */
+const DUPLICATION_MEASURES = [
+  { path: "targets/storefront/src/handlers/refunds-idempotency.test.ts", measures: [{ metric: "new_duplicated_lines", periods: [{ index: 1, value: "15", bestValue: false }] }] },
+  { path: "targets/storefront/src/handlers/refunds.ts", measures: [{ metric: "new_duplicated_lines", periods: [{ index: 1, value: "0", bestValue: true }] }] },
+  { path: "targets/storefront/src/handlers/refunds.test.ts", measures: [{ metric: "new_duplicated_lines", periods: [{ index: 1, value: "15", bestValue: false }] }] },
+];
+const DUPLICATION_GATE = { status: "ERROR", conditions: [{ status: "ERROR", metricKey: "new_duplicated_lines_density", actualValue: "37.0", errorThreshold: "3" }] };
+
+test("a failed duplication condition names the files whose new lines are duplicated", async () => {
+  const { result, sonar } = await check({ analysed: COMMIT, gate: DUPLICATION_GATE, issues: [], measures: DUPLICATION_MEASURES });
+  assert.ok(result.status === "failed");
+  assert.deepEqual(
+    result.issues.map((issue) => [issue.component, issue.message]),
+    [
+      ["targets/storefront/src/handlers/refunds-idempotency.test.ts", "15 new lines here repeat code elsewhere in the change"],
+      ["targets/storefront/src/handlers/refunds.test.ts", "15 new lines here repeat code elsewhere in the change"],
+    ],
+  );
+  assert.ok(sonar.requests.some((r) => r.startsWith("/api/measures/component_tree?component=proj&pullRequest=7")));
+});
+
+test("duplicated files are not looked up when duplication did not fail, and a failed lookup changes nothing", async () => {
+  const other = await check({ analysed: COMMIT, gate: { status: "ERROR", conditions: [] }, issues: [ISSUE], measures: DUPLICATION_MEASURES });
+  assert.ok(!other.sonar.requests.some((r) => r.startsWith("/api/measures/")));
+  const broken = await check({ analysed: COMMIT, gate: DUPLICATION_GATE, issues: [ISSUE], failing: "/api/measures/component_tree" });
+  assert.ok(broken.result.status === "failed");
+  assert.deepEqual(broken.result.issues.map((issue) => issue.key), ["i1"]);
 });

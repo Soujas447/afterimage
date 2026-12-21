@@ -5,7 +5,7 @@ import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, defineWorkflow, toolSt
 import type { AgentWorkflowRunOutput, AgentWorkflowStreamEvent, ToolDefinition } from "@future-agi/omega-core";
 import type { Finding, Invariant, RepoModel, SourceRef } from "../model/types.ts";
 import { buildBrief, buildRetryBrief, testArguments } from "./brief.ts";
-import type { QualityGate, GateResult } from "./gate.ts";
+import type { GateCondition, GateResult, QualityGate } from "./gate.ts";
 import { runLab } from "./lab.ts";
 import type { Ledger } from "./ledger.ts";
 import type { Crew } from "./mailbox.ts";
@@ -159,10 +159,27 @@ function gateStageStatus(result: GateResult): StageResult["status"] {
   return result.status === "passed" && result.issues.length > 0 ? "failed" : result.status;
 }
 
+/** What each failing quality gate condition asks of a repair, in words the repairer can act on. */
+const GATE_ADVICE: Readonly<Record<string, string>> = {
+  new_duplicated_lines_density:
+    "too much of the new code repeats other new code. Usually a test was copied to make another one: keep one test file and put shared setup in one helper, or delete the extra test.",
+  new_reliability_rating: "the change adds a bug Sonar can see. Fix the issues listed below.",
+  new_security_rating: "the change adds a vulnerability. Fix the issues listed below.",
+  new_maintainability_rating: "the change adds code smells. Fix the issues listed below.",
+  new_security_hotspots_reviewed: "the change adds a security hotspot. Avoid the flagged construct.",
+  new_coverage: "the new code is not covered by tests.",
+};
+
+function describeCondition(condition: GateCondition): string {
+  const advice = GATE_ADVICE[condition.metric];
+  const measured = `- ${condition.metric}: ${condition.actual ?? "?"} (threshold ${condition.threshold ?? "?"})`;
+  return advice === undefined ? measured : `${measured}: ${advice}`;
+}
+
 function describeGate(result: GateResult): string {
   if (result.status === "unavailable") return result.reason;
   const failing = result.conditions.filter((condition) => condition.status === "ERROR");
-  const conditions = failing.map((c) => `- ${c.metric}: ${c.actual ?? "?"} (threshold ${c.threshold ?? "?"})`);
+  const conditions = failing.map(describeCondition);
   const issues = result.issues.map((i) => `- ${i.severity} ${i.rule} ${i.component}:${i.line ?? "?"} ${i.message}`);
   const open = result.issues.length > 0 ? `, with ${result.issues.length} open issues to fix` : "";
   return [`quality gate ${result.status}${open} (${result.evidence.pullRequestUrl})`, ...conditions, ...issues].join("\n");

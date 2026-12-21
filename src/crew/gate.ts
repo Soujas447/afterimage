@@ -175,6 +175,28 @@ function toIssue(entry: unknown): GateIssue {
   };
 }
 
+const DUPLICATED = "new_duplicated_lines";
+
+function newValue(measure: Record<string, unknown>): number {
+  const period = asRecord(asList(measure["periods"])[0] ?? measure["period"]);
+  return Number(asText(period["value"]) || asText(measure["value"]) || "0");
+}
+
+function toDuplication(entry: unknown): GateIssue[] {
+  const file = asRecord(entry);
+  const measure = asList(file["measures"]).map(asRecord).find((item) => asText(item["metric"]) === DUPLICATED);
+  const lines = measure === undefined ? 0 : newValue(measure);
+  if (!(lines > 0)) return [];
+  return [{
+    key: `duplication:${asText(file["path"])}`,
+    rule: "new-duplicated-lines",
+    severity: "MAJOR",
+    message: `${lines} new lines here repeat code elsewhere in the change`,
+    component: asText(file["path"]),
+    line: null,
+  }];
+}
+
 /** Reads the public SonarQube Cloud web API. No credentials are sent. */
 class SonarClient {
   readonly #ports: SonarPorts;
@@ -212,6 +234,19 @@ class SonarClient {
     return { status: asText(project["status"]), conditions: asList(project["conditions"]).map(toCondition) };
   }
 
+  /**
+   * Files whose new code is duplicated, as issues the repairer can act on. The gate only gives a
+   * percentage; this names the files. Advisory: if the lookup fails, the gate's answer stands alone.
+   */
+  async duplicatedFiles(pullRequest: PullRequest): Promise<GateIssue[]> {
+    const query = { component: this.#config.projectKey, pullRequest: String(pullRequest.number), metricKeys: DUPLICATED, qualifiers: "FIL", ps: "500" };
+    try {
+      return asList((await this.#get("/api/measures/component_tree", query))["components"]).flatMap(toDuplication);
+    } catch {
+      return [];
+    }
+  }
+
   async issues(pullRequest: PullRequest): Promise<GateIssue[]> {
     const query = { componentKeys: this.#config.projectKey, pullRequest: String(pullRequest.number), resolved: "false", ps: "500" };
     return asList((await this.#get("/api/issues/search", query))["issues"]).map(toIssue);
@@ -229,7 +264,8 @@ async function analyse(config: SonarConfig, ports: SonarPorts, input: GateInput)
   const client = new SonarClient(ports, config);
   const analysisDate = await client.analysisOf(pullRequest, commit);
   const verdict = await client.status(pullRequest);
-  const issues = await client.issues(pullRequest);
+  const duplicationFailed = verdict.conditions.some((c) => c.metric === "new_duplicated_lines_density" && c.status === "ERROR");
+  const issues = [...(await client.issues(pullRequest)), ...(duplicationFailed ? await client.duplicatedFiles(pullRequest) : [])];
   const evidence: GateEvidence = { pullRequestUrl: pullRequest.url, commit, analysisDate, dashboardUrl: dashboardUrl(config, pullRequest) };
   if (verdict.status === "OK") return { status: "passed", conditions: verdict.conditions, issues, evidence };
   if (verdict.status === "ERROR") return { status: "failed", conditions: verdict.conditions, issues, evidence };

@@ -1,0 +1,47 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-21T02:49:14.110Z",
+    "status": "completed",
+    "sessionId": "sess_9e83f26473e6d774",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Fixed duplicate refunds by returning before the gateway call when the refund is already terminal or the order’s payment is already refunded. Added a regression test that redelivers a completed refund request and verifies the gateway is called only once.\n\nBoth required checks passed: `node \"--test\" \"targets/storefront/**/*.test.ts\"` (10 tests) and `node node_modules/typescript/bin/tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 74881,
+      "outputTokens": 1242,
+      "estimatedUsdMicros": 2309
+    },
+    "exitCode": 0
+  },
+  {
+    "attempt": 2,
+    "at": "2026-12-21T02:50:50.431Z",
+    "status": "completed",
+    "sessionId": "sess_4ade2bfd403f9dc8",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Fixed the replay cause in `targets/storefront/src/handlers/refunds.ts`: an existing pending refund now skips the gateway call but can still publish `refund.completed`, so a redelivery after lost acknowledgement can finish processing without refunding twice. Requests for an order whose payment is already refunded also skip the gateway call.\n\nAdded a regression test for a repeated request while the refund is still pending. The storefront tests passed (11/11), and `tsc --noEmit` passed.",
+    "usage": {
+      "inputTokens": 71717,
+      "outputTokens": 1735,
+      "estimatedUsdMicros": 2407
+    },
+    "exitCode": 0
+  },
+  {
+    "attempt": 3,
+    "at": "2026-12-21T02:52:15.416Z",
+    "status": "completed",
+    "sessionId": "sess_add1b2c473917953",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Updated refund handling to suppress gateway refunds when any refund is already recorded for the order, including requests with a different refund ID. Added a regression test for distinct refund requests on one order.\n\nBoth requested checks passed: TypeScript type check and all 12 storefront tests.",
+    "usage": {
+      "inputTokens": 98673,
+      "outputTokens": 1423,
+      "estimatedUsdMicros": 2433
+    },
+    "exitCode": 0
+  }
+]

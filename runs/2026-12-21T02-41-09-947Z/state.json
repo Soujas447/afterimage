@@ -1,0 +1,4891 @@
+{
+  "runId": "2026-12-21T02-41-09-947Z",
+  "target": "targets/storefront",
+  "targetRevision": "7937bfe312196adaf389ebb1c87e352b6b8acd6d",
+  "started": "2026-12-21T02:41:10.044Z",
+  "deadline": "2026-12-22T02:41:10.044Z",
+  "boots": [
+    {
+      "at": "2026-12-21T02:41:10.054Z",
+      "reason": "start"
+    }
+  ],
+  "queue": [],
+  "findings": {
+    "finding-fb9e7bb3a420": {
+      "id": "finding-fb9e7bb3a420",
+      "verdict": "suspicious",
+      "title": "order o-1 ends \"pending\"; every valid ordering ends \"delivered\"",
+      "invariantId": null,
+      "minimal": {
+        "id": "exp-12cb47c53fc2",
+        "scenarioId": "order-delivered",
+        "hypothesis": "If the order.created handler crashes right after outside effect 1, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "crash-after-effect",
+            "eventId": "evt-o-1-created",
+            "effectIndex": 1
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "pending",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            }
+          ]
+        },
+        "violations": [],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "e06328991db578a2f5e9c9bd0952ed18ac53a353358d2ab58bba3615b1545f4d"
+      },
+      "history": {
+        "scenarioId": "order-delivered",
+        "perturbations": [
+          {
+            "type": "crash-after-effect",
+            "eventId": "evt-o-1-created",
+            "effectIndex": 1
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-o-1-created",
+              "type": "order.created",
+              "source": "web",
+              "correlationId": "o-1",
+              "causationIds": [],
+              "occurredAt": 1000,
+              "payload": {
+                "orderId": "o-1",
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": false,
+            "error": "simulated crash after an outside effect",
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": null,
+                "to": "pending",
+                "eventId": "evt-o-1-created",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "payment.charge",
+                "key": "o-1",
+                "eventId": "evt-o-1-created"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-o-1-created",
+              "type": "order.created",
+              "source": "web",
+              "correlationId": "o-1",
+              "causationIds": [],
+              "occurredAt": 1000,
+              "payload": {
+                "orderId": "o-1",
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            "attempt": 2,
+            "cause": "redelivery",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-o-1-delivered",
+              "type": "shipment.delivered",
+              "source": "courier",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created:payment.captured:shipment.requested"
+              ],
+              "occurredAt": 1500,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "pending",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-55211d0b31a1",
+        "exp-db23df03d676",
+        "exp-cad7c89fd4c4",
+        "exp-ada1f371fb04",
+        "exp-39ef135dfcb3",
+        "exp-9de9a75c233e",
+        "exp-95213648a3f0",
+        "exp-2efcbbb061d7",
+        "exp-9ff4c60292a0",
+        "exp-d60d145aa7e0",
+        "exp-591fbf4ec092",
+        "exp-1b1f1c11bac5",
+        "exp-b2b3f8db0ecd",
+        "exp-927b2a8695f7",
+        "exp-83c9a6192aff",
+        "exp-b1d3cbbd8909",
+        "exp-d3fc692b31ca",
+        "exp-d325be050a6c",
+        "exp-ad7e67b27e13",
+        "exp-d4ef3e03a077",
+        "exp-5a9d1a8b6013",
+        "exp-6547b1947058",
+        "exp-840dfeb8edea",
+        "exp-601554a979ff",
+        "exp-649e52757711",
+        "exp-27fd872eb5ae",
+        "exp-06cb466cd652",
+        "exp-ca4444062fa3",
+        "exp-6bf5be983d2b",
+        "exp-2fdabcb06ca2",
+        "exp-7c55a5abc12e",
+        "exp-7add55cc89ae",
+        "exp-a3f16d6d8f35",
+        "exp-dfd61fc7dcec",
+        "exp-6b79fee39b2c"
+      ],
+      "refs": []
+    },
+    "finding-409313c0b853": {
+      "id": "finding-409313c0b853",
+      "verdict": "confirmed",
+      "title": "Once an order reaches \"delivered\" it never changes state. Broken on order while handling payment.captured.",
+      "invariantId": "terminal-state:order:delivered",
+      "minimal": {
+        "id": "exp-5a9db4d3a7c3",
+        "scenarioId": "order-delivered",
+        "hypothesis": "If payment.captured is delivered a second time after shipment.delivered, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-1-created:payment.captured",
+            "afterEventId": "evt-o-1-delivered"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "paid",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            }
+          ]
+        },
+        "violations": [
+          {
+            "invariantId": "terminal-state:order:delivered",
+            "deliverySeq": 4,
+            "explanation": "order o-1 left terminal state delivered for paid on event evt-o-1-created:payment.captured"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "3492ed2abb1a524719cfdf49d23d3d740ccfd6f59d28a9a9e861364affa6a098"
+      },
+      "history": {
+        "scenarioId": "order-delivered",
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-1-created:payment.captured",
+            "afterEventId": "evt-o-1-delivered"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-o-1-created",
+              "type": "order.created",
+              "source": "web",
+              "correlationId": "o-1",
+              "causationIds": [],
+              "occurredAt": 1000,
+              "payload": {
+                "orderId": "o-1",
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-1-created:payment.captured"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": null,
+                "to": "pending",
+                "eventId": "evt-o-1-created",
+                "seq": 0
+              },
+              {
+                "entityKind": "payment",
+                "entityId": "o-1",
+                "from": null,
+                "to": "captured",
+                "eventId": "evt-o-1-created",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "payment.charge",
+                "key": "o-1",
+                "eventId": "evt-o-1-created"
+              },
+              {
+                "kind": "mail.send",
+                "key": "o-1",
+                "eventId": "evt-o-1-created"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-o-1-created:payment.captured",
+              "type": "payment.captured",
+              "source": "storefront",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created"
+              ],
+              "occurredAt": 1001,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-1-created:payment.captured:shipment.requested"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "pending",
+                "to": "paid",
+                "eventId": "evt-o-1-created:payment.captured",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-o-1-created:payment.captured:shipment.requested",
+              "type": "shipment.requested",
+              "source": "storefront",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created:payment.captured"
+              ],
+              "occurredAt": 1002,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "paid",
+                "to": "shipped",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+                "seq": 2
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-1",
+                "from": null,
+                "to": "booked",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+                "seq": 2
+              }
+            ],
+            "effects": [
+              {
+                "kind": "courier.book",
+                "key": "o-1",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+              }
+            ]
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-o-1-delivered",
+              "type": "shipment.delivered",
+              "source": "courier",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created:payment.captured:shipment.requested"
+              ],
+              "occurredAt": 1500,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "shipped",
+                "to": "delivered",
+                "eventId": "evt-o-1-delivered",
+                "seq": 3
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-1",
+                "from": "booked",
+                "to": "delivered",
+                "eventId": "evt-o-1-delivered",
+                "seq": 3
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "o-1",
+                "eventId": "evt-o-1-delivered"
+              }
+            ]
+          },
+          {
+            "seq": 4,
+            "event": {
+              "id": "evt-o-1-created:payment.captured",
+              "type": "payment.captured",
+              "source": "storefront",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created"
+              ],
+              "occurredAt": 1001,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "duplicate",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-1-created:payment.captured:shipment.requested"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "delivered",
+                "to": "paid",
+                "eventId": "evt-o-1-created:payment.captured",
+                "seq": 4
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "paid",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-0fb9969ce1ad",
+        "exp-c5db50c1eca8",
+        "exp-f26d02352a9a",
+        "exp-2c5cba006baa",
+        "exp-afddb4ed266d",
+        "exp-ccb1c0e21005",
+        "exp-6162be335add",
+        "exp-eb0932872973",
+        "exp-0f52874b09a7"
+      ],
+      "refs": [
+        {
+          "file": "src/domain.ts",
+          "line": 7,
+          "endLine": 7,
+          "excerpt": "export const TERMINAL_ORDER_STATES: readonly OrderStatus[] = [\"delivered\", \"cancelled\"];"
+        },
+        {
+          "file": "src/handlers/orders.ts",
+          "line": 19,
+          "endLine": 19,
+          "excerpt": "    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;"
+        }
+      ]
+    },
+    "finding-6515b2679a0f": {
+      "id": "finding-6515b2679a0f",
+      "verdict": "needs-review",
+      "title": "courier.book happens at most once for the same business key. Broken on courier.book while handling shipment.requested.",
+      "invariantId": "effect-once:courier.book",
+      "minimal": {
+        "id": "exp-2f4a962a12c4",
+        "scenarioId": "order-delivered",
+        "hypothesis": "If shipment.requested is delivered a second time after shipment.delivered, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+            "afterEventId": "evt-o-1-delivered"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "booked",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-2"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            }
+          ]
+        },
+        "violations": [
+          {
+            "invariantId": "effect-once:courier.book",
+            "deliverySeq": 4,
+            "explanation": "effect courier.book with key o-1 happened 2 times, by event evt-o-1-created:payment.captured:shipment.requested"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "40cfbc8c5324b517678de68e2773a5cb15809a64865ac228a7e8cc183bbca1b4"
+      },
+      "history": {
+        "scenarioId": "order-delivered",
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+            "afterEventId": "evt-o-1-delivered"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-o-1-created",
+              "type": "order.created",
+              "source": "web",
+              "correlationId": "o-1",
+              "causationIds": [],
+              "occurredAt": 1000,
+              "payload": {
+                "orderId": "o-1",
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-1-created:payment.captured"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": null,
+                "to": "pending",
+                "eventId": "evt-o-1-created",
+                "seq": 0
+              },
+              {
+                "entityKind": "payment",
+                "entityId": "o-1",
+                "from": null,
+                "to": "captured",
+                "eventId": "evt-o-1-created",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "payment.charge",
+                "key": "o-1",
+                "eventId": "evt-o-1-created"
+              },
+              {
+                "kind": "mail.send",
+                "key": "o-1",
+                "eventId": "evt-o-1-created"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-o-1-created:payment.captured",
+              "type": "payment.captured",
+              "source": "storefront",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created"
+              ],
+              "occurredAt": 1001,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-1-created:payment.captured:shipment.requested"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "pending",
+                "to": "paid",
+                "eventId": "evt-o-1-created:payment.captured",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-o-1-created:payment.captured:shipment.requested",
+              "type": "shipment.requested",
+              "source": "storefront",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created:payment.captured"
+              ],
+              "occurredAt": 1002,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "paid",
+                "to": "shipped",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+                "seq": 2
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-1",
+                "from": null,
+                "to": "booked",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+                "seq": 2
+              }
+            ],
+            "effects": [
+              {
+                "kind": "courier.book",
+                "key": "o-1",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+              }
+            ]
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-o-1-delivered",
+              "type": "shipment.delivered",
+              "source": "courier",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created:payment.captured:shipment.requested"
+              ],
+              "occurredAt": 1500,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-1",
+                "from": "shipped",
+                "to": "delivered",
+                "eventId": "evt-o-1-delivered",
+                "seq": 3
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-1",
+                "from": "booked",
+                "to": "delivered",
+                "eventId": "evt-o-1-delivered",
+                "seq": 3
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "o-1",
+                "eventId": "evt-o-1-delivered"
+              }
+            ]
+          },
+          {
+            "seq": 4,
+            "event": {
+              "id": "evt-o-1-created:payment.captured:shipment.requested",
+              "type": "shipment.requested",
+              "source": "storefront",
+              "correlationId": "o-1",
+              "causationIds": [
+                "evt-o-1-created:payment.captured"
+              ],
+              "occurredAt": 1002,
+              "payload": {
+                "orderId": "o-1"
+              }
+            },
+            "attempt": 1,
+            "cause": "duplicate",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-1",
+                "from": "delivered",
+                "to": "booked",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested",
+                "seq": 4
+              }
+            ],
+            "effects": [
+              {
+                "kind": "courier.book",
+                "key": "o-1",
+                "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+              }
+            ]
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-1",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-1",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-1",
+                "amount": 4200
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-1",
+              "state": "booked",
+              "fields": {
+                "orderId": "o-1",
+                "carrierRef": "trk-2"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-1",
+              "eventId": "evt-o-1-delivered"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-1",
+              "eventId": "evt-o-1-created:payment.captured:shipment.requested"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-c92aa780ad13",
+        "exp-d76a662b7b54",
+        "exp-3921585d2fef",
+        "exp-f2917a664eb3",
+        "exp-20fcc8d27681",
+        "exp-7dca4c7ea704",
+        "exp-29a5a946dc2a",
+        "exp-b56c8d240537",
+        "exp-7a0ff2617e69",
+        "exp-f5d6719b60d1",
+        "exp-ecc88c7b8553",
+        "exp-763022516b44",
+        "exp-f02a2ceaee62",
+        "exp-847bdc771daa",
+        "exp-e399a6d74fb2",
+        "exp-bbe00159895c",
+        "exp-5cf49b277954",
+        "exp-9974b8c2924d",
+        "exp-ff3aa9d4bac1"
+      ],
+      "refs": [
+        {
+          "file": "src/handlers/shipments.ts",
+          "line": 9,
+          "endLine": 9,
+          "excerpt": "    const carrierRef = gateways.courier.book(orderId);"
+        }
+      ]
+    },
+    "finding-28ebf0bd89ad": {
+      "id": "finding-28ebf0bd89ad",
+      "verdict": "confirmed",
+      "title": "Once an order reaches \"cancelled\" it never changes state. Broken on order while handling payment.captured.",
+      "invariantId": "terminal-state:order:cancelled",
+      "minimal": {
+        "id": "exp-00b019a1a81b",
+        "scenarioId": "order-cancelled",
+        "hypothesis": "If events arrive in the legal order order.created, order.cancelled, payment.captured, shipment.requested, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [],
+        "expected": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-2",
+              "state": "cancelled",
+              "fields": {
+                "customerId": "c-2",
+                "amount": 1800
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-2",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-2",
+                "amount": 1800
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-2",
+              "state": "booked",
+              "fields": {
+                "orderId": "o-2",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-2",
+              "eventId": "evt-o-2-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-2",
+              "eventId": "evt-o-2-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-2",
+              "eventId": "evt-o-2-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-2",
+              "eventId": "evt-o-2-cancelled"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-2",
+              "state": "shipped",
+              "fields": {
+                "customerId": "c-2",
+                "amount": 1800
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-2",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-2",
+                "amount": 1800
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-2",
+              "state": "booked",
+              "fields": {
+                "orderId": "o-2",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-2",
+              "eventId": "evt-o-2-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-2",
+              "eventId": "evt-o-2-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-2",
+              "eventId": "evt-o-2-cancelled"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-2",
+              "eventId": "evt-o-2-created:payment.captured:shipment.requested"
+            }
+          ]
+        },
+        "violations": [
+          {
+            "invariantId": "terminal-state:order:cancelled",
+            "deliverySeq": 2,
+            "explanation": "order o-2 left terminal state cancelled for paid on event evt-o-2-created:payment.captured"
+          }
+        ],
+        "diverged": false,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "89eab1ad3406f957c29688e15123314248519841dd343db463ddc2f1ecf120c6"
+      },
+      "history": {
+        "scenarioId": "order-cancelled",
+        "perturbations": [],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-o-2-created",
+              "type": "order.created",
+              "source": "web",
+              "correlationId": "o-2",
+              "causationIds": [],
+              "occurredAt": 2000,
+              "payload": {
+                "orderId": "o-2",
+                "customerId": "c-2",
+                "amount": 1800
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-2-created:payment.captured"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-2",
+                "from": null,
+                "to": "pending",
+                "eventId": "evt-o-2-created",
+                "seq": 0
+              },
+              {
+                "entityKind": "payment",
+                "entityId": "o-2",
+                "from": null,
+                "to": "captured",
+                "eventId": "evt-o-2-created",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "payment.charge",
+                "key": "o-2",
+                "eventId": "evt-o-2-created"
+              },
+              {
+                "kind": "mail.send",
+                "key": "o-2",
+                "eventId": "evt-o-2-created"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-o-2-cancelled",
+              "type": "order.cancelled",
+              "source": "web",
+              "correlationId": "o-2",
+              "causationIds": [
+                "evt-o-2-created"
+              ],
+              "occurredAt": 2300,
+              "payload": {
+                "orderId": "o-2"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-2",
+                "from": "pending",
+                "to": "cancelled",
+                "eventId": "evt-o-2-cancelled",
+                "seq": 1
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "o-2",
+                "eventId": "evt-o-2-cancelled"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-o-2-created:payment.captured",
+              "type": "payment.captured",
+              "source": "storefront",
+              "correlationId": "o-2",
+              "causationIds": [
+                "evt-o-2-created"
+              ],
+              "occurredAt": 2001,
+              "payload": {
+                "orderId": "o-2"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-2-created:payment.captured:shipment.requested"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-2",
+                "from": "cancelled",
+                "to": "paid",
+                "eventId": "evt-o-2-created:payment.captured",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-o-2-created:payment.captured:shipment.requested",
+              "type": "shipment.requested",
+              "source": "storefront",
+              "correlationId": "o-2",
+              "causationIds": [
+                "evt-o-2-created:payment.captured"
+              ],
+              "occurredAt": 2002,
+              "payload": {
+                "orderId": "o-2"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-2",
+                "from": "paid",
+                "to": "shipped",
+                "eventId": "evt-o-2-created:payment.captured:shipment.requested",
+                "seq": 3
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-2",
+                "from": null,
+                "to": "booked",
+                "eventId": "evt-o-2-created:payment.captured:shipment.requested",
+                "seq": 3
+              }
+            ],
+            "effects": [
+              {
+                "kind": "courier.book",
+                "key": "o-2",
+                "eventId": "evt-o-2-created:payment.captured:shipment.requested"
+              }
+            ]
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-2",
+              "state": "shipped",
+              "fields": {
+                "customerId": "c-2",
+                "amount": 1800
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-2",
+              "state": "captured",
+              "fields": {
+                "orderId": "o-2",
+                "amount": 1800
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-2",
+              "state": "booked",
+              "fields": {
+                "orderId": "o-2",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-2",
+              "eventId": "evt-o-2-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-2",
+              "eventId": "evt-o-2-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-2",
+              "eventId": "evt-o-2-cancelled"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-2",
+              "eventId": "evt-o-2-created:payment.captured:shipment.requested"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-e51f54db17f8",
+        "exp-65f7048b8f68",
+        "exp-574db503e8f9",
+        "exp-8d9f2d29c41c",
+        "exp-fff40c8518fd",
+        "exp-e3864ad81f84",
+        "exp-e5e09923f683"
+      ],
+      "refs": [
+        {
+          "file": "src/domain.ts",
+          "line": 7,
+          "endLine": 7,
+          "excerpt": "export const TERMINAL_ORDER_STATES: readonly OrderStatus[] = [\"delivered\", \"cancelled\"];"
+        },
+        {
+          "file": "src/handlers/orders.ts",
+          "line": 19,
+          "endLine": 19,
+          "excerpt": "    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;"
+        }
+      ]
+    },
+    "finding-13551eec1b12": {
+      "id": "finding-13551eec1b12",
+      "verdict": "confirmed",
+      "title": "A refund for an order is sent to the payment gateway only once. Broken on payment.refund while handling refund.requested.",
+      "invariantId": "refund-once-per-order",
+      "minimal": {
+        "id": "exp-08404704265d",
+        "scenarioId": "order-refunded",
+        "hypothesis": "If refund.requested is delivered a second time after refund.completed, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-3-refund-requested",
+            "afterEventId": "evt-o-3-refund-requested:refund.completed"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-3",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-3",
+              "state": "refunded",
+              "fields": {
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "refund",
+              "id": "r-3",
+              "state": "completed",
+              "fields": {
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-3",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-3",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-3",
+              "eventId": "evt-o-3-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-3",
+              "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-delivered"
+            },
+            {
+              "kind": "payment.refund",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested:refund.completed"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-3",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-3",
+              "state": "refunded",
+              "fields": {
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "refund",
+              "id": "r-3",
+              "state": "completed",
+              "fields": {
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-3",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-3",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-3",
+              "eventId": "evt-o-3-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-3",
+              "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-delivered"
+            },
+            {
+              "kind": "payment.refund",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested:refund.completed"
+            },
+            {
+              "kind": "payment.refund",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested"
+            }
+          ]
+        },
+        "violations": [
+          {
+            "invariantId": "refund-once-per-order",
+            "deliverySeq": 6,
+            "explanation": "effect payment.refund with key o-3 happened 2 times, by event evt-o-3-refund-requested"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "58fc5156dab437fa1cbce8fc60d68710cfb4dfb0039d6a45db9ed0d1296ca67c"
+      },
+      "history": {
+        "scenarioId": "order-refunded",
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-3-refund-requested",
+            "afterEventId": "evt-o-3-refund-requested:refund.completed"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-o-3-created",
+              "type": "order.created",
+              "source": "web",
+              "correlationId": "o-3",
+              "causationIds": [],
+              "occurredAt": 3000,
+              "payload": {
+                "orderId": "o-3",
+                "customerId": "c-3",
+                "amount": 9900
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-3-created:payment.captured"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-3",
+                "from": null,
+                "to": "pending",
+                "eventId": "evt-o-3-created",
+                "seq": 0
+              },
+              {
+                "entityKind": "payment",
+                "entityId": "o-3",
+                "from": null,
+                "to": "captured",
+                "eventId": "evt-o-3-created",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "payment.charge",
+                "key": "o-3",
+                "eventId": "evt-o-3-created"
+              },
+              {
+                "kind": "mail.send",
+                "key": "o-3",
+                "eventId": "evt-o-3-created"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-o-3-created:payment.captured",
+              "type": "payment.captured",
+              "source": "storefront",
+              "correlationId": "o-3",
+              "causationIds": [
+                "evt-o-3-created"
+              ],
+              "occurredAt": 3001,
+              "payload": {
+                "orderId": "o-3"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-3-created:payment.captured:shipment.requested"
+            ],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-3",
+                "from": "pending",
+                "to": "paid",
+                "eventId": "evt-o-3-created:payment.captured",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-o-3-created:payment.captured:shipment.requested",
+              "type": "shipment.requested",
+              "source": "storefront",
+              "correlationId": "o-3",
+              "causationIds": [
+                "evt-o-3-created:payment.captured"
+              ],
+              "occurredAt": 3002,
+              "payload": {
+                "orderId": "o-3"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-3",
+                "from": "paid",
+                "to": "shipped",
+                "eventId": "evt-o-3-created:payment.captured:shipment.requested",
+                "seq": 2
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-3",
+                "from": null,
+                "to": "booked",
+                "eventId": "evt-o-3-created:payment.captured:shipment.requested",
+                "seq": 2
+              }
+            ],
+            "effects": [
+              {
+                "kind": "courier.book",
+                "key": "o-3",
+                "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+              }
+            ]
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-o-3-delivered",
+              "type": "shipment.delivered",
+              "source": "courier",
+              "correlationId": "o-3",
+              "causationIds": [
+                "evt-o-3-created:payment.captured:shipment.requested"
+              ],
+              "occurredAt": 3500,
+              "payload": {
+                "orderId": "o-3"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "order",
+                "entityId": "o-3",
+                "from": "shipped",
+                "to": "delivered",
+                "eventId": "evt-o-3-delivered",
+                "seq": 3
+              },
+              {
+                "entityKind": "shipment",
+                "entityId": "shp-o-3",
+                "from": "booked",
+                "to": "delivered",
+                "eventId": "evt-o-3-delivered",
+                "seq": 3
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "o-3",
+                "eventId": "evt-o-3-delivered"
+              }
+            ]
+          },
+          {
+            "seq": 4,
+            "event": {
+              "id": "evt-o-3-refund-requested",
+              "type": "refund.requested",
+              "source": "support",
+              "correlationId": "o-3",
+              "causationIds": [
+                "evt-o-3-delivered"
+              ],
+              "occurredAt": 3900,
+              "payload": {
+                "refundId": "r-3",
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-3-refund-requested:refund.completed"
+            ],
+            "transitions": [
+              {
+                "entityKind": "refund",
+                "entityId": "r-3",
+                "from": null,
+                "to": "requested",
+                "eventId": "evt-o-3-refund-requested",
+                "seq": 4
+              }
+            ],
+            "effects": [
+              {
+                "kind": "payment.refund",
+                "key": "o-3",
+                "eventId": "evt-o-3-refund-requested"
+              }
+            ]
+          },
+          {
+            "seq": 5,
+            "event": {
+              "id": "evt-o-3-refund-requested:refund.completed",
+              "type": "refund.completed",
+              "source": "storefront",
+              "correlationId": "o-3",
+              "causationIds": [
+                "evt-o-3-refund-requested"
+              ],
+              "occurredAt": 3901,
+              "payload": {
+                "refundId": "r-3",
+                "orderId": "o-3"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "payment",
+                "entityId": "o-3",
+                "from": "captured",
+                "to": "refunded",
+                "eventId": "evt-o-3-refund-requested:refund.completed",
+                "seq": 5
+              },
+              {
+                "entityKind": "refund",
+                "entityId": "r-3",
+                "from": "requested",
+                "to": "completed",
+                "eventId": "evt-o-3-refund-requested:refund.completed",
+                "seq": 5
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "o-3",
+                "eventId": "evt-o-3-refund-requested:refund.completed"
+              }
+            ]
+          },
+          {
+            "seq": 6,
+            "event": {
+              "id": "evt-o-3-refund-requested",
+              "type": "refund.requested",
+              "source": "support",
+              "correlationId": "o-3",
+              "causationIds": [
+                "evt-o-3-delivered"
+              ],
+              "occurredAt": 3900,
+              "payload": {
+                "refundId": "r-3",
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            "attempt": 1,
+            "cause": "duplicate",
+            "acknowledged": true,
+            "emitted": [
+              "evt-o-3-refund-requested:refund.completed"
+            ],
+            "transitions": [],
+            "effects": [
+              {
+                "kind": "payment.refund",
+                "key": "o-3",
+                "eventId": "evt-o-3-refund-requested"
+              }
+            ]
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "order",
+              "id": "o-3",
+              "state": "delivered",
+              "fields": {
+                "customerId": "c-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "payment",
+              "id": "o-3",
+              "state": "refunded",
+              "fields": {
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "refund",
+              "id": "r-3",
+              "state": "completed",
+              "fields": {
+                "orderId": "o-3",
+                "amount": 9900
+              }
+            },
+            {
+              "kind": "shipment",
+              "id": "shp-o-3",
+              "state": "delivered",
+              "fields": {
+                "orderId": "o-3",
+                "carrierRef": "trk-1"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "payment.charge",
+              "key": "o-3",
+              "eventId": "evt-o-3-created"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-created"
+            },
+            {
+              "kind": "courier.book",
+              "key": "o-3",
+              "eventId": "evt-o-3-created:payment.captured:shipment.requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-delivered"
+            },
+            {
+              "kind": "payment.refund",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested"
+            },
+            {
+              "kind": "mail.send",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested:refund.completed"
+            },
+            {
+              "kind": "payment.refund",
+              "key": "o-3",
+              "eventId": "evt-o-3-refund-requested"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-93e72bb57d6a",
+        "exp-b050f1eefc46",
+        "exp-fae82632d35e",
+        "exp-499613d04092",
+        "exp-533bd6cfc9ef"
+      ],
+      "refs": [
+        {
+          "file": "src/handlers/refunds.ts",
+          "line": 14,
+          "endLine": 14,
+          "excerpt": "    gateways.payments.refund(orderId, amount);"
+        }
+      ]
+    },
+    "finding-73bc347fbd1e": {
+      "id": "finding-73bc347fbd1e",
+      "verdict": "suspicious",
+      "title": "effect mail.send s-5 happens 3 times; every valid ordering has it 2 times",
+      "invariantId": null,
+      "minimal": {
+        "id": "exp-d3cd6fa3c2ae",
+        "scenarioId": "subscription-cancelled",
+        "hypothesis": "If the subscription.started handler crashes right after outside effect 1, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "crash-after-effect",
+            "eventId": "evt-s-5-started",
+            "effectIndex": 1
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-5",
+              "state": "cancelled",
+              "fields": {
+                "customerId": "c-5",
+                "plan": "monthly",
+                "renewals": 0
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-cancelled"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-5",
+              "state": "cancelled",
+              "fields": {
+                "customerId": "c-5",
+                "plan": "monthly",
+                "renewals": 0
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-cancelled"
+            }
+          ]
+        },
+        "violations": [],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "717a5e7494cf641bc05aed48cd70b1d1cf795ab413cea9b4d83f9ec4b749f170"
+      },
+      "history": {
+        "scenarioId": "subscription-cancelled",
+        "perturbations": [
+          {
+            "type": "crash-after-effect",
+            "eventId": "evt-s-5-started",
+            "effectIndex": 1
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-s-5-started",
+              "type": "subscription.started",
+              "source": "web",
+              "correlationId": "s-5",
+              "causationIds": [],
+              "occurredAt": 5000,
+              "payload": {
+                "subscriptionId": "s-5",
+                "customerId": "c-5",
+                "plan": "monthly"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": false,
+            "error": "simulated crash after an outside effect",
+            "transitions": [
+              {
+                "entityKind": "subscription",
+                "entityId": "s-5",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-s-5-started",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-5",
+                "eventId": "evt-s-5-started"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-s-5-started",
+              "type": "subscription.started",
+              "source": "web",
+              "correlationId": "s-5",
+              "causationIds": [],
+              "occurredAt": 5000,
+              "payload": {
+                "subscriptionId": "s-5",
+                "customerId": "c-5",
+                "plan": "monthly"
+              }
+            },
+            "attempt": 2,
+            "cause": "redelivery",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-5",
+                "eventId": "evt-s-5-started"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-s-5-cancelled",
+              "type": "subscription.cancelled",
+              "source": "web",
+              "correlationId": "s-5",
+              "causationIds": [
+                "evt-s-5-started"
+              ],
+              "occurredAt": 5800,
+              "payload": {
+                "subscriptionId": "s-5"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "subscription",
+                "entityId": "s-5",
+                "from": "active",
+                "to": "cancelled",
+                "eventId": "evt-s-5-cancelled",
+                "seq": 2
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-5",
+                "eventId": "evt-s-5-cancelled"
+              }
+            ]
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-5",
+              "state": "cancelled",
+              "fields": {
+                "customerId": "c-5",
+                "plan": "monthly",
+                "renewals": 0
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-cancelled"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-b017aeec62b8",
+        "exp-29655672e7ca",
+        "exp-b5cb168c5d73",
+        "exp-a964c9fcf34a",
+        "exp-fcf4d06a59dd",
+        "exp-91d8f4ff6b13",
+        "exp-f984490a7c4c",
+        "exp-787919f7ec87",
+        "exp-cfe649d86bce",
+        "exp-9e914a8f5146",
+        "exp-761198b12652",
+        "exp-8ef1895b2bae",
+        "exp-d8021a4a96c9",
+        "exp-3161928187c8",
+        "exp-1a17fe2a04d7",
+        "exp-c989ed60e163",
+        "exp-5ac1154cba94",
+        "exp-cac215a9fb6a",
+        "exp-66d13d275201",
+        "exp-3517b51a7d9a",
+        "exp-2152a311851b",
+        "exp-391ebdfea28f",
+        "exp-7da0a5f8413b",
+        "exp-cb5b34d04308",
+        "exp-571895ad642e",
+        "exp-0c970dbbef09",
+        "exp-9c9c21e69fcc",
+        "exp-a8e50cad1c70",
+        "exp-9c071b01cca8",
+        "exp-973cc3f79189",
+        "exp-e327b5aea680",
+        "exp-6f6914b2f433",
+        "exp-1b836ab45ae6",
+        "exp-fa84b356e4ce",
+        "exp-950b37a38b1a",
+        "exp-5cad6bb0b53d",
+        "exp-5521fc6d41a5",
+        "exp-31b449decc1c",
+        "exp-15d9b4ad6eed",
+        "exp-b0875616f7b9",
+        "exp-04f25c4f8150",
+        "exp-1a97a7ca78cc",
+        "exp-92f4d5f03b8c",
+        "exp-6455522914b1",
+        "exp-9eed1fe0ed67",
+        "exp-39817350245e",
+        "exp-df40217451dc"
+      ],
+      "refs": []
+    },
+    "finding-c5a72842f4b4": {
+      "id": "finding-c5a72842f4b4",
+      "verdict": "suspicious",
+      "title": "subscription s-5 ends \"active\"; every valid ordering ends \"cancelled\"",
+      "invariantId": null,
+      "minimal": {
+        "id": "exp-82cf02fc6bc9",
+        "scenarioId": "subscription-cancelled",
+        "hypothesis": "If subscription.started is delayed until after subscription.cancelled, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-s-5-started",
+            "afterEventId": "evt-s-5-cancelled"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-5",
+              "state": "cancelled",
+              "fields": {
+                "customerId": "c-5",
+                "plan": "monthly",
+                "renewals": 0
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-cancelled"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-5",
+              "state": "active",
+              "fields": {
+                "customerId": "c-5",
+                "plan": "monthly",
+                "renewals": 0
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            }
+          ]
+        },
+        "violations": [],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "3ea0fbbc7c542ef7bca466113cbae364b581b845d49ac0e3929c9629cc8b4b26"
+      },
+      "history": {
+        "scenarioId": "subscription-cancelled",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-s-5-started",
+            "afterEventId": "evt-s-5-cancelled"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-s-5-cancelled",
+              "type": "subscription.cancelled",
+              "source": "web",
+              "correlationId": "s-5",
+              "causationIds": [
+                "evt-s-5-started"
+              ],
+              "occurredAt": 5800,
+              "payload": {
+                "subscriptionId": "s-5"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-s-5-started",
+              "type": "subscription.started",
+              "source": "web",
+              "correlationId": "s-5",
+              "causationIds": [],
+              "occurredAt": 5000,
+              "payload": {
+                "subscriptionId": "s-5",
+                "customerId": "c-5",
+                "plan": "monthly"
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "subscription",
+                "entityId": "s-5",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-s-5-started",
+                "seq": 1
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-5",
+                "eventId": "evt-s-5-started"
+              }
+            ]
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-5",
+              "state": "active",
+              "fields": {
+                "customerId": "c-5",
+                "plan": "monthly",
+                "renewals": 0
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-5",
+              "eventId": "evt-s-5-started"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-e867fdec8b2f",
+        "exp-a25f74f9da4b",
+        "exp-34429446a84e",
+        "exp-dba9fcee6ff2",
+        "exp-e120b1350d69",
+        "exp-4d9ceee88505",
+        "exp-852e69be9885",
+        "exp-eb86cf71190b",
+        "exp-da42c89091af",
+        "exp-a53375a892c4",
+        "exp-00854c90b5b5",
+        "exp-a83064d27b04",
+        "exp-fd493462082d",
+        "exp-0565b082cc5e",
+        "exp-daad64237662",
+        "exp-67afece8501c",
+        "exp-7f4b05e0ac72",
+        "exp-6b3ddaf17b52",
+        "exp-570d05a8e3bc",
+        "exp-c4bead025f47"
+      ],
+      "refs": []
+    },
+    "finding-7e0f9badb04e": {
+      "id": "finding-7e0f9badb04e",
+      "verdict": "needs-review",
+      "title": "Once a subscription reaches \"cancelled\" it never changes state. Broken on subscription while handling subscription.renewed.",
+      "invariantId": "terminal-state:subscription:cancelled",
+      "minimal": {
+        "id": "exp-ad5e9954f864",
+        "scenarioId": "subscription-renewed-then-cancelled",
+        "hypothesis": "If events arrive in the legal order subscription.started, subscription.cancelled, subscription.renewed, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [],
+        "expected": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-4",
+              "state": "cancelled",
+              "fields": {
+                "customerId": "c-4",
+                "plan": "monthly",
+                "renewals": 1
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-renewed"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-cancelled"
+            }
+          ]
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-4",
+              "state": "active",
+              "fields": {
+                "customerId": "c-4",
+                "plan": "monthly",
+                "renewals": 1
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-cancelled"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-renewed"
+            }
+          ]
+        },
+        "violations": [
+          {
+            "invariantId": "terminal-state:subscription:cancelled",
+            "deliverySeq": 2,
+            "explanation": "subscription s-4 left terminal state cancelled for active on event evt-s-4-renewed"
+          }
+        ],
+        "diverged": false,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "c507b9157c81298322b8d9abf79dd08928f4b32f816a006736b94e7a49e7f6ad"
+      },
+      "history": {
+        "scenarioId": "subscription-renewed-then-cancelled",
+        "perturbations": [],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-s-4-started",
+              "type": "subscription.started",
+              "source": "web",
+              "correlationId": "s-4",
+              "causationIds": [],
+              "occurredAt": 4000,
+              "payload": {
+                "subscriptionId": "s-4",
+                "customerId": "c-4",
+                "plan": "monthly"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "subscription",
+                "entityId": "s-4",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-s-4-started",
+                "seq": 0
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-4",
+                "eventId": "evt-s-4-started"
+              }
+            ]
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-s-4-cancelled",
+              "type": "subscription.cancelled",
+              "source": "web",
+              "correlationId": "s-4",
+              "causationIds": [
+                "evt-s-4-started"
+              ],
+              "occurredAt": 4800,
+              "payload": {
+                "subscriptionId": "s-4"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "subscription",
+                "entityId": "s-4",
+                "from": "active",
+                "to": "cancelled",
+                "eventId": "evt-s-4-cancelled",
+                "seq": 1
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-4",
+                "eventId": "evt-s-4-cancelled"
+              }
+            ]
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-s-4-renewed",
+              "type": "subscription.renewed",
+              "source": "billing",
+              "correlationId": "s-4",
+              "causationIds": [
+                "evt-s-4-started"
+              ],
+              "occurredAt": 4400,
+              "payload": {
+                "subscriptionId": "s-4"
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "subscription",
+                "entityId": "s-4",
+                "from": "cancelled",
+                "to": "active",
+                "eventId": "evt-s-4-renewed",
+                "seq": 2
+              }
+            ],
+            "effects": [
+              {
+                "kind": "mail.send",
+                "key": "s-4",
+                "eventId": "evt-s-4-renewed"
+              }
+            ]
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "subscription",
+              "id": "s-4",
+              "state": "active",
+              "fields": {
+                "customerId": "c-4",
+                "plan": "monthly",
+                "renewals": 1
+              }
+            }
+          ],
+          "effects": [
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-started"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-cancelled"
+            },
+            {
+              "kind": "mail.send",
+              "key": "s-4",
+              "eventId": "evt-s-4-renewed"
+            }
+          ]
+        }
+      },
+      "related": [
+        "exp-5427486ff0c4",
+        "exp-64952df9827d",
+        "exp-a45674af2f5a",
+        "exp-60a2cf306b81",
+        "exp-d8884578ea5e",
+        "exp-48f660b6673a",
+        "exp-39e6c7cdb2eb",
+        "exp-89de8af9ca7a",
+        "exp-0ab3e3f964cc",
+        "exp-9e157ae95b85",
+        "exp-5d029cefbf7a",
+        "exp-281f1cab65e3",
+        "exp-be49d1241d11"
+      ],
+      "refs": [
+        {
+          "file": "src/handlers/subscriptions.ts",
+          "line": 29,
+          "endLine": 29,
+          "excerpt": "    if (!subscription || subscription.status === \"cancelled\") return;"
+        }
+      ]
+    }
+  },
+  "invariants": [
+    {
+      "id": "refund-once-per-order",
+      "rule": {
+        "type": "effect-once",
+        "effectKind": "payment.refund"
+      },
+      "statement": "A refund for an order is sent to the payment gateway only once.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Declared by the storefront team: customers are never refunded twice."
+        },
+        {
+          "kind": "declaration",
+          "detail": "payment.refund is called from handler code",
+          "ref": {
+            "file": "src/handlers/refunds.ts",
+            "line": 14,
+            "endLine": 14,
+            "excerpt": "    gateways.payments.refund(orderId, amount);"
+          }
+        }
+      ]
+    },
+    {
+      "id": "effect-once:courier.book",
+      "rule": {
+        "type": "effect-once",
+        "effectKind": "courier.book"
+      },
+      "statement": "courier.book happens at most once for the same business key.",
+      "origin": "inferred",
+      "confidence": 0.4,
+      "evidence": [
+        {
+          "kind": "declaration",
+          "detail": "courier.book is called from handler code",
+          "ref": {
+            "file": "src/handlers/shipments.ts",
+            "line": 9,
+            "endLine": 9,
+            "excerpt": "    const carrierRef = gateways.courier.book(orderId);"
+          }
+        }
+      ]
+    },
+    {
+      "id": "effect-once:payment.charge",
+      "rule": {
+        "type": "effect-once",
+        "effectKind": "payment.charge"
+      },
+      "statement": "payment.charge happens at most once for the same business key.",
+      "origin": "inferred",
+      "confidence": 0.4,
+      "evidence": [
+        {
+          "kind": "declaration",
+          "detail": "payment.charge is called from handler code",
+          "ref": {
+            "file": "src/handlers/orders.ts",
+            "line": 11,
+            "endLine": 11,
+            "excerpt": "    gateways.payments.charge(orderId, amount);"
+          }
+        }
+      ]
+    },
+    {
+      "id": "terminal-state:order:cancelled",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "order",
+        "state": "cancelled"
+      },
+      "statement": "Once an order reaches \"cancelled\" it never changes state.",
+      "origin": "inferred",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "kind": "declaration",
+          "detail": "TERMINAL_ORDER_STATES declares \"cancelled\" as a terminal state",
+          "ref": {
+            "file": "src/domain.ts",
+            "line": 7,
+            "endLine": 7,
+            "excerpt": "export const TERMINAL_ORDER_STATES: readonly OrderStatus[] = [\"delivered\", \"cancelled\"];"
+          }
+        },
+        {
+          "kind": "guard",
+          "detail": "returns early when order is \"cancelled\"",
+          "ref": {
+            "file": "src/handlers/orders.ts",
+            "line": 19,
+            "endLine": 19,
+            "excerpt": "    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "terminal-state:order:delivered",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "order",
+        "state": "delivered"
+      },
+      "statement": "Once an order reaches \"delivered\" it never changes state.",
+      "origin": "inferred",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "kind": "declaration",
+          "detail": "TERMINAL_ORDER_STATES declares \"delivered\" as a terminal state",
+          "ref": {
+            "file": "src/domain.ts",
+            "line": 7,
+            "endLine": 7,
+            "excerpt": "export const TERMINAL_ORDER_STATES: readonly OrderStatus[] = [\"delivered\", \"cancelled\"];"
+          }
+        },
+        {
+          "kind": "guard",
+          "detail": "returns early when order is \"delivered\"",
+          "ref": {
+            "file": "src/handlers/orders.ts",
+            "line": 19,
+            "endLine": 19,
+            "excerpt": "    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "terminal-state:refund:completed",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "refund",
+        "state": "completed"
+      },
+      "statement": "Once a refund reaches \"completed\" it never changes state.",
+      "origin": "inferred",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "kind": "declaration",
+          "detail": "TERMINAL_REFUND_STATES declares \"completed\" as a terminal state",
+          "ref": {
+            "file": "src/domain.ts",
+            "line": 8,
+            "endLine": 8,
+            "excerpt": "export const TERMINAL_REFUND_STATES: readonly RefundStatus[] = [\"completed\"];"
+          }
+        },
+        {
+          "kind": "guard",
+          "detail": "returns early when refund is \"completed\"",
+          "ref": {
+            "file": "src/handlers/refunds.ts",
+            "line": 21,
+            "endLine": 21,
+            "excerpt": "    if (!refund || TERMINAL_REFUND_STATES.includes(refund.status)) return;"
+          }
+        }
+      ]
+    },
+    {
+      "id": "terminal-state:subscription:cancelled",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "subscription",
+        "state": "cancelled"
+      },
+      "statement": "Once a subscription reaches \"cancelled\" it never changes state.",
+      "origin": "inferred",
+      "confidence": 0.45,
+      "evidence": [
+        {
+          "kind": "guard",
+          "detail": "returns early when subscription is \"cancelled\"",
+          "ref": {
+            "file": "src/handlers/subscriptions.ts",
+            "line": 29,
+            "endLine": 29,
+            "excerpt": "    if (!subscription || subscription.status === \"cancelled\") return;"
+          }
+        }
+      ]
+    }
+  ],
+  "investigations": {
+    "finding-409313c0b853": {
+      "id": "finding-409313c0b853",
+      "findingId": "finding-409313c0b853",
+      "baseRevision": "7937bfe312196adaf389ebb1c87e352b6b8acd6d",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "settle"
+      ],
+      "repair": "gate-failed",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-21T02:41:11.192Z",
+          "status": "committed",
+          "commit": "1906adb1e88c3686789bda7211e39b19a77bcee1",
+          "sessionId": "sess_467c0158881ad607",
+          "note": "committed 1906adb1e88c"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-21T02:42:31.279Z",
+          "status": "committed",
+          "commit": "fc14c8a60e2eef6639e9840744524dd3ca8bfb90",
+          "sessionId": "sess_1df75edceda63a38",
+          "note": "committed fc14c8a60e2e"
+        },
+        {
+          "n": 3,
+          "startedAt": "2026-12-21T02:44:04.050Z",
+          "status": "committed",
+          "commit": "62c268674cbc4ddaf766c95fecfb4d979ba755d6",
+          "sessionId": "sess_1abb4b0171efa161",
+          "note": "committed 62c268674cbc"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "62c268674cbc4ddaf766c95fecfb4d979ba755d6",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "62c268674cbc4ddaf766c95fecfb4d979ba755d6",
+          "status": "failed",
+          "summary": "quality gate failed (https://github.com/Soujas447/afterimage/pull/1)\n- new_duplicated_lines_density: 41.7 (threshold 3)"
+        },
+        "replay": {
+          "commit": "1906adb1e88c3686789bda7211e39b19a77bcee1",
+          "status": "failed",
+          "summary": "Other histories, which are not shown, still break the invariant or diverge (7 checks failed in 425 histories). Fix the cause, not this one history."
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-1-created:payment.captured",
+            "afterEventId": "evt-o-1-delivered"
+          }
+        ]
+      },
+      "head": "62c268674cbc4ddaf766c95fecfb4d979ba755d6",
+      "halted": "gate-failed",
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_3e7e5c91-4a0c-438b-a112-80faa5889989",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-21T02:45:35.395Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-409313c0b853"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-409313c0b853"
+            },
+            "reproduce": {
+              "id": "tool_call_e3988bab-0297-4613-9c89-8fd0fb17d66d",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 219
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_a167bb88-c1eb-4f55-8974-b04ec41bfab1",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type payment.captured; brief of 4311 characters"
+              },
+              "metadata": {
+                "durationMs": 34
+              }
+            },
+            "delegate": {
+              "id": "tool_call_cf10d8cc-defe-4216-9b37-4f07f92551f7",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 46018
+              }
+            },
+            "test": {
+              "id": "tool_call_ee8c726f-a8f0-4a7c-8a70-ca920976e4a6",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 375
+              }
+            },
+            "gate": {
+              "id": "tool_call_f13e46db-6275-45fa-a430-39d83c2297e3",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/1)"
+              },
+              "metadata": {
+                "durationMs": 33106
+              }
+            },
+            "replay": {
+              "id": "tool_call_ea563621-e09e-4a32-b6f3-fa8a6098d4a5",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "gate failed after 3 attempts"
+              },
+              "metadata": {
+                "durationMs": 184454
+              }
+            },
+            "settle": {
+              "id": "tool_call_00a4e3e7-5b02-4336-914b-b37c58a25de2",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              },
+              "metadata": {
+                "durationMs": 242
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair gate-failed"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-21T02:41:10.904Z",
+              "endedAt": "2026-12-21T02:41:10.906Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "investigationId": "finding-409313c0b853"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-21T02:41:10.913Z",
+              "endedAt": "2026-12-21T02:41:11.135Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_e3988bab-0297-4613-9c89-8fd0fb17d66d",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 219
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_e3988bab-0297-4613-9c89-8fd0fb17d66d",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 219
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-21T02:41:11.138Z",
+              "endedAt": "2026-12-21T02:41:11.172Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_a167bb88-c1eb-4f55-8974-b04ec41bfab1",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type payment.captured; brief of 4311 characters"
+                },
+                "metadata": {
+                  "durationMs": 34
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_a167bb88-c1eb-4f55-8974-b04ec41bfab1",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type payment.captured; brief of 4311 characters"
+                },
+                "metadata": {
+                  "durationMs": 34
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-21T02:41:11.175Z",
+              "endedAt": "2026-12-21T02:41:57.194Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_cf10d8cc-defe-4216-9b37-4f07f92551f7",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 46018
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_cf10d8cc-defe-4216-9b37-4f07f92551f7",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 46018
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-21T02:41:57.197Z",
+              "endedAt": "2026-12-21T02:41:57.573Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_ee8c726f-a8f0-4a7c-8a70-ca920976e4a6",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 375
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_ee8c726f-a8f0-4a7c-8a70-ca920976e4a6",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 375
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-21T02:41:57.576Z",
+              "endedAt": "2026-12-21T02:42:30.683Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_f13e46db-6275-45fa-a430-39d83c2297e3",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/1)"
+                },
+                "metadata": {
+                  "durationMs": 33106
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_f13e46db-6275-45fa-a430-39d83c2297e3",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/1)"
+                },
+                "metadata": {
+                  "durationMs": 33106
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-21T02:42:30.687Z",
+              "endedAt": "2026-12-21T02:45:35.141Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_ea563621-e09e-4a32-b6f3-fa8a6098d4a5",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "gate failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 184454
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_ea563621-e09e-4a32-b6f3-fa8a6098d4a5",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "gate failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 184454
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-21T02:45:35.144Z",
+              "endedAt": "2026-12-21T02:45:35.387Z",
+              "input": {
+                "investigationId": "finding-409313c0b853"
+              },
+              "output": {
+                "id": "tool_call_00a4e3e7-5b02-4336-914b-b37c58a25de2",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 242
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_00a4e3e7-5b02-4336-914b-b37c58a25de2",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 242
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-21T02:45:35.390Z",
+              "endedAt": "2026-12-21T02:45:35.391Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "bce355e771ed7a11bfa757286f79a2be5400926c94ac0fedd7eb692e01903bbb"
+      }
+    },
+    "finding-28ebf0bd89ad": {
+      "id": "finding-28ebf0bd89ad",
+      "findingId": "finding-28ebf0bd89ad",
+      "baseRevision": "7937bfe312196adaf389ebb1c87e352b6b8acd6d",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "settle"
+      ],
+      "repair": "verified",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-21T02:45:35.987Z",
+          "status": "committed",
+          "commit": "cd83b61330d83b4442d65d17965e8b83a2d11545",
+          "sessionId": "sess_940dad72edbde447",
+          "note": "committed cd83b61330d8"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-21T02:47:08.667Z",
+          "status": "committed",
+          "commit": "03fba1378685e6b88de199d698554fd8077250fc",
+          "sessionId": "sess_d1b54f6d90ede6d8",
+          "note": "committed 03fba1378685"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "03fba1378685e6b88de199d698554fd8077250fc",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "03fba1378685e6b88de199d698554fd8077250fc",
+          "status": "passed",
+          "summary": "quality gate passed (https://github.com/Soujas447/afterimage/pull/2)"
+        },
+        "replay": {
+          "commit": "03fba1378685e6b88de199d698554fd8077250fc",
+          "status": "passed",
+          "summary": "425 held-out histories held"
+        }
+      },
+      "candidate": {
+        "perturbations": [],
+        "order": [
+          "evt-o-2-created",
+          "evt-o-2-cancelled",
+          "evt-o-2-created:payment.captured",
+          "evt-o-2-created:payment.captured:shipment.requested"
+        ]
+      },
+      "head": "03fba1378685e6b88de199d698554fd8077250fc",
+      "halted": null,
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_507ae80a-fe6b-4509-b933-7ace44d3e4c3",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-21T02:48:32.068Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-28ebf0bd89ad"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-28ebf0bd89ad"
+            },
+            "reproduce": {
+              "id": "tool_call_4a74317c-f04d-42bd-8ef4-ccc379c02523",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 238
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_e551e78d-fd3c-4af1-9136-68d58f7c4cda",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type payment.captured; brief of 3984 characters"
+              },
+              "metadata": {
+                "durationMs": 32
+              }
+            },
+            "delegate": {
+              "id": "tool_call_f4d3ffb9-a26b-4adc-8b7e-b262094e4bcf",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 54731
+              }
+            },
+            "test": {
+              "id": "tool_call_3bc853e9-7def-4bfc-9463-e8d76967630b",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 393
+              }
+            },
+            "gate": {
+              "id": "tool_call_360b025b-7266-492e-8da5-ba824a6d83ab",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/2)"
+              },
+              "metadata": {
+                "durationMs": 36978
+              }
+            },
+            "replay": {
+              "id": "tool_call_e9de054d-239c-4755-bec1-931bde64a29e",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "425 held-out histories held"
+              },
+              "metadata": {
+                "durationMs": 83762
+              }
+            },
+            "settle": {
+              "id": "tool_call_a087755a-bb31-4072-abeb-8487d38107d2",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair verified"
+              },
+              "metadata": {
+                "durationMs": 213
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair verified"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-21T02:45:35.688Z",
+              "endedAt": "2026-12-21T02:45:35.688Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "investigationId": "finding-28ebf0bd89ad"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-21T02:45:35.693Z",
+              "endedAt": "2026-12-21T02:45:35.931Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_4a74317c-f04d-42bd-8ef4-ccc379c02523",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 238
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_4a74317c-f04d-42bd-8ef4-ccc379c02523",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 238
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-21T02:45:35.934Z",
+              "endedAt": "2026-12-21T02:45:35.966Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_e551e78d-fd3c-4af1-9136-68d58f7c4cda",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type payment.captured; brief of 3984 characters"
+                },
+                "metadata": {
+                  "durationMs": 32
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_e551e78d-fd3c-4af1-9136-68d58f7c4cda",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type payment.captured; brief of 3984 characters"
+                },
+                "metadata": {
+                  "durationMs": 32
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-21T02:45:35.969Z",
+              "endedAt": "2026-12-21T02:46:30.702Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_f4d3ffb9-a26b-4adc-8b7e-b262094e4bcf",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 54731
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_f4d3ffb9-a26b-4adc-8b7e-b262094e4bcf",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 54731
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-21T02:46:30.705Z",
+              "endedAt": "2026-12-21T02:46:31.098Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_3bc853e9-7def-4bfc-9463-e8d76967630b",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 393
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_3bc853e9-7def-4bfc-9463-e8d76967630b",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 393
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-21T02:46:31.101Z",
+              "endedAt": "2026-12-21T02:47:08.080Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_360b025b-7266-492e-8da5-ba824a6d83ab",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/2)"
+                },
+                "metadata": {
+                  "durationMs": 36978
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_360b025b-7266-492e-8da5-ba824a6d83ab",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/2)"
+                },
+                "metadata": {
+                  "durationMs": 36978
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-21T02:47:08.084Z",
+              "endedAt": "2026-12-21T02:48:31.846Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_e9de054d-239c-4755-bec1-931bde64a29e",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "425 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 83762
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_e9de054d-239c-4755-bec1-931bde64a29e",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "425 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 83762
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-21T02:48:31.849Z",
+              "endedAt": "2026-12-21T02:48:32.062Z",
+              "input": {
+                "investigationId": "finding-28ebf0bd89ad"
+              },
+              "output": {
+                "id": "tool_call_a087755a-bb31-4072-abeb-8487d38107d2",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair verified"
+                },
+                "metadata": {
+                  "durationMs": 213
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_a087755a-bb31-4072-abeb-8487d38107d2",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair verified"
+                },
+                "metadata": {
+                  "durationMs": 213
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-21T02:48:32.065Z",
+              "endedAt": "2026-12-21T02:48:32.065Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair verified"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair verified"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "209f3c3607083b7280c5e94769691bdafc65c51e875deb6543fb9fe4fbe876b1"
+      }
+    },
+    "finding-13551eec1b12": {
+      "id": "finding-13551eec1b12",
+      "findingId": "finding-13551eec1b12",
+      "baseRevision": "7937bfe312196adaf389ebb1c87e352b6b8acd6d",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "settle"
+      ],
+      "repair": "gate-failed",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-21T02:48:32.645Z",
+          "status": "committed",
+          "commit": "bbd2dd8577f0008117ffafdd1061cef94769a4d8",
+          "sessionId": "sess_9e83f26473e6d774",
+          "note": "committed bbd2dd8577f0"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-21T02:49:53.836Z",
+          "status": "committed",
+          "commit": "642ab3c729d4a08268311ab153d4e873822df986",
+          "sessionId": "sess_4ade2bfd403f9dc8",
+          "note": "committed 642ab3c729d4"
+        },
+        {
+          "n": 3,
+          "startedAt": "2026-12-21T02:51:18.071Z",
+          "status": "committed",
+          "commit": "25de7e195e98143ec472e2a24d344d42afd0382a",
+          "sessionId": "sess_add1b2c473917953",
+          "note": "committed 25de7e195e98"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "25de7e195e98143ec472e2a24d344d42afd0382a",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "25de7e195e98143ec472e2a24d344d42afd0382a",
+          "status": "failed",
+          "summary": "quality gate failed (https://github.com/Soujas447/afterimage/pull/3)\n- new_duplicated_lines_density: 37.0 (threshold 3)"
+        },
+        "replay": {
+          "commit": "bbd2dd8577f0008117ffafdd1061cef94769a4d8",
+          "status": "failed",
+          "summary": "Other histories, which are not shown, still break the invariant or diverge (6 checks failed in 425 histories). Fix the cause, not this one history."
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "duplicate",
+            "eventId": "evt-o-3-refund-requested",
+            "afterEventId": "evt-o-3-refund-requested:refund.completed"
+          }
+        ]
+      },
+      "head": "25de7e195e98143ec472e2a24d344d42afd0382a",
+      "halted": "gate-failed",
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_9383def7-cb20-4fc3-a390-b67f9e9c5b0e",
+        "phase": "finished",
+        "superstep": 8,
+        "createdAt": "2026-12-21T02:52:54.522Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-13551eec1b12"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-13551eec1b12"
+            },
+            "reproduce": {
+              "id": "tool_call_6c7513eb-e23c-4e93-9155-cec14813c33b",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 221
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_fd26859e-ea65-429f-a48a-5335a2170c2c",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type refund.requested; brief of 5406 characters"
+              },
+              "metadata": {
+                "durationMs": 41
+              }
+            },
+            "delegate": {
+              "id": "tool_call_aeb83e6e-7290-467f-8154-3a9f633c79f2",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 42091
+              }
+            },
+            "test": {
+              "id": "tool_call_1420f8ee-ef57-4463-8051-dba15bf614d3",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 398
+              }
+            },
+            "gate": {
+              "id": "tool_call_fb15fec0-2401-43fb-aa80-a078bea57f6d",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/3)"
+              },
+              "metadata": {
+                "durationMs": 38129
+              }
+            },
+            "replay": {
+              "id": "tool_call_ecfb9ca1-db90-46c0-b193-bc646824a8a9",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "gate failed after 3 attempts"
+              },
+              "metadata": {
+                "durationMs": 181038
+              }
+            },
+            "settle": {
+              "id": "tool_call_ea523232-0b21-4573-a7c1-aca9971e3abd",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              },
+              "metadata": {
+                "durationMs": 216
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair gate-failed"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-21T02:48:32.356Z",
+              "endedAt": "2026-12-21T02:48:32.356Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "investigationId": "finding-13551eec1b12"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-21T02:48:32.359Z",
+              "endedAt": "2026-12-21T02:48:32.580Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_6c7513eb-e23c-4e93-9155-cec14813c33b",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 221
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_6c7513eb-e23c-4e93-9155-cec14813c33b",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 221
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-21T02:48:32.583Z",
+              "endedAt": "2026-12-21T02:48:32.625Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_fd26859e-ea65-429f-a48a-5335a2170c2c",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type refund.requested; brief of 5406 characters"
+                },
+                "metadata": {
+                  "durationMs": 41
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_fd26859e-ea65-429f-a48a-5335a2170c2c",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type refund.requested; brief of 5406 characters"
+                },
+                "metadata": {
+                  "durationMs": 41
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-21T02:48:32.628Z",
+              "endedAt": "2026-12-21T02:49:14.720Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_aeb83e6e-7290-467f-8154-3a9f633c79f2",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 42091
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_aeb83e6e-7290-467f-8154-3a9f633c79f2",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 42091
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-21T02:49:14.724Z",
+              "endedAt": "2026-12-21T02:49:15.122Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_1420f8ee-ef57-4463-8051-dba15bf614d3",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 398
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_1420f8ee-ef57-4463-8051-dba15bf614d3",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 398
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-21T02:49:15.125Z",
+              "endedAt": "2026-12-21T02:49:53.255Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_fb15fec0-2401-43fb-aa80-a078bea57f6d",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/3)"
+                },
+                "metadata": {
+                  "durationMs": 38129
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_fb15fec0-2401-43fb-aa80-a078bea57f6d",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/3)"
+                },
+                "metadata": {
+                  "durationMs": 38129
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-21T02:49:53.258Z",
+              "endedAt": "2026-12-21T02:52:54.296Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_ecfb9ca1-db90-46c0-b193-bc646824a8a9",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "gate failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 181038
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_ecfb9ca1-db90-46c0-b193-bc646824a8a9",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "gate failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 181038
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-21T02:52:54.300Z",
+              "endedAt": "2026-12-21T02:52:54.516Z",
+              "input": {
+                "investigationId": "finding-13551eec1b12"
+              },
+              "output": {
+                "id": "tool_call_ea523232-0b21-4573-a7c1-aca9971e3abd",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 216
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_ea523232-0b21-4573-a7c1-aca9971e3abd",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 216
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-21T02:52:54.519Z",
+              "endedAt": "2026-12-21T02:52:54.519Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "cf6f571e8c458d853fe0470837f7c508b869e4c27d85a66549d3767339facaec"
+      }
+    }
+  },
+  "review": [
+    {
+      "findingId": "finding-fb9e7bb3a420",
+      "verdict": "suspicious",
+      "title": "order o-1 ends \"pending\"; every valid ordering ends \"delivered\""
+    },
+    {
+      "findingId": "finding-6515b2679a0f",
+      "verdict": "needs-review",
+      "title": "courier.book happens at most once for the same business key. Broken on courier.book while handling shipment.requested."
+    },
+    {
+      "findingId": "finding-73bc347fbd1e",
+      "verdict": "suspicious",
+      "title": "effect mail.send s-5 happens 3 times; every valid ordering has it 2 times"
+    },
+    {
+      "findingId": "finding-c5a72842f4b4",
+      "verdict": "suspicious",
+      "title": "subscription s-5 ends \"active\"; every valid ordering ends \"cancelled\""
+    },
+    {
+      "findingId": "finding-7e0f9badb04e",
+      "verdict": "needs-review",
+      "title": "Once a subscription reaches \"cancelled\" it never changes state. Broken on subscription while handling subscription.renewed."
+    }
+  ],
+  "experiments": [
+    "fb4dcfde895d39e0",
+    "2b8d218755f20bdc",
+    "12c0782df3b27f19",
+    "afa5b96d6fc73eb7",
+    "038796f7f86d8923",
+    "adbb87e655376b0f",
+    "37a443f12882a09b",
+    "209b0e7ef0a059a5",
+    "27ae620a86eae58f",
+    "4896bb44cb3f316e",
+    "347120613ee77dd2",
+    "c125f7df0cdfe3c2",
+    "472be6afef97386f",
+    "6816c02f215bccfb",
+    "a015368e21958e32",
+    "e336cc1f3de90bc2",
+    "9168fdf462e6ca7a",
+    "0d7511e74713c6db",
+    "3cb3eed1b8fbdf6a",
+    "1df456f6f8ac2b0b",
+    "b14c0fafd60425cc",
+    "dabf33877c57c731",
+    "5c2948bdffded1f0",
+    "faed84a1e7217906",
+    "e839156e3635dd26",
+    "756f9f3b4694b6e7",
+    "cd0873e372689ead",
+    "dfc92380809e81d4",
+    "2fce3c275ae3068d",
+    "b8f1d269d44bc04c",
+    "cff52266b7df6ac1",
+    "3c27999f8dbd13fe",
+    "db4c0cc719c1ba5b",
+    "7638df340c5aba6b",
+    "7d1f565e86ad626f",
+    "b75eecd6c7359da7",
+    "11a1bd2798f75ced",
+    "4ad3acdd650d7f78",
+    "370e3f82aa5a304b",
+    "5861f8e7a6763a77",
+    "f25936b22988d870",
+    "ed645a1b5bf452a2",
+    "f592f19a2cd877e0",
+    "72d55a56b76b4d37",
+    "4e6c0b903797561f",
+    "52d81e45d15ee29f",
+    "5a62837d153645c5",
+    "db46d1031d832399",
+    "7444aaf8c5604329",
+    "ac27fb5e6991992c",
+    "5e24e4651544ea60",
+    "6d888e43c234c679",
+    "bcf2b38a6cf96782",
+    "8dc91d799ed9698c",
+    "049837900773917b",
+    "c43051e24c44f8c7",
+    "ba7a9f1902d11678",
+    "3c228d60f7a02180",
+    "f20da94adee4f6a3",
+    "88e0ae654b73b6dd",
+    "bf9d0fcc7a70c8d6",
+    "9815e46c2c21ac9f",
+    "4cb3039be908bb4a",
+    "ad401be846d0df9d",
+    "63db63806d6f4bba",
+    "491282733c075d50",
+    "9aa5c895e386e93d",
+    "61a8e92117d2ffe3",
+    "fdacd03f2448b5c4",
+    "4cb0ca331d9dd403",
+    "a4775d1ccc257747",
+    "275028836c0535bd",
+    "38d6367bb3724013",
+    "1f5e0cf866c258ad",
+    "842921e0358cf5ea",
+    "bce5f85d77de75eb",
+    "b9dd91e0009dd122",
+    "0be58ddc8edb9542",
+    "5b1b5f3e51a8416b",
+    "4e1ff006ef08f50b",
+    "a3512f2e68e1d4a2",
+    "dc2354ba69b5556d",
+    "911f84a702860877",
+    "a42df315ea19c87a",
+    "b15b7160e8c2a825",
+    "6ea67a5323d9d951",
+    "616b68ba0de4de18",
+    "4700dc70b21092a8",
+    "2e4427fe31e61684",
+    "efb5535704a86a4d",
+    "ccc7762491f3abac",
+    "b3306ba03af0a878",
+    "1ddbf13741e51823",
+    "1092bda5ef9decf4",
+    "58c43db852395de7",
+    "026c284d680d8556",
+    "8a9ff0f5ed764d0c",
+    "b56009b729f15dc7",
+    "c3683b72a96c190c",
+    "0974b42b1d6935d3",
+    "08fab6b64265ff4e",
+    "75c0cbee296f4e69",
+    "92a080c19caa1d69",
+    "49c555b1fbfda583",
+    "049201743c67c739",
+    "d1a7ea619c2b83ff",
+    "7f081494513f54fc",
+    "085b340e3ea58568",
+    "eb6e73651d1a864b",
+    "0561649a119dee0f",
+    "6c7474a36bfc6a09",
+    "c7f3e75f2a23a1d1",
+    "a14297903071708d",
+    "475fcd28176c2312",
+    "2b90b847774b6c51",
+    "494e053d7f1abf65",
+    "dcc3a11ec79e1316",
+    "e22fc0bad599cb5b",
+    "b4afd0c39f7e8dc7",
+    "8209b32768cd21da",
+    "110bf0132d057340",
+    "1abe2a8a4fe7b6b5",
+    "bd47e2520ed40568",
+    "0a3691ee595cba58",
+    "f06e7efbff2a7425",
+    "a41e3cf5d5f9c3fe",
+    "180248107a3969bc",
+    "9b92c4166690d30c",
+    "65193a7388825d18",
+    "602061711e928391",
+    "fda5212487d69282",
+    "3b56e3ca5b09add2",
+    "f73a52b6987b65f9",
+    "e1fa28a4a3adf939",
+    "80ab006b3cf3cc29",
+    "558e830ca83016d7",
+    "4946ce6e12b92dba",
+    "1bf4d0f0f65b49b3",
+    "4a7ee68dcdcd5bea",
+    "b41362e26964a8ea",
+    "dd3b58757c37a100",
+    "387abd12f7956501",
+    "16131e4bb6aad048",
+    "d0e98e2040721605",
+    "60bce63e87f81dac",
+    "0d1c8cf01ea0e043",
+    "e58beb2d456efe7a",
+    "7fdd11e2b08b9b34",
+    "5f7f824f1a4925e3",
+    "3288436fd2bd444f",
+    "8b26cc765e33a05c",
+    "5a92a7d9c702ed50",
+    "b1ce778f362cece0",
+    "b02d9f0901709d61",
+    "2d1db9ffffee92f2",
+    "6a10dfce722cc63a",
+    "5115aaea25d47e40",
+    "887da49836bd294f",
+    "66f2b0926615bbb0",
+    "99ed9d7ff1d88d19",
+    "c86952c6e6e52059",
+    "40932edb9fcaf261",
+    "a5b39b4207b2fc54",
+    "537d953f5b05d623",
+    "e69ee318ae298c68",
+    "21be64d2e443c653",
+    "571d649f5a431ad6",
+    "bf702b8d8293813c",
+    "e791899e5c8557b2",
+    "2f056912579532f5",
+    "08b9dc4b82baba2c",
+    "66cc31f193420caf",
+    "8ceff17e968f0a2c",
+    "fa608a12caeb17f2",
+    "dce25bb822075618",
+    "5f5529506e00c4fe",
+    "d7c7ce9b253baf24",
+    "212a535363789bf1",
+    "b5d339a27cde2656",
+    "8492cb71ff52e7be",
+    "7eb762df04eeff8c",
+    "c071f01f140bb8fa",
+    "bc718365987a11f1",
+    "cbace230ccc4fb16",
+    "b1e8d6288898e951",
+    "e0779c1ed09cfc58",
+    "1a39953d3b74e88c",
+    "d97ab1fac91746fa",
+    "464df2f4b229c7b6",
+    "edc2db0a49cc0edc",
+    "5660a68ee7ecd83a",
+    "452acea8e510fe5a",
+    "26e90ac685ff88e1",
+    "ec88f7dcea4e40dc",
+    "61ff67be0c7afa28",
+    "86f9a3de2203ba55",
+    "9c1861e06cf9ac76",
+    "46b97ad119d73a9c",
+    "cdc1b488676d7742",
+    "d8c7af361ca74eae",
+    "0bc4584cfcd88b78",
+    "ede5855d2229d58d",
+    "68da9b365149112d",
+    "17c2ca53273c3ec1",
+    "c4a71b1707d4e51b",
+    "10a29ab42275a62e",
+    "36d2dd53fde02099",
+    "fdccb80a8b1a2874",
+    "19f15c64238cc437",
+    "fd25a881d53ef249",
+    "86469d99d5a8d6b6",
+    "52d0619752560dc8",
+    "07be3d0a8293f9cd",
+    "d0d80cd9ab217e80",
+    "83df0866a988d572",
+    "befe7e036408c626",
+    "cd0ed2168fada954",
+    "6285abe2b8ec45e9",
+    "a4cbcc469f35d962",
+    "79eba1029529af38",
+    "bddfb0ffd1841112",
+    "1e063846eafaf9cf",
+    "6620676afe1197f6",
+    "789819af76f4080b",
+    "923058078a228440",
+    "8898ff0cee80beea",
+    "994082390708758c",
+    "3f1067c5656453c5",
+    "75426317d60ed442",
+    "7bd41692c22a9a7a",
+    "75e4b004567a7e8f",
+    "9bef031860ad06dd",
+    "8299b76ac9444496",
+    "52a5df1edc0225ba",
+    "ba078ffdcf49e547",
+    "0f6b6532e68d8ce5",
+    "d11432a5468b791a",
+    "efbab70137556373",
+    "2ccc5983cde66ee7",
+    "085af21f4dba11e2",
+    "10ebb85a1fecc24e",
+    "f5435790c08741bd",
+    "8b52ada003c43ccb",
+    "5f79ae3f49b35f94",
+    "a616a0f5974bff86",
+    "c5b62b2ae7eb794d",
+    "4828ec44b4e614de",
+    "19329da05be276c1",
+    "05ae049a69487087",
+    "653bff80b0180c60",
+    "cbc43c565b443b8e",
+    "35ea177e2f8deb23",
+    "e50b4700a06a11c8",
+    "0513fcb64071a3ee",
+    "741b2bef3134b14e",
+    "1bfc3250c5a1d860",
+    "dc29d32dff00e08d",
+    "48a8c78b4c689c34",
+    "eb7b667239dc4524",
+    "a01b2db7711e1b53",
+    "e51e9949468d8560",
+    "85657cd4468119ae",
+    "769b5af7e2c2ae00",
+    "d92f96e68d218807",
+    "dd1bfb33f2c24c38",
+    "3905012d3db0a7de",
+    "3ca4b6e3e58d78c4",
+    "35d23596682ad5cd",
+    "b6ce6cf8a6d80461",
+    "462307911519f4a0",
+    "1d96f0c99a36d83c",
+    "f5e1dfd58168c0a6",
+    "ea86521dab6c429a",
+    "f0b599074e9fe1cd",
+    "f12539690dc50868",
+    "16855ae7271b3bad",
+    "934b6ca5d6029dbb",
+    "a8062b3302bf6559",
+    "99a89a18e0b21abb",
+    "bff6716aeeff8cc3",
+    "038dca89eaa83466",
+    "c705d895a106c4f1",
+    "7b5aab3adf46683a",
+    "bfc7eeba260e7824",
+    "6402cff839648fac",
+    "9c2d515379e7f9c5",
+    "2d2552691e5c8ebd",
+    "0c6095b4423a39f2",
+    "0783d274e1ff7f0f",
+    "c6e3c0e368da7ba6",
+    "87b6c10a131e5cc0",
+    "409dce83e6818fd7",
+    "c3a7b2de08979c60",
+    "e12b74534b931122",
+    "08d1584306e0977e",
+    "b1ab41b23f2d9e37",
+    "9567ee4ffd037b19",
+    "631586a6cddd8085",
+    "c114afc3588b5229",
+    "4f5ed6d352951dd7",
+    "e2600b8dfbbc4443",
+    "9e7476e5833a251e",
+    "5430df9b838d1cb0",
+    "516e7bae7ce58b54",
+    "7d48e5e1cb01b75b",
+    "5c446b2a14005d5f",
+    "758bd2377aa14dd4",
+    "105d1b6a394f85dc",
+    "820e3550aaf5624c",
+    "20ca387b8d7ab6b2",
+    "f172e2f486e63069",
+    "b4d7f2e2ac79b940",
+    "04800872abf55e45",
+    "d80ba275d3a1aeaf",
+    "efad4123bdbb7c6f",
+    "553ed974a9c1c7f1",
+    "d915c70437d090a8",
+    "582ff2c77134988f",
+    "5df224662f6df4e4",
+    "55a3f15fbcca2c4b",
+    "6adbdfe04d19eb8c",
+    "d5561c9eb6211470",
+    "0ba24c777e5b8b06",
+    "ccab8afb5dc7707f",
+    "cc08a1e4425a56af",
+    "ec82a0305fbadd92",
+    "2e5f70b11736f6f8",
+    "8f26aa1777b3d8bb",
+    "e36c55f0c4ce8247",
+    "0f19bd93a35ba57c",
+    "390fcb6b2105f0bc",
+    "e8e2242874d31dca",
+    "770434b62ad983f7",
+    "c3a21a6dcb816f3c",
+    "248797a82300e338",
+    "8974f8b14f873252",
+    "9e4e3dd7cb1eecc8",
+    "7ad5c0f0849eb9bd",
+    "d0c3b4a756bda3ef",
+    "94ddfdaf4d0387b7",
+    "cba9d7e8b5b2a666",
+    "d357255f8c0dcc2d",
+    "3106ec2c8659e7c2",
+    "19d40a17135c4b14",
+    "0b45e921228e328d",
+    "bc990600ac8cd8b5",
+    "7dd333ae72fefd9a",
+    "b1d1e7db1e569cf7",
+    "4f1c1d7cc598c7ac",
+    "02a1c1112a72c628",
+    "06ac1e5f6890231c",
+    "38b14a9e8c707cd3",
+    "0f3184266947bd8d",
+    "1527c7692bbf462d",
+    "6c47349b9bc3db68",
+    "f28fc052599d4868",
+    "b586917028bc7d2a",
+    "3ad018013ea4f5e0",
+    "c9331b218b6daedd",
+    "9566a9ac322b588b",
+    "0047c9d8792d4867",
+    "991d00cd0a82c723",
+    "cd4743c414b6ff6d",
+    "cd332ea11f5b23c4",
+    "5be4043f267bd882",
+    "d8feb39209d27bca",
+    "b0146a8a83133bf8",
+    "b0f5eec14036a558",
+    "5bc41f09c1524277",
+    "44e1ece83c7a1ac7",
+    "e17589f79104d194",
+    "3b762059b4098542",
+    "65c17fd041829f09",
+    "a971cfa9d49a11bc"
+  ],
+  "rounds": 1,
+  "lastHeartbeat": null,
+  "closed": "2026-12-21T02:52:54.529Z"
+}
