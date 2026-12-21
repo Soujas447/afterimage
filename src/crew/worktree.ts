@@ -1,11 +1,11 @@
 import { execFile } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs";
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { executable } from "./executable.ts";
 import { safeIdentifier } from "./paths.ts";
 
 const IDENTITY = ["-c", "user.name=afterimage", "-c", "user.email=afterimage@localhost"];
-const NOT_NODE_MODULES = [".", ":(exclude)node_modules"];
+const LINK_RULE = "/node_modules";
 
 /** Runs git with an argument array, never through a shell. Rejects with git's own message. */
 export function git(cwd: string, args: readonly string[]): Promise<string> {
@@ -108,9 +108,27 @@ export async function restoreFromBase(worktree: Worktree, files: readonly string
   if (files.length > 0) await git(worktree.path, ["checkout", worktree.base, "--", ...files]);
 }
 
+/**
+ * Lists the node_modules link in the repository's local exclude file, so `git add -A` skips it
+ * whether or not the target's .gitignore mentions it. Naming it in a pathspec instead makes git
+ * refuse the whole add when a .gitignore already ignores it.
+ */
+async function excludeNodeModulesLink(worktree: Worktree): Promise<void> {
+  const file = path.resolve(worktree.path, (await git(worktree.path, ["rev-parse", "--git-path", "info/exclude"])).trim());
+  const current = existsSync(file) ? readFileSync(file, "utf8") : "";
+  if (current.split(/\r?\n/).includes(LINK_RULE)) return;
+  mkdirSync(path.dirname(file), { recursive: true });
+  appendFileSync(file, `${current === "" || current.endsWith("\n") ? "" : "\n"}${LINK_RULE}\n`);
+}
+
+async function stageAll(worktree: Worktree): Promise<void> {
+  await excludeNodeModulesLink(worktree);
+  await git(worktree.path, ["add", "-A"]);
+}
+
 /** Commits every change except the node_modules link. Returns the new commit, or null when nothing changed. */
 export async function commit(worktree: Worktree, message: string): Promise<string | null> {
-  await git(worktree.path, ["add", "-A", "--", ...NOT_NODE_MODULES]);
+  await stageAll(worktree);
   const staged = (await git(worktree.path, ["diff", "--cached", "--name-only"])).trim();
   if (staged === "") return null;
   await git(worktree.path, [...IDENTITY, "commit", "--no-verify", "-m", message]);
@@ -135,14 +153,14 @@ function parseNameStatus(text: string): ChangedFile[] {
 
 /** Every file the worktree changes relative to its base, committed or not. */
 export async function changedFiles(worktree: Worktree): Promise<ChangedFile[]> {
-  await git(worktree.path, ["add", "-A", "--", ...NOT_NODE_MODULES]);
+  await stageAll(worktree);
   const text = await git(worktree.path, ["diff", "--cached", "--name-status", "--no-renames", worktree.base]);
   return parseNameStatus(text);
 }
 
 /** The patch from the base revision to the worktree's current state. */
 export async function diff(worktree: Worktree): Promise<string> {
-  await git(worktree.path, ["add", "-A", "--", ...NOT_NODE_MODULES]);
+  await stageAll(worktree);
   return git(worktree.path, ["diff", "--cached", "--no-renames", worktree.base]);
 }
 
