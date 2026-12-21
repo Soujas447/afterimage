@@ -5,7 +5,10 @@ import type { Deps } from "../deps.ts";
 export function registerRefundHandlers({ bus, store, gateways }: Deps): void {
   bus.on("refund.requested", (event) => {
     const { refundId, orderId, amount } = event.payload;
-    const refund: Refund = store.refunds.get(refundId) ?? {
+    const existing = store.refunds.get(refundId);
+    if (existing && TERMINAL_REFUND_STATES.includes(existing.status)) return;
+    if (store.payments.get(orderId)?.status === "refunded") return;
+    const refund: Refund = existing ?? {
       id: refundId,
       orderId,
       amount,
