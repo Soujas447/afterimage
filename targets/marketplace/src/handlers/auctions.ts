@@ -10,7 +10,7 @@ export function registerAuctions({ bus, store, gateways }: Market): void {
 
   bus.on("bid.placed", ({ payload }) => {
     const auction = store.auctions.get(payload.auctionId);
-    if (!auction || payload.amount <= auction.highest) return;
+    if (!auction || TERMINAL_AUCTION_STATES.includes(auction.status) || payload.amount <= auction.highest) return;
     auction.highest = payload.amount;
     auction.leader = payload.bidder;
     auction.status = "bidding";
