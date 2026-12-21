@@ -5,7 +5,7 @@ export function registerShipmentHandlers({ bus, store, gateways }: Deps): void {
   bus.on("shipment.requested", (event) => {
     const { orderId } = event.payload;
     const shipmentId = shipmentIdFor(orderId);
-    if (store.shipments.get(shipmentId)?.status === "booked") return;
+    if (store.shipments.get(shipmentId)) return;
     const carrierRef = gateways.courier.book(orderId);
     store.shipments.save({ id: shipmentId, orderId, carrierRef, status: "booked" });
     const order = store.orders.get(orderId);
