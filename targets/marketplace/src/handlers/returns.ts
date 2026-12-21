@@ -11,9 +11,10 @@ export function registerReturns({ bus, store, gateways }: Market): void {
   bus.on("return.received", ({ payload }) => {
     const itemReturn = store.itemReturns.get(payload.returnId);
     if (!itemReturn || itemReturn.status === "received") return;
+    const shouldRefund = itemReturn.status === "requested";
     itemReturn.status = "received";
     store.itemReturns.save(itemReturn);
-    gateways.card.refund(itemReturn.id, itemReturn.amount);
+    if (shouldRefund) gateways.card.refund(itemReturn.id, itemReturn.amount);
   });
 
   /** Support lets the buyer keep the item: refund without waiting for the parcel. */
