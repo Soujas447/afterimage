@@ -9,7 +9,7 @@ export function registerDisputes({ bus, store }: Market): void {
 
   bus.on("dispute.evidence-added", ({ payload }) => {
     const dispute = store.disputes.get(payload.disputeId);
-    if (!dispute) return;
+    if (!dispute || TERMINAL_DISPUTE_STATES.includes(dispute.status)) return;
     dispute.status = "under-review";
     store.disputes.save(dispute);
   });
