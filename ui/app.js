@@ -394,5 +394,9 @@ async function show() {
   target.focus({ preventScroll: true });
 }
 
-globalThis.addEventListener("hashchange", show);
-show();
+function showReported() {
+  show().catch((error) => console.error("AFTERIMAGE could not draw the screen", error));
+}
+
+globalThis.addEventListener("hashchange", showReported);
+showReported();
