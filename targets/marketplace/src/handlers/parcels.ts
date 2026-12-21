@@ -9,7 +9,7 @@ export function registerParcels({ bus, store }: Market): void {
 
   bus.on("parcel.scanned", ({ payload }) => {
     const parcel = store.parcels.get(payload.parcelId);
-    if (!parcel) return;
+    if (!parcel || TERMINAL_PARCEL_STATES.includes(parcel.status)) return;
     parcel.status = "in-transit";
     parcel.depot = payload.depot;
     store.parcels.save(parcel);
