@@ -12,6 +12,9 @@ Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AF
 - [Judging criteria, with where to check each claim](docs/SCORECARD.md)
 - [Demo script](docs/DEMO.md)
 
+## What it investigates
+Two sample services with seeded ordering faults, both labelled as such: [`targets/storefront`](targets/storefront), and the larger [`targets/marketplace`](targets/marketplace) with ten domains, 32 handlers and twelve faults. Some faults show only when a handler crashes between an outside effect and its save, and one is a race between two handlers.
+
 ## Run it
 Needs Node.js 22.18 or later, git, and for repairs Tirion signed in to a model provider.
 

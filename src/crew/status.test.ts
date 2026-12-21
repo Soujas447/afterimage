@@ -86,6 +86,26 @@ test("a real repair passes, and new breaks, divergence and nominal changes fail"
   assert.equal(compareRuns(baseline, run([], false, "changed"), { scenarioId: "s", key: "orig" }, "inv").passed, false);
 });
 
+test("a held-out divergence counts against a repair only when the repair changed how that history ends", () => {
+  const heldOut = (diverged: boolean, outcome: string): NeighbourhoodResult => ({
+    scenarios: [
+      {
+        scenarioId: "s",
+        nominal: "n",
+        results: [
+          { key: "orig", violated: [], diverged: false, outcome: "o" },
+          { key: "held", violated: [], diverged, outcome },
+        ],
+      },
+    ],
+  });
+  const original = { scenarioId: "s", key: "orig" };
+  const before = heldOut(false, "same");
+  assert.equal(compareRuns(before, heldOut(true, "same"), original, "inv").passed, true);
+  const changed = compareRuns(before, heldOut(true, "different"), original, "inv");
+  assert.deepEqual(changed.failures, ["held-out history s held newly diverges from every valid ordering"]);
+});
+
 test("a replay that ran no held-out history fails", () => {
   const only: NeighbourhoodResult = {
     scenarios: [{ scenarioId: "s", nominal: "n", results: [{ key: "orig", violated: [], diverged: false, outcome: "a" }] }],

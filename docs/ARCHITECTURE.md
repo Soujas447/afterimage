@@ -46,7 +46,7 @@ Seven agents hand work to each other through Omega's file mailbox (`FileAgentMai
 1. Tests: the target's whole suite, which must include a new regression test.
 2. Secret scan: `tirion secrets scan`, with SonarQube's secret rules, on the worktree before any push. A secret in a touched file fails the gate, and nothing is published.
 3. SonarQube Cloud quality gate on the pull request, for the exact pushed commit. Open issues the change introduced also fail.
-4. Held-out replay: histories Tirion never saw must keep every invariant and agree with the baseline.
+4. Held-out replay: histories Tirion never saw must keep every invariant and agree with the baseline. A held-out history that ends exactly as it did before the repair is not counted as a new divergence.
 
 A failure goes back to Tirion as evidence, in the same session (`--resume`), up to three attempts. The auditor also reads main's own gate every round.
 

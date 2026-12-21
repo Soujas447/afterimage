@@ -90,6 +90,7 @@ export function buildBrief(input: BriefInput): string {
     "## Constraints",
     "- Make the smallest change that removes the cause. Do not paper over this one history.",
     "- Add a regression test for the cause in a new `*.test.ts` file beside the code, using `node:test`.",
+    "- Import the target's test helpers where it has them (look for `src/testing.ts`). Copied test code fails the duplication gate.",
     "- Do not touch `afterimage.target.ts`.",
     "- Do not edit existing tests.",
     "- Other histories of the same system will be used to judge your change. You are not shown them; a change that fixes only the history above will be rejected.",

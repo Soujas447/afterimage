@@ -46,3 +46,13 @@ Claude Code added these, each with tests:
 - The secret scan and session export were checked against the real Tirion 0.5.0: 171 tracked files scanned clean, and a 74 KB transcript with no script.
 - The verified run predates these changes, so its report shows no transcripts, scans or receipts. Its files were not changed.
 - Checks: tsc clean; lab 68, crew 68, others 54, storefront 9 pass.
+
+## 21 Dec — a harder target, and a flaw in the judge
+Claude Code wrote `targets/marketplace`: ten domains, 32 handlers, twelve seeded faults, and handlers that are correct on purpose. The lab confirms all twelve and confirms nothing against the others (`src/lab/marketplace.test.ts`).
+- Before using it, each fault was given a reference repair by hand and put through the held-out replay. The replay rejected three correct repairs out of twelve.
+- Two rejections were the judge's fault. It called a held-out history a new divergence although it ended exactly as it did before the repair: the fault had added wrong outcomes to the valid ones, so removing it exposed histories the repair never touched. Such a history no longer counts. One that ends differently still does, and the original history is judged as before.
+- The third was the scenario's fault: an auction closes on schedule, not because of one bid.
+- All twelve reference repairs now pass. They are not in the repository.
+- The replay rejections in run 2026-12-21T02-41-09-947Z were read again. They are not explained by this flaw: one repair still refunded twice, and the other appeared only in histories that crash the payment handler, where the event it emits is lost.
+- The repair brief now asks for existing test helpers to be reused, because copied tests failed the duplication gate.
+- Checks: tsc clean; 217 tests pass.

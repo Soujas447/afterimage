@@ -69,7 +69,8 @@ function judgeResult(
   for (const id of result.violated) {
     if (id !== invariantId && before?.violated.includes(id) !== true) found.push(`${label} newly breaks ${id}`);
   }
-  if (result.diverged && before?.diverged !== true) {
+  const untouched = !isOriginal && result.outcome === before?.outcome;
+  if (result.diverged && before?.diverged !== true && !untouched) {
     found.push(`${label} newly diverges from every valid ordering`);
   }
   return found;
@@ -79,6 +80,9 @@ function judgeResult(
  * Judges a repair by the whole neighbourhood of every scenario: the finding's invariant must never
  * break, no other invariant may break that held before, no divergence may appear that was absent
  * before, and every nominal outcome must be unchanged. A replay that ran no held-out history fails.
+ *
+ * A held-out history that ends exactly as it did before the repair is not a new divergence: the fault can add
+ * wrong outcomes to the valid ones, and removing it then exposes histories the repair never touched.
  */
 export function compareRuns(
   baseline: NeighbourhoodResult,
