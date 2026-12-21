@@ -1,0 +1,56 @@
+diff --git a/targets/storefront/src/handlers/refunds.test.ts b/targets/storefront/src/handlers/refunds.test.ts
+new file mode 100644
+index 0000000..644fd84
+--- /dev/null
++++ b/targets/storefront/src/handlers/refunds.test.ts
+@@ -0,0 +1,27 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { createApp } from "../app.ts";
++import type { AppEvent } from "../bus.ts";
++
++function event(id: string, type: string, payload: Record<string, unknown>): AppEvent {
++  return { id, type, source: "test", correlationId: id, causationIds: [], occurredAt: 0, payload };
++}
++
++async function settle(app: ReturnType<typeof createApp>, first: AppEvent): Promise<void> {
++  const queue = [first];
++  for (let next = queue.shift(); next; next = queue.shift()) {
++    queue.push(...(await app.bus.dispatch(next)));
++  }
++}
++
++test("a delivered refund request cannot refund its order a second time", async () => {
++  const app = createApp();
++  await settle(app, event("created", "order.created", { orderId: "o-1", customerId: "c-1", amount: 2500 }));
++  const request = event("refund-requested", "refund.requested", { refundId: "r-1", orderId: "o-1", amount: 2500 });
++  await settle(app, request);
++  await settle(app, request);
++
++  assert.equal(app.store.refunds.get("r-1")?.status, "completed");
++  assert.equal(app.store.payments.get("o-1")?.status, "refunded");
++  assert.equal(app.gateways.calls.filter((call) => call.kind === "payment.refund" && call.key === "o-1").length, 1);
++});
+diff --git a/targets/storefront/src/handlers/refunds.ts b/targets/storefront/src/handlers/refunds.ts
+index 8b2ebaf..03f501b 100644
+--- a/targets/storefront/src/handlers/refunds.ts
++++ b/targets/storefront/src/handlers/refunds.ts
+@@ -5,14 +5,16 @@ import type { Deps } from "../deps.ts";
+ export function registerRefundHandlers({ bus, store, gateways }: Deps): void {
+   bus.on("refund.requested", (event) => {
+     const { refundId, orderId, amount } = event.payload;
+-    const refund: Refund = store.refunds.get(refundId) ?? {
++    const existing = store.refunds.get(refundId);
++    if (existing) return;
++    const refund: Refund = {
+       id: refundId,
+       orderId,
+       amount,
+       status: "requested",
+     };
+-    gateways.payments.refund(orderId, amount);
+     store.refunds.save(refund);
++    gateways.payments.refund(orderId, amount);
+     bus.publish("refund.completed", { refundId, orderId }, event);
+   });
+ 

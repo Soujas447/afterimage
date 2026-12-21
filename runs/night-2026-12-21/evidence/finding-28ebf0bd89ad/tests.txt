@@ -1,0 +1,72 @@
+== commit f24ba2cf2f45a930b7028d1ad0181e6be356e2a9, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 4.5542
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.5018
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.3016
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.2605
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.3057
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.2433
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 12.2437
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.6503
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.5072
+  type: 'test'
+  ...
+# Subtest: a late payment capture cannot move a cancelled order
+ok 10 - a late payment capture cannot move a cancelled order
+  ---
+  duration_ms: 2.1701
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 173.6751
+

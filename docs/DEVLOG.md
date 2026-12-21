@@ -56,3 +56,12 @@ Claude Code wrote `targets/marketplace`: ten domains, 32 handlers, twelve seeded
 - The replay rejections in run 2026-12-21T02-41-09-947Z were read again. They are not explained by this flaw: one repair still refunded twice, and the other appeared only in histories that crash the payment handler, where the event it emits is lost.
 - The repair brief now asks for existing test helpers to be reused, because copied tests failed the duplication gate.
 - Checks: tsc clean; 217 tests pass.
+
+## 21 Dec — the first six-hour night (runs/night-2026-12-21)
+Ran on f908dc4 against `targets/storefront`, 04:49:31 to 10:49:31 UTC. Killed with `taskkill /F /T` at 04:50:11 during a repair and resumed at 04:50:27 from checkpoint 2.
+- All three confirmed faults ended `verified`. One needed a second attempt: the held-out replay found 7 problems in the first, and Tirion continued the same session.
+- Five suspicious or unconfirmed findings were left for a person. No repair was attempted on them.
+- Four Tirion sessions, 4 clean secret scans, 4 passed gates.
+- The repairs were done by 04:57. The remaining hours were watching and heartbeats, which is why the harder target was written.
+- The auditor could not reach SonarQube twice (05:27 and 10:42) and recorded it as unavailable.
+- The published copy leaves out four machine-readable session exports that contain a local user name (its OMISSIONS.md).

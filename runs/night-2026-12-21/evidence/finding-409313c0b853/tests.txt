@@ -1,0 +1,144 @@
+== commit 507fc21e7cbfacba486baa875176fbf5a73317ca, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 2.672
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.4436
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.2574
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.9136
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.3406
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.3368
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 9.9886
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5441
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.6831
+  type: 'test'
+  ...
+# Subtest: a repeated payment capture cannot change a delivered order
+ok 10 - a repeated payment capture cannot change a delivered order
+  ---
+  duration_ms: 2.7855
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167.8917
+
+== commit f0092fbd2f91cbba99f7faecaf82942bfd1f55d6, exit code 0 ==
+TAP version 13
+# Subtest: a new order is charged, paid and handed to the courier
+ok 1 - a new order is charged, paid and handed to the courier
+  ---
+  duration_ms: 2.6889
+  type: 'test'
+  ...
+# Subtest: a delivered parcel completes the order
+ok 2 - a delivered parcel completes the order
+  ---
+  duration_ms: 0.4182
+  type: 'test'
+  ...
+# Subtest: a cancelled order stays cancelled when it is cancelled twice
+ok 3 - a cancelled order stays cancelled when it is cancelled twice
+  ---
+  duration_ms: 0.5329
+  type: 'test'
+  ...
+# Subtest: a delivered order cannot be cancelled
+ok 4 - a delivered order cannot be cancelled
+  ---
+  duration_ms: 0.6072
+  type: 'test'
+  ...
+# Subtest: a refund request refunds the payment once and completes
+ok 5 - a refund request refunds the payment once and completes
+  ---
+  duration_ms: 0.4304
+  type: 'test'
+  ...
+# Subtest: a subscription can be started, renewed and cancelled
+ok 6 - a subscription can be started, renewed and cancelled
+  ---
+  duration_ms: 0.3483
+  type: 'test'
+  ...
+# Subtest: every scenario replays in order without a handler error
+ok 7 - every scenario replays in order without a handler error
+  ---
+  duration_ms: 10.3237
+  type: 'test'
+  ...
+# Subtest: scenario events carry the ids the handlers derive
+ok 8 - scenario events carry the ids the handlers derive
+  ---
+  duration_ms: 0.5207
+  type: 'test'
+  ...
+# Subtest: the adapter reports gateway calls as effects
+ok 9 - the adapter reports gateway calls as effects
+  ---
+  duration_ms: 0.4843
+  type: 'test'
+  ...
+# Subtest: a repeated payment capture cannot change a delivered order
+ok 10 - a repeated payment capture cannot change a delivered order
+  ---
+  duration_ms: 1.2759
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175.7896
+

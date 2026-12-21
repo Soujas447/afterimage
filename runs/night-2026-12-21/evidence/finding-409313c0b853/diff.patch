@@ -1,0 +1,49 @@
+diff --git a/targets/storefront/src/handlers/payments.test.ts b/targets/storefront/src/handlers/payments.test.ts
+new file mode 100644
+index 0000000..e5b8456
+--- /dev/null
++++ b/targets/storefront/src/handlers/payments.test.ts
+@@ -0,0 +1,27 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { createApp } from "../app.ts";
++import type { AppEvent } from "../bus.ts";
++
++function event(id: string, type: string, payload: Record<string, unknown>): AppEvent {
++  return { id, type, source: "test", correlationId: id, causationIds: [], occurredAt: 0, payload };
++}
++
++async function settle(app: ReturnType<typeof createApp>, first: AppEvent): Promise<void> {
++  const queue = [first];
++  for (let next = queue.shift(); next; next = queue.shift()) {
++    queue.push(...(await app.bus.dispatch(next)));
++  }
++}
++
++test("a repeated payment capture cannot change a delivered order", async () => {
++  const app = createApp();
++  const captured = event("evt-o-1-created:payment.captured", "payment.captured", { orderId: "o-1" });
++  await settle(app, event("evt-o-1-created", "order.created", { orderId: "o-1", customerId: "c-1", amount: 2500 }));
++  await settle(app, event("evt-o-1-delivered", "shipment.delivered", { orderId: "o-1" }));
++
++  await settle(app, captured);
++
++  assert.equal(app.store.orders.get("o-1")?.status, "delivered");
++  assert.equal(app.store.shipments.get("shp-o-1")?.status, "delivered");
++});
+diff --git a/targets/storefront/src/handlers/payments.ts b/targets/storefront/src/handlers/payments.ts
+index 311f5bc..caf021a 100644
+--- a/targets/storefront/src/handlers/payments.ts
++++ b/targets/storefront/src/handlers/payments.ts
+@@ -1,9 +1,10 @@
++import { TERMINAL_ORDER_STATES } from "../domain.ts";
+ import type { Deps } from "../deps.ts";
+ 
+ export function registerPaymentHandlers({ bus, store }: Deps): void {
+   bus.on("payment.captured", (event) => {
+     const order = store.orders.get(event.payload.orderId);
+-    if (!order) return;
++    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;
+     order.status = "paid";
+     store.orders.save(order);
+     bus.publish("shipment.requested", { orderId: order.id }, event);

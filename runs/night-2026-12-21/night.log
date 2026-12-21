@@ -1,0 +1,186 @@
+2026-12-21T04:49:31.381Z [system] boot (start) at revision f908dc42a784
+2026-12-21T04:49:31.519Z [fact] cartographer map mapped 12 files: 10 handlers, 7 candidate invariants
+2026-12-21T04:49:32.102Z [fact] experimenter explore round 1 at budget 100: 1614 histories run, 58 impossible and 4 unsupported ones skipped, 373 new experiments, 8 findings
+2026-12-21T04:49:32.128Z [verdict] analyst finding-fb9e7bb3a420 suspicious, left for a person: order o-1 ends "pending"; every valid ordering ends "delivered"
+2026-12-21T04:49:32.139Z [verdict] analyst finding-409313c0b853 confirmed: Once an order reaches "delivered" it never changes state. Broken on order while handling payment.captured.
+2026-12-21T04:49:32.144Z [verdict] analyst finding-6515b2679a0f needs-review, left for a person: courier.book happens at most once for the same business key. Broken on courier.book while handling shipment.requested.
+2026-12-21T04:49:32.150Z [verdict] analyst finding-28ebf0bd89ad confirmed: Once an order reaches "cancelled" it never changes state. Broken on order while handling payment.captured.
+2026-12-21T04:49:32.156Z [verdict] analyst finding-13551eec1b12 confirmed: A refund for an order is sent to the payment gateway only once. Broken on payment.refund while handling refund.requested.
+2026-12-21T04:49:32.161Z [verdict] analyst finding-73bc347fbd1e suspicious, left for a person: effect mail.send s-5 happens 3 times; every valid ordering has it 2 times
+2026-12-21T04:49:32.168Z [verdict] analyst finding-c5a72842f4b4 suspicious, left for a person: subscription s-5 ends "active"; every valid ordering ends "cancelled"
+2026-12-21T04:49:32.175Z [verdict] analyst finding-7e0f9badb04e needs-review, left for a person: Once a subscription reaches "cancelled" it never changes state. Broken on subscription while handling subscription.renewed.
+2026-12-21T04:49:33.385Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T04:49:33.921Z [system] investigator finding-409313c0b853/reproduce step started
+2026-12-21T04:49:34.130Z [fact] investigator finding-409313c0b853/reproduce the minimal history reproduced 3/3 times
+2026-12-21T04:49:34.168Z [system] investigator finding-409313c0b853/reproduce step finished: reproduced 3/3
+2026-12-21T04:49:34.298Z [system] analyst finding-409313c0b853/diagnose step started
+2026-12-21T04:49:34.315Z [inference] analyst finding-409313c0b853/diagnose the violation happens while handling payment.captured
+2026-12-21T04:49:34.317Z [hypothesis] analyst finding-409313c0b853/diagnose the cause lies in the handler of payment.captured; a repair must hold in other histories too
+2026-12-21T04:49:34.319Z [system] analyst finding-409313c0b853/diagnose step finished: responsible event type payment.captured; brief of 4311 characters
+2026-12-21T04:49:34.449Z [system] repairer finding-409313c0b853/delegate step started
+2026-12-21T04:49:34.455Z [system] repairer finding-409313c0b853/delegate attempt 1: handing the task to the repairer
+2026-12-21T04:50:26.969Z [system] took over a stale lock left by process 39120
+2026-12-21T04:50:27.091Z [system] boot (resume) at revision f908dc42a784
+2026-12-21T04:50:27.156Z [fact] cartographer map mapped 12 files: 10 handlers, 7 candidate invariants
+2026-12-21T04:50:27.178Z [system] finding-409313c0b853 resuming from checkpoint 2 (after_superstep)
+2026-12-21T04:50:27.235Z [system] repairer finding-409313c0b853/delegate step started
+2026-12-21T04:50:27.371Z [system] repairer finding-409313c0b853/delegate attempt 1 restarted in a reset worktree
+2026-12-21T04:50:27.371Z [system] repairer finding-409313c0b853/delegate attempt 1: handing the task to the repairer
+2026-12-21T04:51:17.016Z [fact] repairer finding-409313c0b853/delegate repairer completed: completed
+2026-12-21T04:51:17.017Z [hypothesis] repairer finding-409313c0b853/delegate the repairer reports: Updated the payment handler to accept captures only while an order is `pending`. This prevents duplicate captures from changing delivered, cancelled, or otherwise advanced orders.
+
+Added a regression test for replaying a capture after delivery. The storefront tests passed (10/10), and `tsc --noEmit` passed.
+2026-12-21T04:51:18.249Z [fact] repairer finding-409313c0b853/delegate Tirion's transcript of session sess_85649d9546b3b7e5 saved as tirion-session-1.html
+2026-12-21T04:51:18.876Z [fact] repairer finding-409313c0b853/delegate committed 507fc21e7cbfacba486baa875176fbf5a73317ca on afterimage/night-2026-12-21/finding-409313c0b853
+2026-12-21T04:51:18.877Z [system] repairer finding-409313c0b853/delegate step finished: attempt 1: committed
+2026-12-21T04:51:19.012Z [system] verifier finding-409313c0b853/test step started
+2026-12-21T04:51:19.409Z [fact] verifier finding-409313c0b853/test test passed for 507fc21e7cbf
+2026-12-21T04:51:19.410Z [system] verifier finding-409313c0b853/test step finished: all tests passed
+2026-12-21T04:51:19.530Z [system] auditor finding-409313c0b853/gate step started
+2026-12-21T04:51:20.173Z [fact] auditor finding-409313c0b853/gate secret scan clean for 507fc21e7cbf: 184 files scanned, no secret found
+2026-12-21T04:52:11.758Z [fact] auditor finding-409313c0b853/gate gate passed for 507fc21e7cbf
+2026-12-21T04:52:11.759Z [system] auditor finding-409313c0b853/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/4)
+2026-12-21T04:52:11.870Z [system] verifier finding-409313c0b853/replay step started
+2026-12-21T04:52:12.551Z [fact] verifier finding-409313c0b853/replay held-out replay ran 425 histories and found 7 problems
+2026-12-21T04:52:12.557Z [fact] verifier finding-409313c0b853/replay replay failed for 507fc21e7cbf
+2026-12-21T04:52:12.566Z [system] verifier finding-409313c0b853/replay attempt 2: handing the task to the repairer
+2026-12-21T04:52:12.567Z [system] verifier finding-409313c0b853/replay attempt 2 continues Tirion session sess_85649d9546b3b7e5
+2026-12-21T04:52:55.076Z [fact] verifier finding-409313c0b853/replay repairer completed: completed
+2026-12-21T04:52:55.077Z [hypothesis] verifier finding-409313c0b853/replay the repairer reports: Changed the payment handler to ignore captures only when the order is in a terminal state, preserving its prior behavior for nonterminal states. This addresses the broader replay divergence from the previous pending-only guard while protecting delivered and cancelled orders.
+
+The storefront tests passed (10/10), and `tsc --noEmit` passed.
+2026-12-21T04:52:58.234Z [fact] verifier finding-409313c0b853/replay Tirion's transcript of session sess_85649d9546b3b7e5 saved as tirion-session-2.html
+2026-12-21T04:52:58.918Z [fact] verifier finding-409313c0b853/replay committed f0092fbd2f91cbba99f7faecaf82942bfd1f55d6 on afterimage/night-2026-12-21/finding-409313c0b853
+2026-12-21T04:52:59.330Z [fact] verifier finding-409313c0b853/replay test passed for f0092fbd2f91
+2026-12-21T04:53:03.270Z [fact] verifier finding-409313c0b853/replay secret scan clean for f0092fbd2f91: 184 files scanned, no secret found
+2026-12-21T04:53:37.521Z [fact] verifier finding-409313c0b853/replay gate passed for f0092fbd2f91
+2026-12-21T04:53:38.136Z [fact] verifier finding-409313c0b853/replay held-out replay ran 425 histories and found no problem
+2026-12-21T04:53:38.142Z [fact] verifier finding-409313c0b853/replay replay passed for f0092fbd2f91
+2026-12-21T04:53:38.143Z [system] verifier finding-409313c0b853/replay step finished: 425 held-out histories held
+2026-12-21T04:53:38.257Z [system] auditor finding-409313c0b853/settle step started
+2026-12-21T04:53:38.417Z [verdict] auditor finding-409313c0b853/settle repair verified
+2026-12-21T04:53:38.441Z [fact] auditor finding-409313c0b853/settle Omega proof receipt afterimage-finding-409313c0b853-f0092fbd2f91 filed: passed, every check passed
+2026-12-21T04:53:38.506Z [fact] auditor finding-409313c0b853/settle the branch afterimage/night-2026-12-21/finding-409313c0b853 stays for a person to review
+2026-12-21T04:53:38.507Z [system] auditor finding-409313c0b853/settle step finished: repair verified
+2026-12-21T04:53:38.639Z [system] investigation finding-409313c0b853 ended: verified
+2026-12-21T04:53:39.106Z [system] investigator finding-28ebf0bd89ad/reproduce step started
+2026-12-21T04:53:39.314Z [fact] investigator finding-28ebf0bd89ad/reproduce the minimal history reproduced 3/3 times
+2026-12-21T04:53:39.321Z [system] investigator finding-28ebf0bd89ad/reproduce step finished: reproduced 3/3
+2026-12-21T04:53:39.428Z [system] analyst finding-28ebf0bd89ad/diagnose step started
+2026-12-21T04:53:39.435Z [inference] analyst finding-28ebf0bd89ad/diagnose the violation happens while handling payment.captured
+2026-12-21T04:53:39.436Z [hypothesis] analyst finding-28ebf0bd89ad/diagnose the cause lies in the handler of payment.captured; a repair must hold in other histories too
+2026-12-21T04:53:39.437Z [system] analyst finding-28ebf0bd89ad/diagnose step finished: responsible event type payment.captured; brief of 3984 characters
+2026-12-21T04:53:39.545Z [system] repairer finding-28ebf0bd89ad/delegate step started
+2026-12-21T04:53:39.552Z [system] repairer finding-28ebf0bd89ad/delegate attempt 1: handing the task to the repairer
+2026-12-21T04:54:28.592Z [fact] repairer finding-28ebf0bd89ad/delegate repairer completed: completed
+2026-12-21T04:54:28.593Z [hypothesis] repairer finding-28ebf0bd89ad/delegate the repairer reports: Updated the payment handler to ignore captures for terminal orders, preventing a cancelled order from becoming paid or triggering shipment. Added a regression test for a late capture after cancellation.
+
+Both requested checks passed: all 10 storefront tests and `tsc --noEmit`.
+2026-12-21T04:54:29.805Z [fact] repairer finding-28ebf0bd89ad/delegate Tirion's transcript of session sess_2f0567d48affedda saved as tirion-session-1.html
+2026-12-21T04:54:30.454Z [fact] repairer finding-28ebf0bd89ad/delegate committed f24ba2cf2f45a930b7028d1ad0181e6be356e2a9 on afterimage/night-2026-12-21/finding-28ebf0bd89ad
+2026-12-21T04:54:30.455Z [system] repairer finding-28ebf0bd89ad/delegate step finished: attempt 1: committed
+2026-12-21T04:54:30.597Z [system] verifier finding-28ebf0bd89ad/test step started
+2026-12-21T04:54:30.998Z [fact] verifier finding-28ebf0bd89ad/test test passed for f24ba2cf2f45
+2026-12-21T04:54:31.000Z [system] verifier finding-28ebf0bd89ad/test step finished: all tests passed
+2026-12-21T04:54:31.121Z [system] auditor finding-28ebf0bd89ad/gate step started
+2026-12-21T04:54:31.742Z [fact] auditor finding-28ebf0bd89ad/gate secret scan clean for f24ba2cf2f45: 184 files scanned, no secret found
+2026-12-21T04:55:07.533Z [fact] auditor finding-28ebf0bd89ad/gate gate passed for f24ba2cf2f45
+2026-12-21T04:55:07.533Z [system] auditor finding-28ebf0bd89ad/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/5)
+2026-12-21T04:55:07.630Z [system] verifier finding-28ebf0bd89ad/replay step started
+2026-12-21T04:55:08.222Z [fact] verifier finding-28ebf0bd89ad/replay held-out replay ran 425 histories and found no problem
+2026-12-21T04:55:08.227Z [fact] verifier finding-28ebf0bd89ad/replay replay passed for f24ba2cf2f45
+2026-12-21T04:55:08.228Z [system] verifier finding-28ebf0bd89ad/replay step finished: 425 held-out histories held
+2026-12-21T04:55:08.339Z [system] auditor finding-28ebf0bd89ad/settle step started
+2026-12-21T04:55:08.492Z [verdict] auditor finding-28ebf0bd89ad/settle repair verified
+2026-12-21T04:55:08.513Z [fact] auditor finding-28ebf0bd89ad/settle Omega proof receipt afterimage-finding-28ebf0bd89ad-f24ba2cf2f45 filed: passed, every check passed
+2026-12-21T04:55:08.561Z [fact] auditor finding-28ebf0bd89ad/settle the branch afterimage/night-2026-12-21/finding-28ebf0bd89ad stays for a person to review
+2026-12-21T04:55:08.562Z [system] auditor finding-28ebf0bd89ad/settle step finished: repair verified
+2026-12-21T04:55:08.693Z [system] investigation finding-28ebf0bd89ad ended: verified
+2026-12-21T04:55:09.139Z [system] investigator finding-13551eec1b12/reproduce step started
+2026-12-21T04:55:09.358Z [fact] investigator finding-13551eec1b12/reproduce the minimal history reproduced 3/3 times
+2026-12-21T04:55:09.369Z [system] investigator finding-13551eec1b12/reproduce step finished: reproduced 3/3
+2026-12-21T04:55:09.482Z [system] analyst finding-13551eec1b12/diagnose step started
+2026-12-21T04:55:09.493Z [inference] analyst finding-13551eec1b12/diagnose the violation happens while handling refund.requested
+2026-12-21T04:55:09.494Z [hypothesis] analyst finding-13551eec1b12/diagnose the cause lies in the handler of refund.requested; a repair must hold in other histories too
+2026-12-21T04:55:09.495Z [system] analyst finding-13551eec1b12/diagnose step finished: responsible event type refund.requested; brief of 5406 characters
+2026-12-21T04:55:09.606Z [system] repairer finding-13551eec1b12/delegate step started
+2026-12-21T04:55:09.614Z [system] repairer finding-13551eec1b12/delegate attempt 1: handing the task to the repairer
+2026-12-21T04:56:12.789Z [fact] repairer finding-13551eec1b12/delegate repairer completed: completed
+2026-12-21T04:56:12.790Z [hypothesis] repairer finding-13551eec1b12/delegate the repairer reports: Fixed duplicate refund delivery by returning when the refund record already exists, and saving a new record before calling the payment gateway. Added a regression test that redelivers the same request and checks the gateway is called only once.
+
+Both requested checks passed: the storefront tests (10 passed) and `tsc --noEmit`.
+2026-12-21T04:56:14.003Z [fact] repairer finding-13551eec1b12/delegate Tirion's transcript of session sess_8df24549ac006fe8 saved as tirion-session-1.html
+2026-12-21T04:56:14.633Z [fact] repairer finding-13551eec1b12/delegate committed 2a82ffacda410f25531cde514a676b88bccecdec on afterimage/night-2026-12-21/finding-13551eec1b12
+2026-12-21T04:56:14.635Z [system] repairer finding-13551eec1b12/delegate step finished: attempt 1: committed
+2026-12-21T04:56:14.764Z [system] verifier finding-13551eec1b12/test step started
+2026-12-21T04:56:15.150Z [fact] verifier finding-13551eec1b12/test test passed for 2a82ffacda41
+2026-12-21T04:56:15.151Z [system] verifier finding-13551eec1b12/test step finished: all tests passed
+2026-12-21T04:56:15.268Z [system] auditor finding-13551eec1b12/gate step started
+2026-12-21T04:56:15.860Z [fact] auditor finding-13551eec1b12/gate secret scan clean for 2a82ffacda41: 184 files scanned, no secret found
+2026-12-21T04:56:57.821Z [fact] auditor finding-13551eec1b12/gate gate passed for 2a82ffacda41
+2026-12-21T04:56:57.822Z [system] auditor finding-13551eec1b12/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/6)
+2026-12-21T04:56:57.926Z [system] verifier finding-13551eec1b12/replay step started
+2026-12-21T04:56:58.542Z [fact] verifier finding-13551eec1b12/replay held-out replay ran 425 histories and found no problem
+2026-12-21T04:56:58.549Z [fact] verifier finding-13551eec1b12/replay replay passed for 2a82ffacda41
+2026-12-21T04:56:58.549Z [system] verifier finding-13551eec1b12/replay step finished: 425 held-out histories held
+2026-12-21T04:56:58.652Z [system] auditor finding-13551eec1b12/settle step started
+2026-12-21T04:56:58.804Z [verdict] auditor finding-13551eec1b12/settle repair verified
+2026-12-21T04:56:58.832Z [fact] auditor finding-13551eec1b12/settle Omega proof receipt afterimage-finding-13551eec1b12-2a82ffacda41 filed: passed, every check passed
+2026-12-21T04:56:58.892Z [fact] auditor finding-13551eec1b12/settle the branch afterimage/night-2026-12-21/finding-13551eec1b12 stays for a person to review
+2026-12-21T04:56:58.893Z [system] auditor finding-13551eec1b12/settle step finished: repair verified
+2026-12-21T04:56:59.027Z [system] investigation finding-13551eec1b12 ended: verified
+2026-12-21T04:56:59.650Z [fact] experimenter explore round 2 at budget 200: 2341 histories run, 200 impossible and 7 unsupported ones skipped, 181 new experiments, 8 findings
+2026-12-21T04:57:00.261Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T04:57:01.148Z [fact] experimenter explore round 3 at budget 400: 3561 histories run, 362 impossible and 13 unsupported ones skipped, 302 new experiments, 8 findings
+2026-12-21T04:57:01.718Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T04:57:02.709Z [fact] experimenter explore round 4 at budget 800: 4317 histories run, 570 impossible and 17 unsupported ones skipped, 188 new experiments, 8 findings
+2026-12-21T04:57:03.233Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T04:57:03.234Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T04:57:04.063Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T05:12:04.251Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T05:12:07.167Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T05:27:07.454Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T05:27:07.467Z [fact] auditor sonar SonarQube gate on main: unavailable (fetch failed)
+2026-12-21T05:42:07.653Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T05:42:08.518Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T05:57:08.706Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T05:57:09.638Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T06:12:09.807Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T06:12:10.906Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T06:27:11.081Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T06:27:12.687Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T06:42:12.886Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T06:42:15.381Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T06:57:15.543Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T06:57:16.558Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T07:12:16.722Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T07:12:19.213Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T07:27:19.419Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T07:27:19.932Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T07:42:20.112Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T07:42:21.036Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T07:57:21.223Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T07:57:21.993Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T08:12:22.171Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T08:12:24.844Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T08:27:25.034Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T08:27:26.026Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T08:42:26.210Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T08:42:27.965Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T08:57:28.253Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T08:57:29.259Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T09:12:29.425Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T09:12:30.106Z [fact] auditor sonar SonarQube gate on main: OK for f908dc42a784, analysed 2026-12-21T04:47:32+0000
+2026-12-21T09:27:30.271Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T09:27:33.418Z [fact] auditor sonar SonarQube gate on main: OK for 47467eeb9f23, analysed 2026-12-21T09:18:03+0000
+2026-12-21T09:42:33.634Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T09:42:34.350Z [fact] auditor sonar SonarQube gate on main: OK for 47467eeb9f23, analysed 2026-12-21T09:18:03+0000
+2026-12-21T09:57:34.535Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T09:57:35.419Z [fact] auditor sonar SonarQube gate on main: OK for 47467eeb9f23, analysed 2026-12-21T09:18:03+0000
+2026-12-21T10:12:35.599Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T10:12:36.963Z [fact] auditor sonar SonarQube gate on main: OK for 47467eeb9f23, analysed 2026-12-21T09:18:03+0000
+2026-12-21T10:27:37.136Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T10:27:39.666Z [fact] auditor sonar SonarQube gate on main: OK for 47467eeb9f23, analysed 2026-12-21T09:18:03+0000
+2026-12-21T10:42:39.839Z [system] heartbeat: waiting for a change at revision f908dc42a784, 0 queued
+2026-12-21T10:42:50.597Z [fact] auditor sonar SonarQube gate on main: unavailable (fetch failed)
+2026-12-21T10:49:31.432Z [system] closing: the deadline passed

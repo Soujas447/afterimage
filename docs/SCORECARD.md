@@ -19,11 +19,13 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **Tirion runs through Omega's `CommandSubagentRunner`** in a `LocalSandbox` that inherits no environment.
 - **Omega traces every tool call** to `runs/<run>/traces/`.
 - **Omega files an evidence proof receipt** for every settled repair (`runs/<run>/proof-receipts.json`), with a fingerprint and an integrity check.
-- **Six unattended hours and the pull-the-plug test:** *not yet run. This section will link the run when it is.*
+- **A six-hour night:** [`runs/night-2026-12-21`](../runs/night-2026-12-21), 04:49:31 to 10:49:31 UTC on 21 December. Three confirmed faults, three verified repairs (pull requests left open), four Tirion sessions, 178 ledger records with the chain intact.
+- **The pull-the-plug test** is in the same run. At 04:50:11 the whole process tree was killed while Tirion was working. At 04:50:27 the run took over the stale lock and resumed from checkpoint 2; reproduction and diagnosis were not repeated. Nobody touched it after that.
+- **What that night does not show:** six hours of repairs. The repairs were finished by 04:57. After that the run watched for a new revision, with a heartbeat and a check of main's gate every 15 minutes. Two of those checks could not reach SonarQube and are recorded as unavailable.
 
 ## Agents working together (20)
 - **Seven roles:** cartographer, analyst, experimenter, investigator, repairer (Tirion), verifier, auditor. Each does one job and hands the result on.
-- **The Crew screen** shows every handoff in order, what came back, and whether the ledger records it cites exist. In the verified run, 115 of 115 cited records are in the ledger.
+- **The Crew screen** shows every handoff in order, what came back, and whether the ledger records it cites exist. In the first verified run (`2026-12-21T02-41-09-947Z`), 115 of 115 cited records are in the ledger.
 - **Deterministic agents find and judge; Tirion repairs.** The model sees one minimal history. It never sees the histories used to judge it.
 
 ## Real team trust (20)
@@ -31,7 +33,7 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **Nothing reaches `verified` without all four gates:** tests, secret scan, SonarQube and held-out replay. A gate that did not run is recorded as not run.
 - **Repairs wait as pull requests.** Nothing is merged. Each run has its own branches, so it never pushes over an earlier run's pull request.
 - **The morning report and the interface are read-only.** They show only what the run's files record, with ledger hashes next to the claims.
-- **Failures stay in the record.** The verified run keeps an overfitted repair caught by the replay and copied tests caught by SonarQube.
+- **Failures stay in the record.** The first verified run keeps an overfitted repair caught by the replay and copied tests caught by SonarQube.
 - **Redaction is documented.** The only edit to a run log removed a machine path, and it is listed in that run's `REDACTIONS.md`. The ledger was never edited.
 - **Tirion never gets credentials:** the GitHub token is not in its environment, and its sandbox has no network.
 

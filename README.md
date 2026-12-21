@@ -4,7 +4,7 @@
 
 Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AFTERIMAGE looks for event histories that leave a service in a state that should never have existed, hands the repair to Tirion, and checks the result through SonarQube and an independent replay. An Omega workflow runs the loop overnight.
 
-**Status: built for WeMakeDevs Night Shift, 20–23 December 2026.** The analyser, lab, crew, report and interface work end to end. The first repair verified by tests, the SonarQube gate and a held-out replay is in [`runs/2026-12-21T02-41-09-947Z`](runs/2026-12-21T02-41-09-947Z). The six-hour unattended run has not happened yet.
+**Status: built for WeMakeDevs Night Shift, 20–23 December 2026.** The analyser, lab, crew, report and interface work end to end. The first six-hour night is in [`runs/night-2026-12-21`](runs/night-2026-12-21): killed on purpose in its first minute, resumed from a checkpoint, three faults found and all three repairs verified by tests, a secret scan, the SonarQube gate and a held-out replay. The first verified repair came from an earlier pass, [`runs/2026-12-21T02-41-09-947Z`](runs/2026-12-21T02-41-09-947Z).
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Research and prior art](docs/RESEARCH.md)

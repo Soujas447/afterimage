@@ -1,0 +1,49 @@
+diff --git a/targets/storefront/src/handlers/payments.test.ts b/targets/storefront/src/handlers/payments.test.ts
+new file mode 100644
+index 0000000..17000fb
+--- /dev/null
++++ b/targets/storefront/src/handlers/payments.test.ts
+@@ -0,0 +1,27 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { createApp } from "../app.ts";
++import type { AppEvent } from "../bus.ts";
++
++function event(id: string, type: string, payload: Record<string, unknown>): AppEvent {
++  return { id, type, source: "test", correlationId: "o-1", causationIds: [], occurredAt: 0, payload };
++}
++
++async function settle(app: ReturnType<typeof createApp>, first: AppEvent): Promise<void> {
++  const queue = [first];
++  for (let next = queue.shift(); next; next = queue.shift()) {
++    queue.push(...(await app.bus.dispatch(next)));
++  }
++}
++
++test("a late payment capture cannot move a cancelled order", async () => {
++  const app = createApp();
++  await settle(app, event("created", "order.created", { orderId: "o-1", customerId: "c-1", amount: 2500 }));
++  await settle(app, event("cancelled", "order.cancelled", { orderId: "o-1" }));
++  const shipmentCount = app.gateways.calls.filter((call) => call.kind === "courier.book").length;
++
++  await settle(app, event("late-capture", "payment.captured", { orderId: "o-1" }));
++
++  assert.equal(app.store.orders.get("o-1")?.status, "cancelled");
++  assert.equal(app.gateways.calls.filter((call) => call.kind === "courier.book").length, shipmentCount);
++});
+diff --git a/targets/storefront/src/handlers/payments.ts b/targets/storefront/src/handlers/payments.ts
+index 311f5bc..caf021a 100644
+--- a/targets/storefront/src/handlers/payments.ts
++++ b/targets/storefront/src/handlers/payments.ts
+@@ -1,9 +1,10 @@
++import { TERMINAL_ORDER_STATES } from "../domain.ts";
+ import type { Deps } from "../deps.ts";
+ 
+ export function registerPaymentHandlers({ bus, store }: Deps): void {
+   bus.on("payment.captured", (event) => {
+     const order = store.orders.get(event.payload.orderId);
+-    if (!order) return;
++    if (!order || TERMINAL_ORDER_STATES.includes(order.status)) return;
+     order.status = "paid";
+     store.orders.save(order);
+     bus.publish("shipment.requested", { orderId: order.id }, event);
