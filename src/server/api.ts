@@ -9,6 +9,7 @@ import { buildReport, renderReport } from "../report/report.ts";
 import { isEvidenceName, isSafeSegment, readEvidence, readRun } from "../report/run.ts";
 import type { EvidenceName, RunSnapshot } from "../report/run.ts";
 import { asSentence, currentResult, repairSteps, repairWords } from "../report/words.ts";
+import { attemptsOf } from "./attempts.ts";
 import { buildHistoryView } from "./history.ts";
 import { groupByHour } from "./overnight.ts";
 import { readSettings } from "./settings.ts";
@@ -126,6 +127,18 @@ function overview(run: RunSnapshot): ApiResponse {
         : { id: top.id, sentence: sentenceFor(state, top), history: buildHistoryView(top, state.invariants) },
     needsPerson: report.needsPerson,
     humour: report.humour,
+    pipeline:
+      state === null
+        ? []
+        : Object.values(state.investigations).map((inv) => ({
+            id: inv.id,
+            title: own(state.findings, inv.findingId)?.title ?? null,
+            verdict: own(state.findings, inv.findingId)?.verdict ?? null,
+            repair: inv.repair,
+            repairWords: repairWords(inv.repair),
+            steps: repairSteps(inv),
+            commits: attemptsOf(run.records, inv.id),
+          })),
   });
 }
 
@@ -176,6 +189,7 @@ function investigationBody(run: RunSnapshot, state: RunState, finding: Finding):
     sonar: { ...stageBlock(inv, "gate"), gate: parseJson(evidence("gate.json")) as GateResult | null },
     replay: { ...stageBlock(inv, "replay"), report: parseJson(evidence("replay.json")) as ReplayReport | null },
     audit: records.filter((r) => r.investigationId === finding.id),
+    attempts: attemptsOf(records, finding.id),
     history: buildHistoryView(finding, state.invariants),
   };
 }
@@ -215,6 +229,7 @@ function repairs(run: RunSnapshot): ApiResponse {
           repairWords: repairWords(inv.repair),
           steps: repairSteps(inv),
           attempts: inv.attempts,
+          commits: attemptsOf(run.records, inv.id),
           diff: readEvidence(run.dir, inv.id, "diff.patch"),
         }));
   return ok({ run: runSummary(run), repairs: list });

@@ -237,6 +237,11 @@ export function mountHistory(container, view, { small = false } = {}) {
   const state = { entity: "", type: "", valid: false, table: !small && narrowScreen(), selection: null };
   const layout = layoutHistory(view, small ? SMALL : FULL);
   const { svg, scene, place } = drawScene(layout, view, !small);
+  // Fill the space a short history leaves, up to a limit so labels stay a sensible size; a long one
+  // keeps its own width and scrolls. CSSOM properties are allowed by the page's CSP.
+  svg.style.width = `min(100%, ${Math.round(layout.width * (small ? 1.1 : 1.2))}px)`;
+  svg.style.minWidth = `${Math.round(layout.width * (small ? 0.6 : 1))}px`;
+  svg.style.height = "auto";
   svg.setAttribute("aria-label", `Causal history of ${view.scenarioId}: ${view.events.length} events created, ${view.deliveries.length} deliveries processed`);
   const canvas = h("div", { class: "history-canvas", tabindex: small ? null : "0" }, svg);
   const inspector = h("aside", { class: "inspector", "aria-label": "Inspector" });

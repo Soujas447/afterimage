@@ -53,7 +53,8 @@ a:hover { text-decoration-color: var(--quiet); }
 .nav li a { display: block; padding: 6px 0 6px 12px; text-decoration: none; color: var(--quiet); border-left: 2px solid transparent; }
 .nav li a:hover { color: var(--text); }
 .nav li a[aria-current="page"] { color: var(--text); border-left-color: var(--signal); }
-.run-line { color: var(--quiet); margin-top: 28px; word-break: break-all; }
+.run-line { color: var(--quiet); margin-top: 28px; display: grid; gap: 2px; font-size: 11.5px; }
+.run-label { letter-spacing: 0.14em; text-transform: uppercase; font-size: 10.5px; }
 
 .main { padding: 32px 40px 80px; max-width: 1280px; min-width: 0; }
 .main:focus { outline: none; }
@@ -87,7 +88,8 @@ dl.facts dt { color: var(--quiet); }
 dl.facts dd { margin: 0; }
 
 .claim-list { list-style: none; padding: 0; margin: 0; }
-.claim-list li { padding: 8px 0; border-bottom: 1px solid var(--rule); display: flex; gap: 16px; justify-content: space-between; }
+.claim-list li { padding: 8px 0; border-bottom: 1px solid var(--rule); display: flex; gap: 16px; justify-content: space-between; align-items: baseline; }
+.claim-list li > :first-child { flex: 1; min-width: 0; }
 .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet); border: 1px solid var(--rule); border-radius: 2px; padding: 0 5px; margin-right: 8px; }
 .label.fact { color: var(--text); }
 .label.hypothesis { color: var(--suspicious); border-color: var(--suspicious); }
@@ -179,3 +181,44 @@ pre { background: var(--raised); border: 1px solid var(--rule); border-radius: 2
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Outcomes and the repair pipeline. A mark and a word always go with the colour. */
+.ok { color: var(--verified); }
+.bad { color: var(--violation); }
+.warn { color: var(--suspicious); }
+.headline { font-family: var(--serif); font-size: 26px; line-height: 1.3; margin: 4px 0 8px; }
+.headline .sep { color: var(--rule); }
+.status-line { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; margin: 6px 0 14px; }
+.outcome { font-weight: 500; }
+
+.pipeline { list-style: none; display: flex; flex-wrap: wrap; padding: 0; margin: 0 0 18px; }
+.pipe { display: inline-flex; align-items: center; gap: 7px; padding: 6px 16px 6px 12px; border: 1px solid var(--rule); border-left-width: 0; background: var(--raised); font-size: 12.5px; color: var(--quiet); }
+.pipe:first-child { border-left-width: 1px; border-radius: 2px 0 0 2px; }
+.pipe:last-child { border-radius: 0 2px 2px 0; }
+.pipe-mark { font-family: var(--mono); font-weight: 700; width: 1.2em; text-align: center; }
+.pipe.ok { color: var(--text); }
+.pipe.ok .pipe-mark { color: var(--verified); }
+.pipe.bad { color: var(--text); border-color: var(--violation); border-left-width: 1px; }
+.pipe.bad .pipe-mark { color: var(--violation); }
+.pipe.warn .pipe-mark { color: var(--suspicious); }
+.pipeline.compact { margin: 0; flex-wrap: nowrap; }
+.pipeline.compact .pipe { padding: 2px 6px; }
+
+table.attempts td.check { white-space: nowrap; }
+.check-detail { display: block; color: var(--quiet); font-size: 12px; white-space: normal; }
+.check.none { color: var(--quiet); }
+
+.test-list { list-style: none; padding: 0; margin: 8px 0; columns: 2 340px; column-gap: 32px; }
+.test-list li { padding: 3px 0; break-inside: avoid; display: flex; gap: 8px; }
+.test-list li.ok .pipe-mark { color: var(--verified); }
+.test-list li.bad { color: var(--violation); }
+details.raw { margin-top: 10px; }
+details.raw summary { cursor: pointer; color: var(--quiet); font-size: 12.5px; }
+details.raw pre { margin-top: 8px; }
+.lede-small { font-family: var(--serif); font-size: 18px; margin: 6px 0; }
+
+.diff-files { display: grid; gap: 14px; }
+.diff .hunk { grid-column: 1 / -1; color: var(--quiet); padding: 4px 10px; border-bottom: 1px solid var(--rule); background: var(--ground); }
+.diff.single { grid-template-columns: 1fr; }
+.pipeline-table td { vertical-align: middle; }
+.history.small { display: inline-block; max-width: 100%; }

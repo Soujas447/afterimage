@@ -3,7 +3,8 @@
 
 import { enc, get } from "./api.js";
 import { h } from "./dom.js";
-import { NOT_RUN, clock, json, percent, plural, shortHash, shown, verdictMark, verdictWord, when } from "./format.js";
+import { NOT_RUN, clock, percent, plural, shortHash, shown, verdictMark, verdictWord, when } from "./format.js";
+import { attemptTable, diffView, pipelineStrip, repairTone, replaySummary, testSummary } from "./evidence.js";
 import { mountHistory } from "./history.js";
 
 const main = () => document.getElementById("main");
@@ -30,7 +31,12 @@ function showChain(run) {
   alert.hidden = !broken;
   alert.textContent = broken ? `The ledger's hash chain does not verify: ${run.chain.problems.join("; ")}. Nothing below can be trusted.` : "";
   const line = document.getElementById("run-line");
-  line.textContent = run.runId === null ? "No run state in this folder." : `run ${run.runId}\n${run.chain === null ? "no ledger" : `${plural(run.chain.records, "record")}, chain ${run.chain.ok ? "intact" : "BROKEN"}`}`;
+  const chain = run.chain === null ? "no ledger" : `${plural(run.chain.records, "record")} \u00b7 chain ${run.chain.ok ? "intact" : "BROKEN"}`;
+  line.replaceChildren(
+    ...(run.runId === null
+      ? ["No run state in this folder."]
+      : [h("span", { class: "run-label" }, "Run"), h("span", null, when(run.started)), h("span", { class: run.chain?.ok === false ? "violation-text" : "quiet" }, chain)]),
+  );
 }
 
 function noRun(run) {
@@ -77,6 +83,50 @@ function claimList(claims, nothing) {
   );
 }
 
+const REJECTED = new Set(["tests-failed", "gate-failed", "replay-failed"]);
+
+function headline(data) {
+  const verified = data.pipeline.filter((row) => row.repair === "verified").length;
+  const rejected = data.pipeline.filter((row) => REJECTED.has(row.repair)).length;
+  const parts = [
+    `${plural(verified, "repair")} verified`,
+    `${rejected} rejected by the checks`,
+    `${data.needsPerson.length} ${data.needsPerson.length === 1 ? "thing needs" : "things need"} a person`,
+  ];
+  return h(
+    "p",
+    { class: "headline" },
+    h("span", { class: verified > 0 ? "ok" : "" }, parts[0]),
+    h("span", { class: "sep", "aria-hidden": "true" }, " / "),
+    parts[1],
+    h("span", { class: "sep", "aria-hidden": "true" }, " / "),
+    parts[2],
+  );
+}
+
+function pipelineTable(rows) {
+  if (rows.length === 0) return empty("No finding was handed to the repairer.");
+  return h(
+    "table",
+    { class: "pipeline-table" },
+    h("thead", null, h("tr", null, ["Finding handed to Tirion", "Commits", "Proposed \u2192 verified", "Outcome"].map((name) => h("th", { scope: "col" }, name)))),
+    h(
+      "tbody",
+      null,
+      rows.map((row) =>
+        h(
+          "tr",
+          { class: "link-row", onclick: () => (location.hash = `#/investigations/${enc(row.id)}`) },
+          h("td", { class: "title-cell" }, h("a", { href: `#/investigations/${enc(row.id)}` }, shown(row.title))),
+          h("td", { class: "mono" }, String(row.commits.length)),
+          h("td", null, pipelineStrip(row.steps, { compact: true })),
+          h("td", { class: `outcome ${repairTone(row.repair)}` }, row.repairWords),
+        ),
+      ),
+    ),
+  );
+}
+
 async function overview() {
   const data = await get("/api/overview");
   showChain(data.run);
@@ -84,25 +134,19 @@ async function overview() {
   if (missing !== null) return missing;
   const drawing = h("div");
   if (data.top !== null) mountHistory(drawing, data.top.history, { small: true });
-  const top = data.top === null ? [empty("No open finding.")] : [h("p", { class: "lede" }, data.top.sentence), drawing, h("p", null, h("a", { href: `#/investigations/${enc(data.top.id)}` }, "Open the investigation"))];
-  const out = [
+  const top = data.top === null ? [empty("No open finding.")] : [h("p", { class: "lede" }, data.top.sentence), drawing, h("p", null, h("a", { href: `#/investigations/${enc(data.top.id)}` }, "Open the investigation \u2192"))];
+  return [
     h("p", { class: "eyebrow" }, `${shown(data.run.target)} \u00b7 started ${when(data.run.started)} \u00b7 ${data.run.closed === null ? "still running" : `closed ${when(data.run.closed)}`}`),
-    h("h1", null, "The most serious open finding"),
+    h("h1", null, "What happened overnight"),
+    headline(data),
+    h("p", { class: "quiet" }, `${plural(data.run.findings ?? 0, "finding")} from ${plural(data.run.rounds ?? 0, "round")} of exploration; ${plural(Math.max(data.run.boots.length - 1, 0), "restart")}. Nothing is merged: every repair waits as a pull request.`),
+    h("h2", null, "The crew's repairs"),
+    pipelineTable(data.pipeline),
+    h("h2", null, "The most serious open finding"),
     ...top,
     h("h2", null, "Needs a person"),
     claimList(data.needsPerson, "Nothing is waiting for a person."),
-    h("h2", null, "This run"),
-    h(
-      "dl",
-      { class: "facts" },
-      h("dt", null, "Rounds"), h("dd", null, shown(data.run.rounds)),
-      h("dt", null, "Findings"), h("dd", null, shown(data.run.findings)),
-      h("dt", null, "Investigations"), h("dd", null, shown(data.run.investigations)),
-      h("dt", null, "Verified repairs"), h("dd", null, shown(data.run.verified)),
-      h("dt", null, "Restarts"), h("dd", null, String(Math.max(data.run.boots.length - 1, 0))),
-    ),
   ];
-  return out;
 }
 
 async function investigations() {
@@ -124,18 +168,13 @@ function ruleSection(rule) {
 }
 
 function recordLine(record) {
-  return h("li", null, h("span", { class: `label ${record.kind}` }, record.kind), record.message, " ", hash(record.hash));
+  return h("li", null, h("span", null, h("span", { class: `label ${record.kind}` }, record.kind), record.message), hash(record.hash));
 }
 
 function rootCause(cause) {
   const all = [...cause.facts, ...cause.inferences, ...cause.hypotheses];
   if (all.length === 0) return empty("No diagnosis was recorded.");
   return h("ul", { class: "claim-list" }, all.map(recordLine));
-}
-
-function stepList(steps) {
-  if (steps === null) return empty("No repair was attempted.");
-  return h("ol", { class: "steps" }, steps.map((step) => h("li", null, h("span", { class: "step-name" }, step.name), h("span", { class: `state ${step.state.replaceAll(" ", "-")}` }, step.state))));
 }
 
 function stageResult(block, name) {
@@ -159,12 +198,23 @@ function gateLinks(evidence) {
   ];
 }
 
+const CONDITION_NAMES = {
+  new_reliability_rating: "Reliability rating of new code",
+  new_security_rating: "Security rating of new code",
+  new_maintainability_rating: "Maintainability rating of new code",
+  new_duplicated_lines_density: "Duplicated new lines, %",
+  new_security_hotspots_reviewed: "Security hotspots reviewed, %",
+  new_coverage: "Coverage of new code, %",
+};
+
 function sonarSection(sonar) {
   const gate = sonar.gate;
   if (gate === null) return [stageResult(sonar, "SonarQube")];
   if (gate.status === "unavailable") return [stageResult(sonar, "SonarQube"), h("dl", { class: "facts" }, h("dt", null, "Why"), h("dd", null, shown(gate.reason)))];
-  const conditions = gate.conditions.map((c) => h("div", { class: "mono" }, `${c.metric}: ${c.status} (${shown(c.actual)} against ${shown(c.threshold)})`));
-  const issues = gate.issues.length === 0 ? "none open" : gate.issues.map((issue) => h("div", { class: "mono" }, json(issue)));
+  const conditions = gate.conditions.map((c) =>
+    h("div", { class: c.status === "OK" ? "ok" : "bad" }, `${c.status === "OK" ? "\u2713" : "\u2717"} ${CONDITION_NAMES[c.metric] ?? c.metric}: ${shown(c.actual)} `, h("span", { class: "quiet mono" }, `(${c.metric}, limit ${shown(c.threshold)})`)),
+  );
+  const issues = gate.issues.length === 0 ? "none open" : gate.issues.map((issue) => h("div", { class: "mono" }, `${issue.component.replace(/^[^:]*:/, "")}${issue.line === null ? "" : `:${issue.line}`}  ${issue.message}`));
   return [
     stageResult(sonar, "SonarQube"),
     h("dl", { class: "facts" }, ...gateLinks(gate.evidence), h("dt", null, "Conditions"), h("dd", null, conditions), h("dt", null, "Issues"), h("dd", null, issues)),
@@ -175,32 +225,8 @@ function replaySection(replay) {
   const report = replay.report;
   return [
     stageResult(replay, "Held-out replay"),
-    report === null ? null : h("pre", null, json(report)),
+    replaySummary(report),
   ];
-}
-
-function diffView(patch) {
-  if (patch === null) return empty("No diff was recorded.");
-  const grid = h("div", { class: "diff", role: "table", "aria-label": "Repair diff, before and after" });
-  let left = 0;
-  let right = 0;
-  for (const line of patch.split("\n")) {
-    const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(line);
-    if (line.startsWith("diff --git")) grid.append(h("div", { class: "file" }, line.replace(/^diff --git a\/(\S+) b\/\S+$/, "$1")));
-    else if (hunk !== null) {
-      left = Number(hunk[1]);
-      right = Number(hunk[2]);
-      grid.append(h("div", { class: "file" }, line));
-    } else if (line.startsWith("---") || line.startsWith("+++") || line.startsWith("index ")) continue;
-    else if (line.startsWith("-")) grid.append(side(left++, line.slice(1), "del"), side(null, "", ""));
-    else if (line.startsWith("+")) grid.append(side(null, "", ""), side(right++, line.slice(1), "add"));
-    else if (line.startsWith(" ")) grid.append(side(left++, line.slice(1), ""), side(right++, line.slice(1), ""));
-  }
-  return grid;
-}
-
-function side(number, text, kind) {
-  return h("div", { class: "side" }, h("span", { class: "num" }, number === null ? "" : String(number)), h("span", { class: `code ${kind}`.trim() }, text));
 }
 
 async function investigation(id) {
@@ -212,7 +238,8 @@ async function investigation(id) {
   return [
     h("p", { class: "eyebrow mono" }, data.id),
     h("h1", null, data.title),
-    h("p", null, verdict(data.verdict), "  ", inv === null ? "No repair was attempted." : `Repair: ${inv.repairWords}, after ${plural(inv.attempts.length, "attempt")}.`, data.left ? h("span", { class: "label" }, "left for a person") : null),
+    h("p", { class: "status-line" }, verdict(data.verdict), inv === null ? h("span", null, "No repair was attempted.") : h("span", { class: `outcome ${repairTone(inv.repair)}` }, `Repair ${inv.repairWords}`), data.left ? h("span", { class: "label" }, "left for a person") : null),
+    inv === null ? null : pipelineStrip(data.repair.steps),
     history,
     h(
       "ol",
@@ -220,8 +247,9 @@ async function investigation(id) {
       section("Rule", ruleSection(data.rule)),
       section("Reproduction", data.reproduction.records.length === 0 ? empty("Not reproduced by the crew.") : h("ul", { class: "claim-list" }, data.reproduction.records.map(recordLine))),
       section("Root cause", h("p", { class: "quiet" }, "Facts were observed; hypotheses were not checked."), rootCause(data.rootCause)),
-      section("Repair", stepList(data.repair.steps), diffView(data.repair.diff)),
-      section("Tests", stageResult(data.tests, "Tests"), data.tests.output === null ? null : h("pre", null, data.tests.output)),
+      section("Repair attempts", h("p", { class: "quiet" }, "Each commit Tirion made, and what each check said about exactly that commit."), attemptTable(data.attempts)),
+      section("Repair diff", diffView(data.repair.diff)),
+      section("Tests", stageResult(data.tests, "Tests"), testSummary(data.tests.output)),
       section("SonarQube", ...sonarSection(data.sonar)),
       section("Held-out replay", ...replaySection(data.replay)),
       section("Audit trail", data.audit.length === 0 ? empty("No records.") : h("ul", { class: "claim-list" }, data.audit.map((record) => h("li", null, h("span", null, h("span", { class: "mono quiet" }, `${clock(record.at)} `), h("span", { class: `label ${record.kind}` }, record.kind), `${shown(record.role, "system")}: ${record.message}`), hash(record.hash))))),
@@ -269,8 +297,9 @@ async function repairs() {
     h("p", { class: "quiet" }, "Verified means tests, the SonarQube gate and the held-out replay all passed for the same commit."),
     ...data.repairs.flatMap((repair) => [
       h("h2", null, h("a", { href: `#/investigations/${enc(repair.id)}` }, shown(repair.title))),
-      h("p", null, `${repair.repairWords}, after ${plural(repair.attempts.length, "attempt")}.`),
-      stepList(repair.steps),
+      h("p", { class: `outcome ${repairTone(repair.repair)}` }, `${repair.repairWords}, after ${plural(repair.commits.length, "commit")}.`),
+      pipelineStrip(repair.steps),
+      attemptTable(repair.commits),
       diffView(repair.diff),
     ]),
   ];

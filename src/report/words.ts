@@ -40,7 +40,7 @@ function stepState(result: StageResult | undefined, unavailable: string): string
   return result.status === "failed" ? "failed" : unavailable;
 }
 
-/** Proposed, applied, tests passed, gate passed, verified, each said in words. */
+/** Proposed, applied, tests passed, gate passed, replay passed, verified, each said in words. */
 export function repairSteps(inv: InvestigationState): RepairStep[] {
   const made = inv.head !== null;
   return [
@@ -48,6 +48,7 @@ export function repairSteps(inv: InvestigationState): RepairStep[] {
     { name: "applied", state: made ? "reached" : "not reached" },
     { name: "tests passed", state: made ? stepState(currentResult(inv, "test"), "not run") : "not reached" },
     { name: "gate passed", state: made ? stepState(currentResult(inv, "gate"), "SonarQube did not run") : "not reached" },
+    { name: "replay passed", state: made ? stepState(currentResult(inv, "replay"), "not run") : "not reached" },
     { name: "verified", state: inv.repair === "verified" ? "reached" : "not reached" },
   ];
 }
