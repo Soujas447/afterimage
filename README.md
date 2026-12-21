@@ -4,7 +4,7 @@
 
 Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AFTERIMAGE looks for event histories that leave a service in a state that should never have existed, hands the repair to Tirion, and checks the result through SonarQube and an independent replay. An Omega workflow runs the loop overnight.
 
-**Status: early build, started 20 December 2026 for WeMakeDevs Night Shift.** The shared contract is written and tested. The analyser, lab, crew and interface are in progress. No overnight run has happened yet.
+**Status: built for WeMakeDevs Night Shift, 20–23 December 2026.** The analyser, lab, crew, report and interface work end to end. The first repair verified by tests, the SonarQube gate and a held-out replay is in [`runs/2026-12-21T02-41-09-947Z`](runs/2026-12-21T02-41-09-947Z). The six-hour unattended run has not happened yet.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Research and prior art](docs/RESEARCH.md)
@@ -17,9 +17,18 @@ Needs Node.js 22.18 or later.
     npm run check
     npm test
 
+## How AFTERIMAGE uses Tirion, SonarQube and Omega
+Each of these is part of how the system runs, not just a tool used to build it.
+
+- **Tirion repairs.** Every repair is a headless Tirion session in its own git worktree: workspace access only, network closed, any permission prompt fails, and nine environment variables passed through. A retry resumes the previous session (`--resume`), so Tirion keeps what it learned, and the retry brief says which check failed and why. Each session's tokens and estimated cost go into the ledger, and Tirion's own transcript of it (`sessions export --html`) is saved as evidence and linked from the interface.
+- **SonarQube guards and judges.** Before anything is pushed, `tirion secrets scan` checks the worktree with SonarQube's secret rules. A secret in a file the repair touched fails the gate, and the branch is not published. The repair then goes up as a pull request, and the SonarQube Cloud quality gate on it decides. A failing condition goes back to Tirion as advice, and for duplication the advice names the files, read from SonarQube's measures API. Open issues the change introduced count as a failure even when the gate passes.
+- **Omega runs the night.** Every investigation is an Omega workflow with seven tool steps. A checkpoint is saved before each step, so a killed process resumes where it stopped. Agents hand work over through Omega's file mailbox, and Tirion is launched through Omega's `CommandSubagentRunner` in a `LocalSandbox` that inherits no environment. Omega writes a trace of every tool call (`runs/<run>/traces/`). Every settled repair gets an Omega evidence proof receipt, with four checks (tests, secret scan, SonarQube gate, held-out replay) tied to one commit and backed by ledger hashes (`runs/<run>/proof-receipts.json`).
+
+The morning report counts all of this from the run's files: Tirion sessions, tokens and cost, secret scans, gate results, receipts.
+
 ## Tools used to build this
 - **Tirion** (Sonar's coding agent) wrote the analyser, lab, sample service, Omega crew and SonarQube gate from the briefs in `docs/briefs/`. At run time it is the only agent that changes code: every repair is Tirion's.
 - **Claude Code** wrote the research, architecture and briefs, reviews the results, and from 21 December writes code directly. Commits say which tool wrote them.
-- **Antigravity (`agy`)** runs inside AFTERIMAGE as an independent, read-only reviewer of repairs. It writes no project code.
+- **Antigravity (`agy`)** was considered as an independent, read-only reviewer of repairs. It is not wired in, and it wrote no project code.
 
 MIT licensed.

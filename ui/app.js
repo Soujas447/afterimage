@@ -6,6 +6,7 @@ import { h } from "./dom.js";
 import { NOT_RUN, clock, percent, plural, shortHash, shown, verdictMark, verdictWord, when } from "./format.js";
 import { attemptTable, diffView, pipelineStrip, repairTone, replaySummary, testSummary } from "./evidence.js";
 import { mountHistory } from "./history.js";
+import { receiptList, secretScan, tirionSessions, toolPanel } from "./tools.js";
 
 const main = () => document.getElementById("main");
 
@@ -142,6 +143,8 @@ async function overview() {
     h("p", { class: "quiet" }, `${plural(data.run.findings ?? 0, "finding")} from ${plural(data.run.rounds ?? 0, "round")} of exploration; ${plural(Math.max(data.run.boots.length - 1, 0), "restart")}. Nothing is merged: every repair waits as a pull request.`),
     h("h2", null, "The crew's repairs"),
     pipelineTable(data.pipeline),
+    h("h2", null, "Tirion, SonarQube and Omega tonight"),
+    toolPanel(data.tools),
     h("h2", null, "The most serious open finding"),
     ...top,
     h("h2", null, "Needs a person"),
@@ -248,10 +251,13 @@ async function investigation(id) {
       section("Reproduction", data.reproduction.records.length === 0 ? empty("Not reproduced by the crew.") : h("ul", { class: "claim-list" }, data.reproduction.records.map(recordLine))),
       section("Root cause", h("p", { class: "quiet" }, "Facts were observed; hypotheses were not checked."), rootCause(data.rootCause)),
       section("Repair attempts", h("p", { class: "quiet" }, "Each commit Tirion made, and what each check said about exactly that commit."), attemptTable(data.attempts)),
+      section("Tirion sessions", h("p", { class: "quiet" }, "Each Tirion session behind an attempt. Since the crew learned to resume, a retry continues the session before it. A transcript is Tirion's own export."), tirionSessions(data.tirion, data.id)),
       section("Repair diff", diffView(data.repair.diff)),
       section("Tests", stageResult(data.tests, "Tests"), testSummary(data.tests.output)),
+      section("Secret scan", h("p", { class: "quiet" }, "Tirion's scanner on SonarQube's secret rules reads the repair before anything is pushed."), secretScan(data.secrets)),
       section("SonarQube", ...sonarSection(data.sonar)),
       section("Held-out replay", ...replaySection(data.replay)),
+      section("Omega proof receipt", receiptList(data.receipts)),
       section("Audit trail", data.audit.length === 0 ? empty("No records.") : h("ul", { class: "claim-list" }, data.audit.map((record) => h("li", null, h("span", null, h("span", { class: "mono quiet" }, `${clock(record.at)} `), h("span", { class: `label ${record.kind}` }, record.kind), `${shown(record.role, "system")}: ${record.message}`), hash(record.hash))))),
     ),
   ];

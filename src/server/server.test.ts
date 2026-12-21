@@ -137,3 +137,28 @@ test("a hostile title comes back as data and is escaped in the markdown report",
     rmSync(copy, { recursive: true, force: true });
   }
 });
+
+test("a Tirion transcript is served as a sandboxed page that runs no script", async () => {
+  const runDir = mkdtempSync(path.join(os.tmpdir(), "transcript-"));
+  cpSync(FIXTURE, runDir, { recursive: true });
+  const id = "finding-409313c0b853";
+  writeFileSync(path.join(runDir, "evidence", id, "tirion-session-1.html"), "<html><style>p{}</style><p>session</p></html>");
+  const own = createUiServer({ runDir, uiDir: path.join(PROJECT, "ui"), fontsDir: path.join(PROJECT, "node_modules", "@fontsource-variable"), env: {}, ports: PORTS });
+  const url = await listenUi(own, 0);
+  try {
+    const response = await fetch(`${url}api/evidence/${id}/tirion-session-1.html`);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type") ?? "", /^text\/html/);
+    const policy = response.headers.get("content-security-policy") ?? "";
+    assert.match(policy, /^sandbox;/);
+    assert.doesNotMatch(policy, /script-src/);
+    for (const name of ["tirion-session-0.html", "tirion-session-1.htm", "tirion-session-1.html.js"]) {
+      assert.equal((await fetch(`${url}api/evidence/${id}/${name}`)).status, 404, name);
+    }
+    const detail = await body(`/api/investigations/${id}`, runDir);
+    assert.deepEqual((detail["tirion"] as { transcripts: string[] }).transcripts, ["tirion-session-1.html"]);
+  } finally {
+    own.close();
+    rmSync(runDir, { recursive: true, force: true });
+  }
+});

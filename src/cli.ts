@@ -9,6 +9,7 @@ import type { NightSummary } from "./crew/night.ts";
 import { confine, recordedTarget } from "./crew/paths.ts";
 import { RunStore } from "./crew/store.ts";
 import { TirionRepairer, tirionOptionsFromEnv } from "./crew/tirion.ts";
+import { TirionCli } from "./crew/tirionTools.ts";
 import { writeReport } from "./report/report.ts";
 import { createUiServer, listenUi } from "./server/server.ts";
 
@@ -53,6 +54,7 @@ function start(target: string, runDir: string, hours: number | undefined, once: 
     runDir,
     clock: () => new Date(),
     repairer: new TirionRepairer(tirionOptionsFromEnv(process.env)),
+    tools: new TirionCli(tirionOptionsFromEnv(process.env)),
     gate: sonarCloudGate(process.env),
     once,
     ...(hours === undefined ? {} : { hours }),

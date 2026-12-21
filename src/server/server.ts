@@ -30,13 +30,24 @@ const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "cache-control": "no-store",
 };
 
-function send(response: ServerResponse, status: number, type: string, body: string | Buffer): void {
-  response.writeHead(status, { ...SECURITY_HEADERS, "content-type": type });
+/**
+ * Tirion's session export is one HTML file with its own inline styles and no script. It is shown as a
+ * sandboxed document: no script, no network, no form, and it cannot reach the interface around it.
+ */
+const TRANSCRIPT_HEADERS: Readonly<Record<string, string>> = {
+  ...SECURITY_HEADERS,
+  "content-security-policy":
+    "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
+
+function send(response: ServerResponse, status: number, type: string, body: string | Buffer, headers = SECURITY_HEADERS): void {
+  response.writeHead(status, { ...headers, "content-type": type });
   response.end(body);
 }
 
 function sendApi(response: ServerResponse, result: ApiResponse): void {
-  if ("text" in result) send(response, result.status, "text/plain; charset=utf-8", result.text);
+  if ("transcript" in result) send(response, result.status, "text/html; charset=utf-8", result.transcript, TRANSCRIPT_HEADERS);
+  else if ("text" in result) send(response, result.status, "text/plain; charset=utf-8", result.text);
   else send(response, result.status, "application/json; charset=utf-8", JSON.stringify(result.body));
 }
 

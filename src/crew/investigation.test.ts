@@ -10,7 +10,8 @@ import { runInvestigation } from "./investigation.ts";
 import { verifyLedger } from "./ledger.ts";
 import { TestDoubleRepairer, createFixture, fixtureDeps, loadFinding } from "./testdouble.ts";
 import type { DoubleMode } from "./testdouble.ts";
-import type { Repairer } from "./tirion.ts";
+import type { Repairer, RepairRequest } from "./tirion.ts";
+import type { SecretScan, TirionTools } from "./tirionTools.ts";
 import { headRevision } from "./worktree.ts";
 
 const CHILD = fileURLToPath(new URL("./resume.fixture.ts", import.meta.url));
@@ -126,4 +127,102 @@ test("a failed duplication gate reaches the repairer as advice that names the fi
   assert.match(retry, /The previous attempt failed at: gate/);
   assert.match(retry, /new_duplicated_lines_density: 37\.0 \(threshold 3\): too much of the new code repeats other new code/);
   assert.match(retry, /refunds\.test\.ts/);
+});
+
+const PASSED_GATE: GateResult = {
+  status: "passed",
+  conditions: [],
+  issues: [],
+  evidence: { pullRequestUrl: "https://github.com/o/r/pull/7", commit: "c", analysisDate: "2026-12-21T02:52:24+0000", dashboardUrl: "https://sonarcloud.io/x" },
+};
+
+/** Stands in for Tirion's scanner and exporter, and remembers what it was asked. */
+class FakeTools implements TirionTools {
+  readonly exported: string[] = [];
+  scans = 0;
+  readonly #scan: SecretScan;
+
+  constructor(scan: SecretScan) {
+    this.#scan = scan;
+  }
+
+  scanSecrets(): Promise<SecretScan> {
+    this.scans += 1;
+    return Promise.resolve(this.#scan);
+  }
+
+  async exportSession(_workspace: string, sessionId: string, htmlFile: string): Promise<boolean> {
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(htmlFile, `<html>${sessionId}</html>`);
+    this.exported.push(path.basename(htmlFile));
+    return true;
+  }
+}
+
+const CLEAN: SecretScan = { outcome: "clean", findings: [], detail: "9 files scanned, no secret found" };
+
+async function withTools(root: string, tools: TirionTools, gate: QualityGate, repairer: Repairer = new TestDoubleRepairer("fixes-the-cause")) {
+  const deps = { ...(await fixtureDeps(root, repairer, await headRevision(path.join(root, "repo")))), gate, tools };
+  return { deps, result: await runInvestigation(deps, loadFinding(root)) };
+}
+
+test("a verified repair keeps Tirion's transcript, a secret scan, an Omega trace and an Omega proof receipt", async () => {
+  const root = await setup();
+  const tools = new FakeTools(CLEAN);
+  const { result } = await withTools(root, tools, { check: () => Promise.resolve(PASSED_GATE) });
+  assert.equal(result.repair, "verified");
+  const evidence = path.join(root, "run", "evidence", loadFinding(root).id);
+  assert.deepEqual(tools.exported, ["tirion-session-1.html"]);
+  assert.ok(existsSync(path.join(evidence, "secrets.json")));
+  const trace = JSON.parse(readFileSync(path.join(root, "run", "traces", `${loadFinding(root).id}.json`), "utf8")) as unknown[];
+  assert.ok(trace.length > 0);
+  const receipts = JSON.parse(readFileSync(path.join(root, "run", "proof-receipts.json"), "utf8")) as unknown;
+  const text = JSON.stringify(receipts);
+  assert.match(text, /afterimage-repair/);
+  assert.match(text, /"passed":true/);
+  assert.match(text, /pull\/7/);
+  assert.match(readFileSync(path.join(root, "run", "ledger.jsonl"), "utf8"), /Omega proof receipt afterimage-/);
+});
+
+test("a secret in a file the repair touched fails the gate before anything is published", async () => {
+  const root = await setup();
+  const leak = { path: "targets/storefront/src/handlers/refunds.ts", line: 3, rule: "stripe-api-key", rspec: "S6732", name: "Stripe API Key" };
+  const tools = new FakeTools({ outcome: "findings", findings: [leak], detail: "1 secret(s) found in 9 files scanned" });
+  let published = 0;
+  const gate: QualityGate = {
+    check: () => {
+      published += 1;
+      return Promise.resolve(PASSED_GATE);
+    },
+  };
+  const { result } = await withTools(root, tools, gate);
+  assert.equal(published, 0);
+  assert.equal(result.repair, "gate-failed");
+  assert.ok(tools.scans >= 1);
+  const saved = JSON.parse(readFileSync(path.join(root, "run", "evidence", loadFinding(root).id, "secrets.json"), "utf8")) as { blocking: unknown[] };
+  assert.equal(saved.blocking.length, 1);
+});
+
+test("a secret that was already in the base does not block the repair", async () => {
+  const root = await setup();
+  const old = { path: "targets/storefront/README.md", line: 1, rule: "stripe-api-key", rspec: "S6732", name: "Stripe API Key" };
+  const tools = new FakeTools({ outcome: "findings", findings: [old], detail: "1 secret(s) found" });
+  const { result } = await withTools(root, tools, { check: () => Promise.resolve(PASSED_GATE) });
+  assert.equal(result.repair, "verified");
+});
+
+test("a retry continues the earlier Tirion session", async () => {
+  const root = await setup();
+  const double = new TestDoubleRepairer("fixes-only-the-minimal-history");
+  const requests: RepairRequest[] = [];
+  const repairer: Repairer = {
+    repair: (request) => {
+      requests.push(request);
+      return double.repair(request);
+    },
+  };
+  await withTools(root, new FakeTools(CLEAN), { check: () => Promise.resolve(PASSED_GATE) }, repairer);
+  assert.ok(requests.length >= 2);
+  assert.equal(requests[0]?.resumeSession, undefined);
+  assert.equal(requests[1]?.resumeSession, "test-double");
 });

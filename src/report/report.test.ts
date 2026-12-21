@@ -89,3 +89,28 @@ test("asSentence ends a title with exactly one full stop", () => {
   assert.equal(asSentence("Broken on order"), "Broken on order.");
   assert.equal(asSentence("Really? "), "Really?");
 });
+
+test("the tool section counts what the run's files record and invents nothing", () => {
+  const plain = buildReport(readRun(FIXTURE));
+  assert.equal(plain.tools.omega.receipts.length, 0);
+  assert.equal(plain.tools.tirion.transcripts, 0);
+  assert.deepEqual(plain.tools.secretScans, {});
+  assert.match(renderReport(plain), /secret scan, on SonarQube's secret rules, before any push: not recorded in this run/);
+  const receipt = {
+    version: 1,
+    records: [
+      {
+        id: "afterimage-finding-1-abc",
+        status: "passed",
+        passed: true,
+        generatedAt: "2026-12-21T03:00:00.000Z",
+        fingerprint: "f",
+        summary: { integrity: "verified" },
+        receipt: { subject: { id: "finding-1", ref: "abc" }, checks: [{ id: "test", status: "passed", summary: "ok" }] },
+      },
+    ],
+  };
+  const report = withCopy((dir) => writeFileSync(path.join(dir, "proof-receipts.json"), JSON.stringify(receipt)));
+  assert.equal(report.tools.omega.receipts[0]?.integrity, "verified");
+  assert.match(renderReport(report), /afterimage-finding-1-abc: passed, integrity verified; test passed/);
+});

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { Finding, Invariant } from "../model/types.ts";
 import { asList, asRecord, asText } from "../crew/json.ts";
@@ -27,14 +27,22 @@ export const EVIDENCE_FILES = [
   "gate.json",
   "replay.json",
   "tirion.json",
+  "secrets.json",
 ] as const;
-export type EvidenceName = (typeof EVIDENCE_FILES)[number];
+/** Tirion's own HTML export of one repair session, one per attempt. */
+export type TranscriptName = `tirion-session-${number}.html`;
+export type EvidenceName = (typeof EVIDENCE_FILES)[number] | TranscriptName;
+const TRANSCRIPT = /^tirion-session-[1-9]\d{0,2}\.html$/;
 
 const KINDS: readonly string[] = ["fact", "inference", "hypothesis", "verdict", "system"];
 const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 export function isEvidenceName(name: string): name is EvidenceName {
-  return (EVIDENCE_FILES as readonly string[]).includes(name);
+  return (EVIDENCE_FILES as readonly string[]).includes(name) || isTranscriptName(name);
+}
+
+export function isTranscriptName(name: string): name is TranscriptName {
+  return TRANSCRIPT.test(name);
 }
 
 /** A single path segment that cannot climb out of its directory. */
@@ -135,4 +143,94 @@ export function readEvidence(dir: string, investigationId: string, name: Evidenc
   if (!isSafeSegment(investigationId)) return null;
   const file = path.join(dir, "evidence", investigationId, name);
   return existsSync(file) ? readFileSync(file, "utf8") : null;
+}
+
+/** The Tirion session transcripts kept for an investigation, in attempt order. */
+export function transcriptsOf(dir: string, investigationId: string): TranscriptName[] {
+  const folder = path.join(dir, "evidence", investigationId);
+  if (!isSafeSegment(investigationId) || !existsSync(folder)) return [];
+  const names = readdirSync(folder).filter(isTranscriptName);
+  const attempt = (name: string): number => Number(name.replace(/\D/g, ""));
+  return names.sort((a, b) => attempt(a) - attempt(b));
+}
+
+/** One Omega evidence proof receipt as filed in `proof-receipts.json`. */
+export interface ReceiptSummary {
+  readonly id: string;
+  readonly investigationId: string;
+  readonly commit: string;
+  readonly status: string;
+  readonly passed: boolean;
+  readonly integrity: string;
+  readonly fingerprint: string;
+  readonly generatedAt: string;
+  readonly checks: readonly { readonly id: string; readonly status: string; readonly summary: string }[];
+}
+
+function toCheck(value: unknown): ReceiptSummary["checks"][number] {
+  const check = asRecord(value);
+  return { id: asText(check["id"]), status: asText(check["status"]), summary: asText(check["summary"]) };
+}
+
+function toReceipt(value: unknown): ReceiptSummary {
+  const record = asRecord(value);
+  const receipt = asRecord(record["receipt"]);
+  const subject = asRecord(receipt["subject"]);
+  return {
+    id: asText(record["id"]),
+    investigationId: asText(subject["id"]),
+    commit: asText(subject["ref"]),
+    status: asText(record["status"]),
+    passed: record["passed"] === true,
+    integrity: asText(asRecord(record["summary"])["integrity"]),
+    fingerprint: asText(record["fingerprint"]),
+    generatedAt: asText(record["generatedAt"]),
+    checks: asList(receipt["checks"]).map(toCheck),
+  };
+}
+
+/** The proof receipts a run filed, oldest first. A missing or unreadable file gives none. */
+export function readReceipts(dir: string): ReceiptSummary[] {
+  const file = path.join(dir, "proof-receipts.json");
+  if (!existsSync(file)) return [];
+  try {
+    return asList(asRecord(JSON.parse(readFileSync(file, "utf8")))["records"]).map(toReceipt);
+  } catch {
+    return [];
+  }
+}
+
+/** Tokens and estimated cost of every Tirion session, from each investigation's `tirion.json`. */
+export interface TirionUsage {
+  readonly sessions: number;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly estimatedUsdMicros: number;
+  readonly subscriptionCoveredUsdMicros: number;
+}
+
+function addUsage(total: TirionUsage, entry: unknown): TirionUsage {
+  const usage = asRecord(asRecord(entry)["usage"]);
+  const count = (name: string): number => (typeof usage[name] === "number" ? usage[name] : 0);
+  return {
+    sessions: total.sessions + 1,
+    inputTokens: total.inputTokens + count("inputTokens"),
+    outputTokens: total.outputTokens + count("outputTokens"),
+    estimatedUsdMicros: total.estimatedUsdMicros + count("estimatedUsdMicros"),
+    subscriptionCoveredUsdMicros: total.subscriptionCoveredUsdMicros + count("subscriptionCoveredUsdMicros"),
+  };
+}
+
+export function tirionUsage(dir: string, investigationIds: readonly string[]): TirionUsage {
+  let total: TirionUsage = { sessions: 0, inputTokens: 0, outputTokens: 0, estimatedUsdMicros: 0, subscriptionCoveredUsdMicros: 0 };
+  for (const id of investigationIds) {
+    const text = readEvidence(dir, id, "tirion.json");
+    if (text === null) continue;
+    try {
+      total = asList(JSON.parse(text)).reduce<TirionUsage>(addUsage, total);
+    } catch {
+      continue;
+    }
+  }
+  return total;
 }

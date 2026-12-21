@@ -6,7 +6,7 @@ import type { ReplayReport } from "../crew/verify.ts";
 import { isTrusted } from "../model/types.ts";
 import type { Finding, Invariant } from "../model/types.ts";
 import { buildReport, renderReport } from "../report/report.ts";
-import { isEvidenceName, isSafeSegment, readEvidence, readRun } from "../report/run.ts";
+import { isEvidenceName, isSafeSegment, isTranscriptName, readEvidence, readReceipts, readRun, transcriptsOf } from "../report/run.ts";
 import type { EvidenceName, RunSnapshot } from "../report/run.ts";
 import { asSentence, currentResult, repairSteps, repairWords } from "../report/words.ts";
 import { attemptsOf } from "./attempts.ts";
@@ -22,7 +22,10 @@ export interface ApiContext {
 }
 
 /** `body` is sent as JSON, `text` as plain text. */
-export type ApiResponse = { readonly status: number; readonly body: unknown } | { readonly status: number; readonly text: string };
+export type ApiResponse =
+  | { readonly status: number; readonly body: unknown }
+  | { readonly status: number; readonly text: string }
+  | { readonly status: number; readonly transcript: string };
 
 type Handler = (params: readonly string[], ctx: ApiContext) => ApiResponse | Promise<ApiResponse>;
 
@@ -126,6 +129,7 @@ function overview(run: RunSnapshot): ApiResponse {
         ? null
         : { id: top.id, sentence: sentenceFor(state, top), history: buildHistoryView(top, state.invariants) },
     needsPerson: report.needsPerson,
+    tools: report.tools,
     humour: report.humour,
     pipeline:
       state === null
@@ -190,6 +194,9 @@ function investigationBody(run: RunSnapshot, state: RunState, finding: Finding):
     replay: { ...stageBlock(inv, "replay"), report: parseJson(evidence("replay.json")) as ReplayReport | null },
     audit: records.filter((r) => r.investigationId === finding.id),
     attempts: attemptsOf(records, finding.id),
+    tirion: { sessions: parseJson(evidence("tirion.json")), transcripts: transcriptsOf(run.dir, finding.id) },
+    secrets: parseJson(evidence("secrets.json")),
+    receipts: readReceipts(run.dir).filter((receipt) => receipt.investigationId === finding.id),
     history: buildHistoryView(finding, state.invariants),
   };
 }
@@ -247,7 +254,8 @@ function reportBody(run: RunSnapshot): ApiResponse {
 function evidenceFile(run: RunSnapshot, id: string, name: string): ApiResponse {
   if (!isSafeSegment(id) || !isEvidenceName(name)) return notFound("evidence");
   const text = readEvidence(run.dir, id, name);
-  return text === null ? notFound("evidence") : { status: 200, text };
+  if (text === null) return notFound("evidence");
+  return isTranscriptName(name) ? { status: 200, transcript: text } : { status: 200, text };
 }
 
 const ROUTES: readonly { readonly pattern: RegExp; readonly handler: Handler }[] = [

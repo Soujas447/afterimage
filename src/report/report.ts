@@ -5,6 +5,8 @@ import type { RunState } from "../crew/store.ts";
 import type { InvestigationState } from "../crew/types.ts";
 import { readRun } from "./run.ts";
 import type { RunSnapshot } from "./run.ts";
+import { renderToolUse, toolUse } from "./tools.ts";
+import type { ToolUse } from "./tools.ts";
 import { asSentence, currentResult, repairWords } from "./words.ts";
 
 /** One statement in the report. `refs` are the ledger hashes that support it. */
@@ -28,6 +30,8 @@ export interface Report {
   readonly unresolved: readonly Claim[];
   readonly wentWrong: readonly Claim[];
   readonly neverRan: readonly Claim[];
+  /** What Tirion, SonarQube and Omega did, counted from the run's files. */
+  readonly tools: ToolUse;
   /** The report's one light line. */
   readonly humour: string;
 }
@@ -269,6 +273,7 @@ export function buildReport(run: RunSnapshot): Report {
     records: run.records.length,
     chain: verification === null ? null : { ok: verification.ok, problems: verification.problems },
     ...sections,
+    tools: toolUse(run),
     humour: humourFor(sections),
   };
 }
@@ -322,6 +327,7 @@ export function renderReport(report: Report): string {
     ...section("Unresolved", report.unresolved, "No confirmed finding is waiting."),
     ...section("What went wrong", report.wentWrong, "Nothing recorded went wrong."),
     ...section("Checks that never ran", report.neverRan, "No check is recorded as skipped."),
+    ...renderToolUse(report.tools),
     "---",
     "",
     escapeMarkdown(report.humour),

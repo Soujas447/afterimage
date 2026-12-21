@@ -1,7 +1,14 @@
 import { execFile } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, defineWorkflow, toolStep } from "@future-agi/omega-core";
+import {
+  AgentWorkflowRunner,
+  FileTraceSink,
+  OmegaRuntime,
+  ToolRegistry,
+  defineWorkflow,
+  toolStep,
+} from "@future-agi/omega-core";
 import type { AgentWorkflowRunOutput, AgentWorkflowStreamEvent, ToolDefinition } from "@future-agi/omega-core";
 import type { Finding, Invariant, RepoModel, SourceRef } from "../model/types.ts";
 import { buildBrief, buildRetryBrief, testArguments } from "./brief.ts";
@@ -15,6 +22,10 @@ import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
 import type { RunStore } from "./store.ts";
 import { childEnvironment } from "./tirion.ts";
 import type { Repairer, RepairResult } from "./tirion.ts";
+import { findingsIn } from "./tirionTools.ts";
+import type { TirionTools } from "./tirionTools.ts";
+import { fileReceipt } from "./receipt.ts";
+import type { SecretsVerdict } from "./receipt.ts";
 import { STAGES } from "./types.ts";
 import type {
   AttemptRecord,
@@ -83,6 +94,8 @@ export interface InvestigationDeps {
   /** Candidates per scenario in the held-out replay. */
   readonly replayBudget: number;
   readonly repairTimeoutSeconds: number;
+  /** Tirion's secret scanner and session export. Without them neither runs, and the record says so. */
+  readonly tools?: TirionTools;
 }
 
 export interface InvestigationResult {
@@ -244,10 +257,14 @@ export class InvestigationRun {
     this.#refs.push(record.hash);
   }
 
-  #evidence(name: string): string {
+  #evidenceDir(): string {
     const dir = path.join(this.#deps.runDir, "evidence", safeIdentifier(this.#finding.id));
     mkdirSync(dir, { recursive: true });
-    return path.join(dir, name);
+    return dir;
+  }
+
+  #evidence(name: string): string {
+    return path.join(this.#evidenceDir(), name);
   }
 
   #targetFile(root: string): string {
@@ -311,7 +328,7 @@ export class InvestigationRun {
     });
     const { workflow } = defineWorkflow({ id: "afterimage-investigation", name: "afterimage investigation", steps });
     const runner = new AgentWorkflowRunner({
-      runtime: new OmegaRuntime({ tools: registry }),
+      runtime: new OmegaRuntime({ tools: registry, trace: new FileTraceSink(this.#tracePath()) }),
       journal: false,
       onEvent: (event) => this.#onEvent(event),
     });
@@ -326,6 +343,11 @@ export class InvestigationRun {
       return runner.resume(workflow, input, { checkpoint });
     }
     return runner.run(workflow, input);
+  }
+
+  /** Omega's own trace of every tool call in this investigation, kept beside the ledger. */
+  #tracePath(): string {
+    return path.join(this.#deps.runDir, "traces", `${safeIdentifier(this.#finding.id)}.json`);
   }
 
   /** Every checkpoint is saved before the next step starts: the runner awaits this handler. */
@@ -478,12 +500,15 @@ export class InvestigationRun {
   async #attempt(task: string): Promise<AttemptStatus> {
     const record = await this.#beginAttempt();
     this.#log("system", `attempt ${record.n}: handing the task to the repairer`);
+    const resumeSession = this.#earlierSession(record);
+    if (resumeSession !== undefined) this.#log("system", `attempt ${record.n} continues Tirion session ${resumeSession}`);
     const result = await this.#deps.repairer.repair({
       task,
       worktree: this.#worktree.path,
       timeoutSeconds: this.#deps.repairTimeoutSeconds,
+      ...(resumeSession === undefined ? {} : { resumeSession }),
     });
-    this.#recordRepairer(record, result);
+    await this.#recordRepairer(record, result);
     if (result.status === "deferred") {
       this.#halt("deferred");
       return this.#settleAttempt(record, "deferred", result.outcome);
@@ -514,7 +539,13 @@ export class InvestigationRun {
     return this.#attempt(buildRetryBrief(this.#brief(), "your previous session", `It ended early: ${reason}. ${result.finalText}`));
   }
 
-  #recordRepairer(record: AttemptRecord, result: RepairResult): void {
+  /** The latest session an earlier attempt left, so a retry keeps what the repairer already learned. */
+  #earlierSession(record: AttemptRecord): string | undefined {
+    const earlier = this.#inv.attempts.filter((attempt) => attempt.n < record.n && attempt.sessionId !== null);
+    return earlier.at(-1)?.sessionId ?? undefined;
+  }
+
+  async #recordRepairer(record: AttemptRecord, result: RepairResult): Promise<void> {
     const file = this.#evidence("tirion.json");
     const previous: unknown = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
     const history = Array.isArray(previous) ? previous : [];
@@ -522,8 +553,18 @@ export class InvestigationRun {
     this.#save(() => {
       record.sessionId = result.sessionId;
     });
-    this.#log("fact", `repairer ${result.status}: ${result.outcome}`, { sessionId: result.sessionId, exitCode: result.exitCode });
+    this.#log("fact", `repairer ${result.status}: ${result.outcome}`, { sessionId: result.sessionId, exitCode: result.exitCode, usage: result.usage });
     if (result.finalText !== "") this.#log("hypothesis", `the repairer reports: ${result.finalText.slice(0, 500)}`);
+    await this.#exportTranscript(record, result.sessionId);
+  }
+
+  /** Tirion's own record of the session, every tool call and reply, kept as evidence beside the diff. */
+  async #exportTranscript(record: AttemptRecord, sessionId: string | null): Promise<void> {
+    const { tools } = this.#deps;
+    if (tools === undefined || sessionId === null) return;
+    const name = `tirion-session-${record.n}.html`;
+    const saved = await tools.exportSession(this.#worktree.path, sessionId, this.#evidence(name));
+    this.#log("fact", saved ? `Tirion's transcript of session ${sessionId} saved as ${name}` : `Tirion could not export session ${sessionId}`, { sessionId, file: saved ? name : null });
   }
 
   /** Reverts forbidden edits, then commits what is left. */
@@ -618,6 +659,8 @@ export class InvestigationRun {
   }
 
   async #runGate(head: string): Promise<StageResult> {
+    const leaked = await this.#secretsIn(head);
+    if (leaked !== null) return leaked;
     const result = await this.#deps.gate.check({
       worktree: this.#worktree,
       investigationId: this.#finding.id,
@@ -625,6 +668,22 @@ export class InvestigationRun {
     });
     writeJsonAtomic(this.#evidence("gate.json"), result);
     return { commit: head, status: gateStageStatus(result), summary: describeGate(result) };
+  }
+
+  /**
+   * Tirion's scanner, built on SonarQube's secret rules, reads the worktree before anything is pushed.
+   * A secret in a file the repair touched fails the gate without publishing the branch.
+   */
+  async #secretsIn(head: string): Promise<StageResult | null> {
+    const { tools } = this.#deps;
+    if (tools === undefined) return null;
+    const scan = await tools.scanSecrets(this.#worktree.path);
+    const touched = findingsIn(scan, (await changedFiles(this.#worktree)).map((change) => change.file));
+    writeJsonAtomic(this.#evidence("secrets.json"), { commit: head, ...scan, blocking: touched });
+    this.#log("fact", `secret scan ${scan.outcome} for ${head.slice(0, 12)}: ${scan.detail}`, { outcome: scan.outcome, blocking: touched.length });
+    if (touched.length === 0) return null;
+    const where = touched.map((finding) => `- ${finding.name} (${finding.rspec}) at ${finding.path}:${finding.line ?? "?"}`);
+    return { commit: head, status: "failed", summary: ["The change adds a secret, so it was not published. Remove it:", ...where].join("\n") };
   }
 
   /** Replays the neighbourhood of every scenario. The evidence returned to the repairer never lists those histories. */
@@ -647,10 +706,52 @@ export class InvestigationRun {
       : { commit: head, status: "failed", summary: `Other histories, which are not shown, still break the invariant or diverge (${report.failures.length} checks failed in ${report.heldOut} histories). Fix the cause, not this one history.` };
   }
 
+  #readEvidence(name: string): Record<string, unknown> | null {
+    const file = this.#evidence(name);
+    if (!existsSync(file)) return null;
+    const value: unknown = JSON.parse(readFileSync(file, "utf8"));
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+  }
+
+  #secretsVerdict(): SecretsVerdict | null {
+    const saved = this.#readEvidence("secrets.json");
+    if (saved === null) return null;
+    const blocking = Array.isArray(saved["blocking"]) ? saved["blocking"].length : 0;
+    return { commit: String(saved["commit"]), outcome: String(saved["outcome"]), detail: String(saved["detail"]), blocking };
+  }
+
+  #pullRequestUrl(): string | null {
+    const evidence = this.#readEvidence("gate.json")?.["evidence"];
+    const url = typeof evidence === "object" && evidence !== null ? (evidence as Record<string, unknown>)["pullRequestUrl"] : null;
+    return typeof url === "string" ? url : null;
+  }
+
+  /** Files an Omega evidence proof receipt for a repair that reached a verdict, so the claim can be checked later. */
+  async #fileReceipt(status: RepairStatus): Promise<void> {
+    const { head, attempts, results } = this.#inv;
+    if (head === null || status === "deferred") return;
+    const record = await fileReceipt(path.join(this.#deps.runDir, "proof-receipts.json"), {
+      investigationId: this.#finding.id,
+      title: this.#finding.title,
+      head,
+      branch: this.#worktree.branch,
+      repair: status,
+      attempts: attempts.length,
+      results,
+      secrets: this.#secretsVerdict(),
+      generatedAt: this.#now(),
+      evidenceFiles: readdirSync(this.#evidenceDir()).sort(),
+      ledgerHashes: [...this.#refs],
+      pullRequestUrl: this.#pullRequestUrl(),
+    });
+    this.#log("fact", `Omega proof receipt ${record.id} filed: ${record.status}, ${record.passed ? "every check passed" : "not every check passed"}`, { receipt: record.id, status: record.status, passed: record.passed });
+  }
+
   async #settle(): Promise<string> {
     const status = repairStatus(this.#inv);
     if (this.#inv.head !== null) writeFileAtomic(this.#evidence("diff.patch"), await diff(this.#worktree));
     this.#log("verdict", `repair ${status}`, { status, attempts: this.#inv.attempts.length });
+    await this.#fileReceipt(status);
     const deferred = status === "deferred";
     this.#save((inv) => {
       inv.repair = status;

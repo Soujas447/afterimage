@@ -20,12 +20,12 @@ async function repairWith(result: string, exitCode: number) {
 }
 
 test("a completed result is parsed", async () => {
-  const json = JSON.stringify({ session_id: "sess_1", outcome: { status: "completed" }, exit_classification: "success", final_text: "done", usage: { turn: { input_tokens: 5, output_tokens: 2 } } });
+  const json = JSON.stringify({ session_id: "sess_1", outcome: { status: "completed" }, exit_classification: "success", final_text: "done", usage: { turn: { input_tokens: 5, output_tokens: 2, subscription_covered_usd_micros: 900 } } });
   const result = await repairWith(json, 0);
   assert.equal(result.status, "completed");
   assert.equal(result.sessionId, "sess_1");
   assert.equal(result.finalText, "done");
-  assert.deepEqual(result.usage, { inputTokens: 5, outputTokens: 2, estimatedUsdMicros: null });
+  assert.deepEqual(result.usage, { inputTokens: 5, outputTokens: 2, estimatedUsdMicros: null, subscriptionCoveredUsdMicros: 900 });
 });
 
 test("a usage limit is deferred, not a failed repair", async () => {
@@ -52,4 +52,11 @@ test("the child gets only the allowed variables", () => {
 test("a provider profile is passed to Tirion only when one is named", () => {
   assert.ok(!tirionArguments(60).includes("--build-provider-profile"));
   assert.deepEqual(tirionArguments(60, "chatgpt").slice(0, 2), ["--build-provider-profile", "chatgpt"]);
+});
+
+test("a retry resumes the earlier session and keeps every guard", () => {
+  const args = tirionArguments(60, "chatgpt", "sess_9");
+  assert.deepEqual(args.slice(0, 4), ["--build-provider-profile", "chatgpt", "--resume", "sess_9"]);
+  assert.ok(args.join(" ").includes("--access workspace --prompt-permission-mode fail-on-ask"));
+  assert.ok(!tirionArguments(60).includes("--resume"));
 });

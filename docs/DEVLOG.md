@@ -34,3 +34,15 @@ Tirion now builds through the user's ChatGPT plan (profile `chatgpt`, model `gpt
 - **Paid after delivered** (`finding-409313c0b853`): the first fix passed tests and the gate on #1. The held-out replay found 7 problems. The next two fixes passed tests and failed the gate on duplicated new lines (15 lines each in `payments.test.ts` and `shipments.test.ts`). Ended `gate-failed`.
 
 No pull request was merged. Two changes followed. Retry briefs now explain each failing gate condition and name the files with duplicated new lines, from SonarQube's public measures API. Run logs now record the target relative to the checkout; this run's three files that held the absolute path were redacted, as listed in its REDACTIONS.md.
+
+## 21 Dec — Tirion, SonarQube and Omega used more fully
+Claude Code added these, each with tests:
+- Retries resume the previous Tirion session.
+- Each session's transcript is exported as evidence, and its tokens and cost are recorded.
+- `tirion secrets scan`, which applies SonarQube's secret rules, runs before every push. A secret in a touched file fails the gate without publishing.
+- Omega writes a trace of every tool call.
+- An Omega evidence proof receipt is filed for every settled repair.
+- The report gains a section counting what each tool did, and the interface gains tool cards, a Tirion session table with transcript links, the secret scan and the receipt.
+- The secret scan and session export were checked against the real Tirion 0.5.0: 171 tracked files scanned clean, and a 74 KB transcript with no script.
+- The verified run predates these changes, so its report shows no transcripts, scans or receipts. Its files were not changed.
+- Checks: tsc clean; lab 68, crew 68, others 54, storefront 9 pass.

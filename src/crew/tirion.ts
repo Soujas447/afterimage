@@ -25,6 +25,8 @@ export interface RepairRequest {
   /** The git worktree Tirion edits; it is also the sandbox root. */
   readonly worktree: string;
   readonly timeoutSeconds: number;
+  /** A session of an earlier attempt to continue, so Tirion keeps what it already learned. */
+  readonly resumeSession?: string;
 }
 
 /** `deferred` means try again later; it is not a failed repair. */
@@ -92,10 +94,12 @@ export function childEnvironment(
   return env;
 }
 
-export function tirionArguments(timeoutSeconds: number, providerProfile?: string): string[] {
+export function tirionArguments(timeoutSeconds: number, providerProfile?: string, resumeSession?: string): string[] {
   const provider = providerProfile === undefined ? [] : ["--build-provider-profile", providerProfile];
+  const resume = resumeSession === undefined ? [] : ["--resume", resumeSession];
   return [
     ...provider,
+    ...resume,
     "--prompt",
     "-",
     "--access",
@@ -129,6 +133,7 @@ function summariseUsage(usage: unknown): JsonValue {
     inputTokens: pick("input_tokens"),
     outputTokens: pick("output_tokens"),
     estimatedUsdMicros: pick("estimated_usd_micros"),
+    subscriptionCoveredUsdMicros: pick("subscription_covered_usd_micros"),
   };
 }
 
@@ -177,7 +182,7 @@ export class TirionRepairer implements Repairer {
       name: "tirion",
       runtime: "code-agent",
       command,
-      args: [...leadingArgs, ...tirionArguments(request.timeoutSeconds, providerProfile)],
+      args: [...leadingArgs, ...tirionArguments(request.timeoutSeconds, providerProfile, request.resumeSession)],
     };
     const sandbox = new LocalSandbox({ mode: "local", root: request.worktree, inheritEnv: false });
     try {

@@ -222,3 +222,12 @@ details.raw pre { margin-top: 8px; }
 .diff.single { grid-template-columns: 1fr; }
 .pipeline-table td { vertical-align: middle; }
 .history.small { display: inline-block; max-width: 100%; }
+
+/* Tirion, SonarQube and Omega: what each did tonight. */
+.tool-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0 24px; }
+.tool-card { background: var(--raised); border: 1px solid var(--rule); border-top: 2px solid var(--signal); padding: 14px 16px; }
+.tool-card h3 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.tool-card > .quiet { margin: 2px 0 10px; font-size: 13px; }
+.tool-card .facts { grid-template-columns: max-content 1fr; font-size: 13px; }
+.receipt { border-left: 2px solid var(--rule); padding: 2px 0 2px 12px; margin: 8px 0; }
+.receipt-checks { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 16px; }

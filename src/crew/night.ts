@@ -3,6 +3,7 @@ import path from "node:path";
 import { mapRepository } from "../cartographer/index.ts";
 import type { Finding, RepoModel } from "../model/types.ts";
 import type { QualityGate } from "./gate.ts";
+import type { TirionTools } from "./tirionTools.ts";
 import { runInvestigation } from "./investigation.ts";
 import type { InvestigationDeps, InvestigationResult } from "./investigation.ts";
 import { runLab } from "./lab.ts";
@@ -39,6 +40,8 @@ export interface NightOptions {
   readonly clock: Clock;
   readonly repairer: Repairer;
   readonly gate: QualityGate;
+  /** Tirion's secret scanner and session export, handed to every investigation. */
+  readonly tools?: TirionTools;
   readonly sleep?: (ms: number) => Promise<void>;
   /** How often an idle run looks at the target's git revision. */
   readonly intervalMs?: number;
@@ -164,6 +167,7 @@ class Night {
       targetRevision: store.state.targetRevision,
       replayBudget: options.replayBudget ?? 120,
       repairTimeoutSeconds: options.repairTimeoutSeconds ?? 1800,
+      ...(options.tools === undefined ? {} : { tools: options.tools }),
     };
   }
 
