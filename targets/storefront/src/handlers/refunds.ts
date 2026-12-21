@@ -13,7 +13,8 @@ export function registerRefundHandlers({ bus, store, gateways }: Deps): void {
       amount,
       status: "requested",
     };
-    if (!existing && store.payments.get(orderId)?.status !== "refunded") {
+    const refundAlreadySent = store.refunds.all().some((saved) => saved.orderId === orderId);
+    if (!refundAlreadySent && store.payments.get(orderId)?.status !== "refunded") {
       gateways.payments.refund(orderId, amount);
     }
     store.refunds.save(refund);
