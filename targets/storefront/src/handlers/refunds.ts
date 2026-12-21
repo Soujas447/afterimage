@@ -5,14 +5,16 @@ import type { Deps } from "../deps.ts";
 export function registerRefundHandlers({ bus, store, gateways }: Deps): void {
   bus.on("refund.requested", (event) => {
     const { refundId, orderId, amount } = event.payload;
-    const refund: Refund = store.refunds.get(refundId) ?? {
+    const existing = store.refunds.get(refundId);
+    if (existing) return;
+    const refund: Refund = {
       id: refundId,
       orderId,
       amount,
       status: "requested",
     };
-    gateways.payments.refund(orderId, amount);
     store.refunds.save(refund);
+    gateways.payments.refund(orderId, amount);
     bus.publish("refund.completed", { refundId, orderId }, event);
   });
 
