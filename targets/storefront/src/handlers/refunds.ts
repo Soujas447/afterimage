@@ -7,14 +7,15 @@ export function registerRefundHandlers({ bus, store, gateways }: Deps): void {
     const { refundId, orderId, amount } = event.payload;
     const existing = store.refunds.get(refundId);
     if (existing && TERMINAL_REFUND_STATES.includes(existing.status)) return;
-    if (store.payments.get(orderId)?.status === "refunded") return;
     const refund: Refund = existing ?? {
       id: refundId,
       orderId,
       amount,
       status: "requested",
     };
-    gateways.payments.refund(orderId, amount);
+    if (!existing && store.payments.get(orderId)?.status !== "refunded") {
+      gateways.payments.refund(orderId, amount);
+    }
     store.refunds.save(refund);
     bus.publish("refund.completed", { refundId, orderId }, event);
   });
