@@ -11,7 +11,8 @@
     "check": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\" \"targets/**/*.test.ts\"",
     "night": "node src/cli.ts night",
-    "afterimage": "node src/cli.ts"
+    "afterimage": "node src/cli.ts",
+    "ui": "node src/cli.ts ui"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

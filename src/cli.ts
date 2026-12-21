@@ -9,6 +9,8 @@ import type { NightSummary } from "./crew/night.ts";
 import { confine } from "./crew/paths.ts";
 import { RunStore } from "./crew/store.ts";
 import { TirionRepairer, tirionOptionsFromEnv } from "./crew/tirion.ts";
+import { writeReport } from "./report/report.ts";
+import { createUiServer, listenUi } from "./server/server.ts";
 
 const USAGE = [
   "usage:",
@@ -16,6 +18,8 @@ const USAGE = [
   "  resume --run <dir> [--hours <n>]",
   "  investigate --target <dir> --once [--run <dir>]",
   "  verify-ledger --run <dir>",
+  "  report --run <dir>",
+  "  ui --run <dir> [--port <n>]",
 ].join("\n");
 
 const ONE_PASS_HOURS = 24;
@@ -40,6 +44,7 @@ function print(summary: NightSummary): void {
   console.log(`  rounds ${summary.rounds}, findings ${summary.findings}, investigated ${summary.investigated}`);
   console.log(`  verified ${summary.verified}, left for a person ${summary.review}, deferred ${summary.deferred}`);
   console.log(`  evidence in ${summary.runDir}`);
+  console.log(`  morning report ${writeReport(summary.runDir)}`);
 }
 
 function start(target: string, runDir: string, hours: number | undefined, once: boolean): Promise<NightSummary> {
@@ -80,6 +85,28 @@ async function resume(runDir: string, hours: number | undefined): Promise<number
   return 0;
 }
 
+function parsePort(text: string | undefined): number {
+  const port = Number(text ?? "4173");
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`--port must be 0 to 65535, not ${text}`);
+  return port;
+}
+
+function requireRun(given: string | undefined, command: string): string {
+  if (given === undefined) throw new Error(`${command} needs --run`);
+  return runDirFrom(given);
+}
+
+/** Serves one run read-only on 127.0.0.1 until the process is stopped. */
+async function serve(runDir: string, port: number): Promise<number> {
+  const server = createUiServer({
+    runDir,
+    uiDir: path.join(PROJECT, "ui"),
+    fontsDir: path.join(PROJECT, "node_modules", "@fontsource-variable"),
+  });
+  console.log(`AFTERIMAGE for ${runDir} at ${await listenUi(server, port)}`);
+  return 0;
+}
+
 async function run(argv: readonly string[]): Promise<number> {
   const [command, ...rest] = argv;
   const { values } = parseArgs({
@@ -89,6 +116,7 @@ async function run(argv: readonly string[]): Promise<number> {
       hours: { type: "string" },
       run: { type: "string" },
       once: { type: "boolean", default: false },
+      port: { type: "string" },
     },
   });
   const hours = parseHours(values.hours);
@@ -102,11 +130,14 @@ async function run(argv: readonly string[]): Promise<number> {
       print(await start(targetFrom(values.target), runDirFrom(values.run), hours ?? ONE_PASS_HOURS, true));
       return 0;
     case "resume":
-      if (values.run === undefined) throw new Error("resume needs --run");
-      return resume(runDirFrom(values.run), hours);
+      return resume(requireRun(values.run, "resume"), hours);
     case "verify-ledger":
-      if (values.run === undefined) throw new Error("verify-ledger needs --run");
-      return verify(runDirFrom(values.run));
+      return verify(requireRun(values.run, "verify-ledger"));
+    case "report":
+      console.log(writeReport(requireRun(values.run, "report")));
+      return 0;
+    case "ui":
+      return serve(requireRun(values.run, "ui"), parsePort(values.port));
     default:
       console.error(USAGE);
       return 2;

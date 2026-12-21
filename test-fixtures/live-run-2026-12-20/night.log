@@ -1,0 +1,59 @@
+2026-12-20T16:12:15.938Z [system] boot (start) at revision 368717eac9cf
+2026-12-20T16:12:16.024Z [fact] cartographer map mapped 12 files: 10 handlers, 7 candidate invariants
+2026-12-20T16:12:16.586Z [fact] experimenter explore round 1 at budget 100: 1614 histories run, 58 impossible and 4 unsupported ones skipped, 373 new experiments, 8 findings
+2026-12-20T16:12:16.600Z [verdict] analyst finding-fb9e7bb3a420 suspicious, left for a person: order o-1 ends "pending"; every valid ordering ends "delivered"
+2026-12-20T16:12:16.604Z [verdict] analyst finding-409313c0b853 confirmed: Once an order reaches "delivered" it never changes state. Broken on order while handling payment.captured.
+2026-12-20T16:12:16.609Z [verdict] analyst finding-6515b2679a0f needs-review, left for a person: courier.book happens at most once for the same business key. Broken on courier.book while handling shipment.requested.
+2026-12-20T16:12:16.614Z [verdict] analyst finding-28ebf0bd89ad confirmed: Once an order reaches "cancelled" it never changes state. Broken on order while handling payment.captured.
+2026-12-20T16:12:16.621Z [verdict] analyst finding-13551eec1b12 confirmed: A refund for an order is sent to the payment gateway only once. Broken on payment.refund while handling refund.requested.
+2026-12-20T16:12:16.627Z [verdict] analyst finding-73bc347fbd1e suspicious, left for a person: effect mail.send s-5 happens 3 times; every valid ordering has it 2 times
+2026-12-20T16:12:16.632Z [verdict] analyst finding-c5a72842f4b4 suspicious, left for a person: subscription s-5 ends "active"; every valid ordering ends "cancelled"
+2026-12-20T16:12:16.638Z [verdict] analyst finding-7e0f9badb04e needs-review, left for a person: Once a subscription reaches "cancelled" it never changes state. Broken on subscription while handling subscription.renewed.
+2026-12-20T16:12:17.016Z [system] investigator finding-409313c0b853/reproduce step started
+2026-12-20T16:12:17.208Z [fact] investigator finding-409313c0b853/reproduce the minimal history reproduced 3/3 times
+2026-12-20T16:12:17.221Z [system] investigator finding-409313c0b853/reproduce step finished: reproduced 3/3
+2026-12-20T16:12:17.258Z [system] analyst finding-409313c0b853/diagnose step started
+2026-12-20T16:12:17.263Z [inference] analyst finding-409313c0b853/diagnose the violation happens while handling payment.captured
+2026-12-20T16:12:17.264Z [hypothesis] analyst finding-409313c0b853/diagnose the cause lies in the handler of payment.captured; a repair must hold in other histories too
+2026-12-20T16:12:17.264Z [system] analyst finding-409313c0b853/diagnose step finished: responsible event type payment.captured; brief of 4076 characters
+2026-12-20T16:12:17.306Z [system] repairer finding-409313c0b853/delegate step started
+2026-12-20T16:12:17.318Z [system] repairer finding-409313c0b853/delegate attempt 1: handing the task to the repairer
+2026-12-20T16:12:40.558Z [fact] repairer finding-409313c0b853/delegate repairer failed: failed
+2026-12-20T16:12:40.559Z [hypothesis] repairer finding-409313c0b853/delegate the repairer reports: Tests pass; `npm` is blocked by PowerShell policy. I'll run the check script another way.
+2026-12-20T16:12:40.567Z [system] repairer finding-409313c0b853/delegate step finished: attempt 1: failed
+2026-12-20T16:12:40.620Z [system] auditor finding-409313c0b853/settle step started
+2026-12-20T16:12:40.621Z [verdict] auditor finding-409313c0b853/settle repair errored
+2026-12-20T16:12:40.634Z [system] auditor finding-409313c0b853/settle step finished: repair errored
+2026-12-20T16:12:40.663Z [system] investigation finding-409313c0b853 ended: errored
+2026-12-20T16:12:40.982Z [system] investigator finding-28ebf0bd89ad/reproduce step started
+2026-12-20T16:12:41.177Z [fact] investigator finding-28ebf0bd89ad/reproduce the minimal history reproduced 3/3 times
+2026-12-20T16:12:41.188Z [system] investigator finding-28ebf0bd89ad/reproduce step finished: reproduced 3/3
+2026-12-20T16:12:41.226Z [system] analyst finding-28ebf0bd89ad/diagnose step started
+2026-12-20T16:12:41.231Z [inference] analyst finding-28ebf0bd89ad/diagnose the violation happens while handling payment.captured
+2026-12-20T16:12:41.232Z [hypothesis] analyst finding-28ebf0bd89ad/diagnose the cause lies in the handler of payment.captured; a repair must hold in other histories too
+2026-12-20T16:12:41.232Z [system] analyst finding-28ebf0bd89ad/diagnose step finished: responsible event type payment.captured; brief of 3749 characters
+2026-12-20T16:12:41.267Z [system] repairer finding-28ebf0bd89ad/delegate step started
+2026-12-20T16:12:41.271Z [system] repairer finding-28ebf0bd89ad/delegate attempt 1: handing the task to the repairer
+2026-12-20T16:13:11.336Z [fact] repairer finding-28ebf0bd89ad/delegate repairer failed: failed
+2026-12-20T16:13:11.343Z [system] repairer finding-28ebf0bd89ad/delegate step finished: attempt 1: failed
+2026-12-20T16:13:11.390Z [system] auditor finding-28ebf0bd89ad/settle step started
+2026-12-20T16:13:11.390Z [verdict] auditor finding-28ebf0bd89ad/settle repair errored
+2026-12-20T16:13:11.393Z [system] auditor finding-28ebf0bd89ad/settle step finished: repair errored
+2026-12-20T16:13:11.422Z [system] investigation finding-28ebf0bd89ad ended: errored
+2026-12-20T16:13:11.746Z [system] investigator finding-13551eec1b12/reproduce step started
+2026-12-20T16:13:11.944Z [fact] investigator finding-13551eec1b12/reproduce the minimal history reproduced 3/3 times
+2026-12-20T16:13:11.999Z [system] investigator finding-13551eec1b12/reproduce step finished: reproduced 3/3
+2026-12-20T16:13:12.039Z [system] analyst finding-13551eec1b12/diagnose step started
+2026-12-20T16:13:12.056Z [inference] analyst finding-13551eec1b12/diagnose the violation happens while handling refund.requested
+2026-12-20T16:13:12.057Z [hypothesis] analyst finding-13551eec1b12/diagnose the cause lies in the handler of refund.requested; a repair must hold in other histories too
+2026-12-20T16:13:12.058Z [system] analyst finding-13551eec1b12/diagnose step finished: responsible event type refund.requested; brief of 5171 characters
+2026-12-20T16:13:12.100Z [system] repairer finding-13551eec1b12/delegate step started
+2026-12-20T16:13:12.115Z [system] repairer finding-13551eec1b12/delegate attempt 1: handing the task to the repairer
+2026-12-20T16:13:34.600Z [fact] repairer finding-13551eec1b12/delegate repairer failed: failed
+2026-12-20T16:13:34.600Z [hypothesis] repairer finding-13551eec1b12/delegate the repairer reports: Tests pass; `npm run check` was blocked by PowerShell policy. Retrying it through cmd.
+2026-12-20T16:13:34.607Z [system] repairer finding-13551eec1b12/delegate step finished: attempt 1: failed
+2026-12-20T16:13:34.657Z [system] auditor finding-13551eec1b12/settle step started
+2026-12-20T16:13:34.658Z [verdict] auditor finding-13551eec1b12/settle repair errored
+2026-12-20T16:13:34.667Z [system] auditor finding-13551eec1b12/settle step finished: repair errored
+2026-12-20T16:13:34.693Z [system] investigation finding-13551eec1b12 ended: errored
+2026-12-20T16:13:34.697Z [system] closing: one pass finished

@@ -1,0 +1,17 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-20T16:12:40.544Z",
+    "status": "failed",
+    "sessionId": "sess_5ad39ed0daa8a092",
+    "outcome": "failed",
+    "exitClassification": "permission_fail",
+    "finalText": "Tests pass; `npm` is blocked by PowerShell policy. I'll run the check script another way.",
+    "usage": {
+      "inputTokens": null,
+      "outputTokens": null,
+      "estimatedUsdMicros": null
+    },
+    "exitCode": 1
+  }
+]

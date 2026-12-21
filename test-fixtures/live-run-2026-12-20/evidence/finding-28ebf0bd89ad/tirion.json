@@ -1,0 +1,17 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-20T16:13:11.320Z",
+    "status": "failed",
+    "sessionId": "sess_e7aac42b5d351766",
+    "outcome": "failed",
+    "exitClassification": "permission_fail",
+    "finalText": "",
+    "usage": {
+      "inputTokens": null,
+      "outputTokens": null,
+      "estimatedUsdMicros": null
+    },
+    "exitCode": 1
+  }
+]

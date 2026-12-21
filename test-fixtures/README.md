@@ -1,0 +1,2 @@
+# Test fixtures
+`live-run-2026-12-20/` is an unedited copy of the first live crew run (20 Dec 2026, target `targets/storefront`, Tirion on the Claude plan). Three repairs were delegated and all three ended `errored`, because the crew discarded edits from a session that stopped early (fixed in 7f9ecbd). The interface and report tests read it. Tests that need hostile input change a temporary copy, never this folder.
