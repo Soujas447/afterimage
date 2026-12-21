@@ -227,7 +227,7 @@ export function tirionUsage(dir: string, investigationIds: readonly string[]): T
     const text = readEvidence(dir, id, "tirion.json");
     if (text === null) continue;
     try {
-      total = asList(JSON.parse(text)).reduce<TirionUsage>(addUsage, total);
+      total = asList(JSON.parse(text)).reduce<TirionUsage>((sum, entry) => addUsage(sum, entry), total);
     } catch {
       continue;
     }
