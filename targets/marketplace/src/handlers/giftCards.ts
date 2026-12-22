@@ -9,7 +9,7 @@ export function registerGiftCards({ bus, store }: Market): void {
 
   bus.on("gift-card.activated", ({ payload }) => {
     const giftCard = store.giftCards.get(payload.giftCardId);
-    if (!giftCard || giftCard.status === "active") return;
+    if (!giftCard || giftCard.status === "active" || TERMINAL_GIFT_CARD_STATES.includes(giftCard.status)) return;
     giftCard.status = "active";
     store.giftCards.save(giftCard);
   });
