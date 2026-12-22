@@ -11,6 +11,7 @@ const REPAIR_WORDS: Readonly<Record<string, string>> = {
   verified: "verified",
   "replay-passed-gate-unavailable": "replay passed, but SonarQube did not run, so it is not verified",
   "not-reproduced": "not reproduced, so no repair was attempted",
+  covered: "already removed by another repair, so not repaired again",
   "no-change": "the repairer changed nothing",
   "tests-failed": "tests failed",
   "gate-failed": "SonarQube gate failed",

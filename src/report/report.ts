@@ -151,6 +151,12 @@ function verifiedClaim(ctx: Context, inv: InvestigationState): Claim {
   return claim(text, refs, inv.id);
 }
 
+function coveredClaim(ctx: Context, inv: InvestigationState): Claim {
+  const other = inv.coveredBy === undefined ? "another finding" : `"${titleOf(ctx, ctx.state.investigations[inv.coveredBy]?.findingId ?? inv.coveredBy)}"`;
+  const record = lastRecord(ctx.records, (r) => r.investigationId === inv.id && r.message.includes("already removes this finding"));
+  return claim(`"${titleOf(ctx, inv.findingId)}": the repair of ${other} already removes it, so it was not repaired again.`, hashes(record), inv.id);
+}
+
 function attemptedClaim(ctx: Context, inv: InvestigationState): Claim {
   const title = titleOf(ctx, inv.findingId);
   const text = `"${title}": ${repairWords(inv.repair)}, after ${plural(inv.attempts.length, "attempt")}.`;
@@ -264,7 +270,10 @@ function buildSections(ctx: Context): Sections {
     needsPerson: needsPerson(ctx),
     verified: all.filter((inv) => inv.repair === "verified").map((inv) => verifiedClaim(ctx, inv)),
     together: combinedClaims(ctx.state, ctx.records),
-    attempted: all.filter((inv) => inv.attempts.length > 0 && inv.repair !== "verified").map((inv) => attemptedClaim(ctx, inv)),
+    attempted: [
+      ...all.filter((inv) => inv.attempts.length > 0 && inv.repair !== "verified").map((inv) => attemptedClaim(ctx, inv)),
+      ...all.filter((inv) => inv.repair === "covered").map((inv) => coveredClaim(ctx, inv)),
+    ],
     unresolved: unresolvedClaims(ctx),
     wentWrong: wentWrongClaims(ctx),
     neverRan: neverRanClaims(ctx),

@@ -9,7 +9,7 @@ import type { InvestigationState, RepairStatus, StageResult } from "./types.ts";
  */
 export function repairStatus(inv: Pick<InvestigationState, "halted" | "head" | "results">): RepairStatus {
   const { halted, head, results } = inv;
-  if (halted === "deferred" || halted === "not-reproduced") return halted;
+  if (halted === "deferred" || halted === "not-reproduced" || halted === "covered") return halted;
   if (head === null) return halted === "repairer-failed" ? "errored" : halted === "no-change" ? "no-change" : "none";
   const current = (result: StageResult | undefined): StageResult | undefined =>
     result?.commit === head ? result : undefined;

@@ -37,6 +37,8 @@ Trusted means developer-stated, or inferred from at least two independent kinds 
 
 Repair states: `proposed -> applied -> tests-passed -> gate-passed -> verified`. A missing Sonar configuration yields `gate-unavailable`, which can never become `verified`. Repairs stay on branches; a person merges.
 
+Before a finding goes to Tirion, its minimal history is run on the branch of every earlier repair of the run that passed its checks. If one of them no longer breaks the rule, the finding is marked `covered` by that repair and is not repaired again. The combined branch replays covered findings too.
+
 Each run has its own branches and worktrees, `afterimage/<run>/<finding>`, because finding ids repeat from run to run and a later run must never push over an earlier pull request.
 
 ## The crew

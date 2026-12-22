@@ -74,6 +74,12 @@ interface Faults {
   readonly crashAfter: Map<string, number>;
 }
 
+/** True when `order` names every event of the scenario exactly once, as a delivery order must. */
+export function listsEveryEvent(scenario: Scenario, order: readonly string[]): boolean {
+  const ids = new Set(scenario.events.map((event) => event.id));
+  return order.length === ids.size && new Set(order).size === ids.size && order.every((id) => ids.has(id));
+}
+
 function nominalItems(scenario: Scenario, order: readonly string[] | undefined): ScheduledItem[] {
   const byId = new Map(scenario.events.map((event) => [event.id, event]));
   const ids = order ?? scenario.events.map((event) => event.id);

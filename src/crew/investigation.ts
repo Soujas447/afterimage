@@ -42,6 +42,7 @@ import type {
   StageResult,
 } from "./types.ts";
 import { candidateKey, experimentKey, findingRef, replayHeldOut } from "./verify.ts";
+import type { ReproduceResult } from "./lab.ts";
 import {
   changedFiles,
   commit,
@@ -50,6 +51,7 @@ import {
   headRevision,
   resetWorktree,
   restoreFromBase,
+  worktreePlace,
 } from "./worktree.ts";
 import type { Worktree } from "./worktree.ts";
 
@@ -109,6 +111,15 @@ export interface InvestigationResult {
   readonly id: string;
   readonly repair: RepairStatus;
   readonly deferred: boolean;
+}
+
+/** Repairs another finding may lean on: everything checked held, even if SonarQube could not answer. */
+const COVERING: ReadonlySet<RepairStatus> = new Set(["verified", "replay-passed-gate-unavailable"]);
+
+/** Whether a reproduction attempt still shows what the finding broke. */
+export function stillBroken(result: ReproduceResult, invariantId: string | null): boolean {
+  if (result.reproduced) return true;
+  return invariantId === null ? result.diverged : result.violated.includes(invariantId);
 }
 
 type StepResult = { readonly stage: string; readonly note: string };
@@ -448,7 +459,38 @@ export class InvestigationRun {
       if (inv !== undefined) inv.candidate = found;
       if (!state.experiments.includes(key)) state.experiments.push(key);
     });
-    return `reproduced ${counts}`;
+    const cover = await this.#coveringRepair();
+    if (cover === null) return `reproduced ${counts}`;
+    this.#save((inv) => {
+      inv.coveredBy = cover;
+    });
+    this.#halt("covered");
+    return `reproduced ${counts}, and already removed by the repair of ${cover}`;
+  }
+
+  /**
+   * An earlier repair of this run whose branch no longer shows this finding: one cause, one repair.
+   * The combined branch replays this finding as well, so the claim is checked again.
+   */
+  async #coveringRepair(): Promise<string | null> {
+    const { store, repoRoot, worktreesDir, runId, targetRevision } = this.#deps;
+    const judged = Object.values(store.state.investigations).filter(
+      (inv) => inv.id !== this.#finding.id && inv.head !== null && inv.baseRevision === targetRevision && COVERING.has(inv.repair),
+    );
+    for (const other of judged) {
+      const { dir } = worktreePlace({ repoRoot, worktreesDir, investigationId: other.id, base: targetRevision, ...(runId === undefined ? {} : { runId }) });
+      if (!existsSync(dir) || (await headRevision(dir)) !== other.head) continue;
+      const result = await runLab<"reproduce">({
+        command: "reproduce",
+        targetFile: this.#targetFile(dir),
+        invariants: store.state.invariants,
+        finding: findingRef(this.#finding),
+      });
+      if (stillBroken(result, this.#finding.invariantId)) continue;
+      this.#log("fact", `the repair of ${other.id} (${other.head?.slice(0, 12)}) already removes this finding: its minimal history no longer breaks the rule there`, { coveredBy: other.id });
+      return other.id;
+    }
+    return null;
   }
 
   async #diagnose(): Promise<string> {

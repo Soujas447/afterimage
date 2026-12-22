@@ -84,6 +84,12 @@ class Combination {
     return { included, leftOut };
   }
 
+  /** Findings that a repair here was said to remove too: their replays must hold on this branch as well. */
+  #coveredBy(included: readonly Repair[]): InvestigationState[] {
+    const ids = new Set(included.map((repair) => repair.id));
+    return Object.values(this.#deps.store.state.investigations).filter((inv) => inv.repair === "covered" && inv.coveredBy !== undefined && ids.has(inv.coveredBy));
+  }
+
   async #test(head: string): Promise<StageResult> {
     const run = await runNodeTests(this.#worktree, this.#deps.targetDir);
     writeFileAtomic(this.#evidence("tests.txt"), run.output);
@@ -110,7 +116,7 @@ class Combination {
     return result;
   }
 
-  #replayOne(repair: Repair, finding: Finding): Promise<ReplayReport> {
+  #replayOne(repair: InvestigationState, finding: Finding): Promise<ReplayReport> {
     if (repair.candidate === null) throw new Error(`${repair.id} was never reproduced`);
     return replayHeldOut({
       baselineFile: this.#targetFile(this.#deps.repoRoot),
@@ -123,8 +129,8 @@ class Combination {
     });
   }
 
-  /** Every finding's own replay must still hold with all the other repairs in place. */
-  async #replay(head: string, repairs: readonly Repair[]): Promise<StageResult> {
+  /** Every finding's own replay, the covered ones' included, must still hold with all the other repairs in place. */
+  async #replay(head: string, repairs: readonly InvestigationState[]): Promise<StageResult> {
     const reports: (ReplayReport & { readonly id: string })[] = [];
     for (const repair of repairs) {
       const finding = this.#deps.store.state.findings[repair.findingId];
@@ -169,7 +175,7 @@ class Combination {
     const head = await headRevision(this.#worktree.path);
     this.#log("fact", `combined ${included.length} of ${repairs.length} verified repairs at ${head.slice(0, 12)}`);
     writeFileAtomic(this.#evidence("diff.patch"), await diff(this.#worktree));
-    const results: InvestigationState["results"] = { test: await this.#test(head), replay: await this.#replay(head, included) };
+    const results: InvestigationState["results"] = { test: await this.#test(head), replay: await this.#replay(head, [...included, ...this.#coveredBy(included)]) };
     const secrets = await this.#scan(head);
     let pullRequestUrl: string | null = null;
     if (results.test?.status === "passed" && results.replay?.status === "passed") {

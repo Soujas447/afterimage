@@ -26,6 +26,7 @@ test("a result for an older commit is stale", () => {
 
 test("deferral is not a failed repair", () => {
   assert.equal(repairStatus({ halted: "deferred", head: null, results: {} }), "deferred");
+  assert.equal(repairStatus({ halted: "covered", head: null, results: {} }), "covered");
 });
 
 test("protected files and regression tests", () => {

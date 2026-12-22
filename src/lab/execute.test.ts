@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DeliveryCapError, MAX_DELIVERIES, executeHistory } from "./execute.ts";
+import { DeliveryCapError, MAX_DELIVERIES, executeHistory, listsEveryEvent } from "./execute.ts";
 import {
   adapterOf,
   cancelFlow,
@@ -128,4 +128,13 @@ test("a run that never stops is reported once it passes the delivery cap", async
 test("an order that is not a permutation of the scenario is rejected", async () => {
   await assert.rejects(executeHistory(correct, orderFlow, [], ["o-1"]), /exactly once/);
   await assert.rejects(executeHistory(correct, orderFlow, [], ["o-1", "pay-1", "note-1", "nope"]), /unknown event/);
+});
+
+test("a delivery order must name every event of the scenario exactly once", () => {
+  const ids = orderFlow.events.map((item) => item.id);
+  assert.equal(listsEveryEvent(orderFlow, ids), true);
+  assert.equal(listsEveryEvent(orderFlow, [...ids].reverse()), true);
+  assert.equal(listsEveryEvent(orderFlow, ids.slice(1)), false, "an event a delay moved is missing");
+  assert.equal(listsEveryEvent(orderFlow, [...ids.slice(1), ids[1] ?? ""]), false);
+  assert.equal(listsEveryEvent(orderFlow, [...ids.slice(1), "unknown"]), false);
 });

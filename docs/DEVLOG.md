@@ -109,3 +109,10 @@ The final run started at 03:47:57 UTC on f4bb0f0, on both targets. At 03:48:15 i
 - So no repair of this run could be verified. Each one passed its tests, secret scan, held-out replay and the critic, and stopped at `replay-passed-gate-unavailable`, as it should.
 - The gate now waits 30 minutes for an analysis instead of 10, because analyses can lag well behind a push.
 - The run continues as a record. A new final run starts once SonarQube reports the incident resolved.
+
+## 22 Dec — one cause, one repair
+In the Vercel runs, four findings got four repairs, though they come from two causes: `product.created` and `product.updated` share one handler line, and so do the two price events. Two repairs then conflicted when they were combined.
+- Before a finding goes to Tirion, its minimal history now runs on the branch of each earlier repair that passed its checks. If the rule no longer breaks there, the finding is marked `covered` by that repair. The combined branch replays covered findings as well.
+- On the repairs of this morning's Vercel run, the check pairs the four findings exactly: each product repair removes the other product finding, each price repair the other price finding, and nothing else.
+- That check found a fault in reproduction. A finding whose history delays an event was retried with a delivery order that leaves that event out, and the lab child crashed instead of saying "not reproduced". The retry is now offered only when its order lists every event.
+- Checks: tsc clean; 242 tests pass.

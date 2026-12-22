@@ -43,6 +43,7 @@ export type RepairStatus =
   | "verified"
   | "replay-passed-gate-unavailable"
   | "not-reproduced"
+  | "covered"
   | "no-change"
   | "tests-failed"
   | "gate-failed"
@@ -54,6 +55,8 @@ export type RepairStatus =
 /** Why an investigation stopped before `settle`. */
 export type Halt =
   | "not-reproduced"
+  /** An earlier repair of the same run already removes it. */
+  | "covered"
   | "deferred"
   | "no-change"
   | "repairer-failed"
@@ -97,6 +100,8 @@ export interface InvestigationState {
   head: string | null;
   /** Why later stages are skipped: set by a stage that ended the investigation or deferred it. */
   halted: Halt | null;
+  /** The investigation whose repair already removes this finding. */
+  coveredBy?: string;
   deferredUntil: string | null;
   failures: number;
   finished: boolean;

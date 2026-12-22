@@ -27,6 +27,7 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **Eight roles:** cartographer, analyst, experimenter, investigator, repairer (Tirion), verifier, critic (a second Tirion session), auditor. Each does one job and hands the result on.
 - **The Crew screen** shows every handoff in order, what came back, and whether the ledger records it cites exist. In the first verified run (`2026-12-21T02-41-09-947Z`), 115 of 115 cited records are in the ledger.
 - **Two agents that disagree, and a lab that settles it.** The critic tries to break each repair with new event histories, and only what the lab confirms counts (`src/crew/critic.ts`). Tried by hand on 21 December (results in [DEVLOG.md](DEVLOG.md)); *no published run includes it yet.*
+- **One cause, one repair.** Before a finding is handed to Tirion, the investigator checks whether an earlier repair already removes it (`covered`). On Vercel's webhook, four findings come from two causes, and that check pairs them exactly.
 - **Deterministic agents find and judge; Tirion repairs.** The model sees one minimal history. It never sees the histories used to judge it.
 
 ## Real team trust (20)

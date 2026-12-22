@@ -240,3 +240,25 @@ test("a retry continues the earlier Tirion session", async () => {
   assert.equal(requests[0]?.resumeSession, undefined);
   assert.equal(requests[1]?.resumeSession, "test-double");
 });
+
+test("a finding that an earlier repair already removes is not repaired again", async () => {
+  const root = await setup();
+  const repairer = new TestDoubleRepairer("fixes-the-cause");
+  const { deps } = await withTools(root, new FakeTools(CLEAN), { check: () => Promise.resolve(PASSED_GATE) }, repairer);
+  const first = loadFinding(root);
+  const twin = { ...first, id: "finding-twin" };
+  const result = await runInvestigation(deps, twin);
+  assert.equal(repairer.calls, 1, "the twin never reached the repairer");
+  assert.equal(result.repair, "covered");
+  assert.equal(deps.store.state.investigations[twin.id]?.coveredBy, first.id);
+  assert.match(readFileSync(path.join(root, "run", "ledger.jsonl"), "utf8"), new RegExp(`the repair of ${first.id} \\([0-9a-f]{12}\\) already removes this finding`));
+});
+
+test("a repair that failed its checks does not count as removing another finding", async () => {
+  const root = await setup();
+  const repairer = new TestDoubleRepairer("fixes-only-duplicates");
+  const { deps } = await withTools(root, new FakeTools(CLEAN), { check: () => Promise.resolve(PASSED_GATE) }, repairer);
+  const twin = { ...loadFinding(root), id: "finding-twin" };
+  await runInvestigation(deps, twin);
+  assert.notEqual(deps.store.state.investigations[twin.id]?.repair, "covered");
+});

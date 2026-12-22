@@ -8,6 +8,7 @@ import {
   evaluate,
   executeHistory,
   investigateAll,
+  listsEveryEvent,
   mergeInvariants,
   neighbourhood,
   nominalFacts,
@@ -61,10 +62,14 @@ async function explore(request: Extract<LabRequest, { command: "explore" }>): Pr
   };
 }
 
-function candidatesFor(finding: FindingRef): Candidate[] {
+/**
+ * The finding's perturbations, then the same with the order its history first delivered events in.
+ * That order leaves out an event a perturbation delayed, and then it is no delivery order at all.
+ */
+function candidatesFor(finding: FindingRef, scenario: Scenario): Candidate[] {
   const plain: Candidate = { perturbations: finding.perturbations };
   const ordered: Candidate = { perturbations: finding.perturbations, order: finding.deliveryOrder };
-  return finding.deliveryOrder.length > 0 ? [plain, ordered] : [plain];
+  return listsEveryEvent(scenario, finding.deliveryOrder) ? [plain, ordered] : [plain];
 }
 
 function matches(finding: FindingRef, violated: readonly string[], diverged: boolean): boolean {
@@ -78,7 +83,7 @@ async function reproduce(request: Extract<LabRequest, { command: "reproduce" }>)
     invariants: request.invariants,
   });
   let last: ReproduceResult = { reproduced: false, candidate: null, matched: 0, attempted: 0, violated: [], diverged: false };
-  for (const candidate of candidatesFor(finding)) {
+  for (const candidate of candidatesFor(finding, context.scenario)) {
     const { experiment } = await runExperiment(context, candidate);
     const violated = experiment.violations.map((violation) => violation.invariantId);
     const { matched, attempted } = experiment.reproductions;
