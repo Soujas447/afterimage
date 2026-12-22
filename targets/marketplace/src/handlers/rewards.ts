@@ -8,7 +8,8 @@ export function registerRewards({ bus, store, gateways }: Market): void {
   });
 
   bus.on("reward.unlocked", ({ payload }) => {
-    if (!store.accounts.get(payload.accountId)) return;
+    if (!store.accounts.get(payload.accountId) || store.handled.has(`voucher.issue:${payload.rewardId}`)) return;
+    store.handled.add(`voucher.issue:${payload.rewardId}`);
     gateways.voucher.issue(payload.rewardId);
   });
 }
