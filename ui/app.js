@@ -342,6 +342,7 @@ async function report() {
   return [
     h("p", { class: "eyebrow" }, `${shown(r.target)} \u00b7 ${when(r.started)} to ${when(r.closed)} \u00b7 ${plural(r.records, "ledger record")}`),
     h("h1", null, "Morning report"),
+    h("ul", { class: "morning" }, r.morning.map((text) => h("li", null, text))),
     h("p", { class: "quiet" }, r.humour),
     h(
       "div",

@@ -2,7 +2,7 @@ import path from "node:path";
 import type { LedgerRecord } from "../crew/ledger.ts";
 import { writeFileAtomic } from "../crew/store.ts";
 import type { RunState } from "../crew/store.ts";
-import type { InvestigationState } from "../crew/types.ts";
+import type { InvestigationState, RepairStatus } from "../crew/types.ts";
 import { combinedClaims } from "./combined.ts";
 import { readRun } from "./run.ts";
 import type { RunSnapshot } from "./run.ts";
@@ -38,6 +38,8 @@ export interface Report {
   readonly tools: ToolUse;
   /** The report's one light line. */
   readonly humour: string;
+  /** The night in a few plain lines, counted from the sections below it. */
+  readonly morning: readonly string[];
 }
 
 type Section = "needsPerson" | "verified" | "together" | "attempted" | "unresolved" | "wentWrong" | "neverRan";
@@ -264,6 +266,59 @@ function humourFor(sections: Sections): string {
   return "Every branch is still unmerged, as designed; the last click remains yours.";
 }
 
+function repairOf(ctx: Context, item: Claim): RepairStatus | undefined {
+  return item.subject === null ? undefined : ctx.state.investigations[item.subject]?.repair;
+}
+
+function countRepair(ctx: Context, items: readonly Claim[], repair: RepairStatus): Claim[] {
+  return items.filter((item) => repairOf(ctx, item) === repair);
+}
+
+function foundLine(ctx: Context, sections: Sections): string {
+  const confirmed = Object.values(ctx.state.findings).filter((finding) => finding.verdict === "confirmed").length;
+  const covered = countRepair(ctx, sections.attempted, "covered").length;
+  const along = covered === 0 ? "" : `, and ${covered} more fixed by another bug's repair`;
+  return `Found ${plural(confirmed, "confirmed bug")}: ${sections.verified.length} repaired and verified${along}.`;
+}
+
+function criticPassedAll(ctx: Context, items: readonly Claim[]): boolean {
+  return items.every((item) => {
+    const inv = item.subject === null ? undefined : ctx.state.investigations[item.subject];
+    return inv !== undefined && currentResult(inv, "challenge")?.status === "passed";
+  });
+}
+
+function gateDownLine(ctx: Context, sections: Sections): string[] {
+  const waiting = countRepair(ctx, sections.needsPerson, "replay-passed-gate-unavailable");
+  if (waiting.length === 0) return [];
+  const critic = criticPassedAll(ctx, waiting) ? ", and the critic could not break them" : "";
+  return [`${waiting.length} repaired but not verified: tests and held-out replay passed${critic}, but SonarQube never reported on them, so they are not called verified.`];
+}
+
+function needsYouLine(ctx: Context, sections: Sections): string {
+  const branches = countRepair(ctx, sections.needsPerson, "verified").length + countRepair(ctx, sections.needsPerson, "replay-passed-gate-unavailable").length;
+  const odd = sections.needsPerson.filter((item) => repairOf(ctx, item) === undefined).length;
+  const noun = branches === 1 ? "branch" : "branches";
+  const review = branches === 0 ? "no repair branch to review" : `${branches} repair ${noun} to review (nothing was merged)`;
+  return odd === 0 ? `Needs you: ${review}.` : `Needs you: ${review}, and ${plural(odd, "odd result")} to judge.`;
+}
+
+function wentWrongLine(ctx: Context, sections: Sections): string {
+  if (sections.wentWrong.length === 0) return "Went wrong: nothing recorded.";
+  const resumes = ctx.records.filter((r) => r.kind === "system" && r.message.startsWith("boot (resume)")).length;
+  const restart = resumes === 0 ? "" : `, including ${plural(resumes, "stop")} that the run picked up again from its checkpoint`;
+  return `Went wrong: ${plural(sections.wentWrong.length, "problem")}, listed below${restart}.`;
+}
+
+function neverRanLine(sections: Sections): string[] {
+  const count = sections.neverRan.length;
+  return count === 0 ? [] : [`Never checked: ${plural(count, "check")} did not run, and each one is listed below.`];
+}
+
+function morningLines(ctx: Context, sections: Sections): string[] {
+  return [foundLine(ctx, sections), ...gateDownLine(ctx, sections), needsYouLine(ctx, sections), wentWrongLine(ctx, sections), ...neverRanLine(sections)];
+}
+
 function buildSections(ctx: Context): Sections {
   const all = investigations(ctx);
   return demoteUnsupported({
@@ -285,7 +340,8 @@ const EMPTY: Sections = { needsPerson: [], verified: [], together: [], attempted
 /** Builds the morning report from a run directory's contents. */
 export function buildReport(run: RunSnapshot): Report {
   const { state, verification } = run;
-  const sections = state === null ? EMPTY : buildSections({ state, records: run.records });
+  const ctx = state === null ? null : { state, records: run.records };
+  const sections = ctx === null ? EMPTY : buildSections(ctx);
   return {
     runId: state?.runId ?? null,
     target: state?.target ?? null,
@@ -296,6 +352,7 @@ export function buildReport(run: RunSnapshot): Report {
     ...sections,
     tools: toolUse(run),
     humour: humourFor(sections),
+    morning: ctx === null ? [] : morningLines(ctx, sections),
   };
 }
 
@@ -342,6 +399,10 @@ function headerLines(report: Report): string[] {
 export function renderReport(report: Report): string {
   const lines = [
     ...headerLines(report),
+    "## Good morning",
+    "",
+    ...(report.morning.length === 0 ? ["No run state was recorded."] : report.morning.map((text) => `- ${escapeMarkdown(text)}`)),
+    "",
     ...section("Needs a person", report.needsPerson, "Nothing recorded needs a person."),
     ...section("Verified", report.verified, "Nothing was verified."),
     ...section("All repairs together", report.together, "The repairs were not tried together in this run."),

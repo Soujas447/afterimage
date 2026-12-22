@@ -114,3 +114,27 @@ test("the tool section counts what the run's files record and invents nothing", 
   assert.equal(report.tools.omega.receipts[0]?.integrity, "verified");
   assert.match(renderReport(report), /afterimage-finding-1-abc: passed, integrity verified; test passed/);
 });
+
+test("the morning summary is short and counts only what the sections below support", () => {
+  const report = buildReport(readRun(FIXTURE));
+  assert.ok(report.morning.length >= 3 && report.morning.length <= 5, report.morning.join("\n"));
+  assert.match(report.morning[0] ?? "", /^Found \d+ confirmed bugs?: 0 repaired and verified/);
+  assert.match(report.morning.join("\n"), /^Needs you: /m);
+  const markdown = renderReport(report);
+  assert.ok(markdown.indexOf("## Good morning") < markdown.indexOf("## Needs a person"));
+});
+
+test("the morning summary says a repair SonarQube never saw is not verified", () => {
+  const report = withCopy((dir) => {
+    const file = path.join(dir, "state.json");
+    const state = JSON.parse(readFileSync(file, "utf8")) as { investigations: Record<string, { repair: string }> };
+    const inv = Object.values(state.investigations)[0];
+    assert.ok(inv !== undefined);
+    inv.repair = "replay-passed-gate-unavailable";
+    writeFileSync(file, JSON.stringify(state));
+  });
+  const summary = report.morning.join("\n");
+  assert.match(summary, /1 repaired but not verified: .*SonarQube never reported on them/);
+  assert.match(summary, /Needs you: 1 repair branch to review \(nothing was merged\)/);
+  assert.doesNotMatch(summary, /critic could not break/);
+});

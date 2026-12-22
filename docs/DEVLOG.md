@@ -119,3 +119,7 @@ In the Vercel runs, four findings got four repairs, though they come from two ca
 
 ## 22 Dec — the runs during the outage, published
 `runs/night-2026-12-22-final-marketplace` and `runs/night-2026-12-22-final-stripe` ran 03:47:57 to 09:47:57 UTC on f4bb0f0, so the repairs there predate the covered check. Both ledgers verify (507 and 219 records). The marketplace run was killed during its first repair and resumed. All 16 repairs stopped at `replay-passed-gate-unavailable`: SonarQube Cloud analysed one of their pull requests, 24 minutes late. Without two verified repairs neither run combined anything. In 16 reviews the critic proposed 131 histories; the lab ran 127, and none broke a repair. The `.atif` session folders were left out and the transcripts zipped, as each run's OMISSIONS.md says.
+
+## 22 Dec — a morning report you can read in ten seconds
+
+The report for the marketplace run was 108 lines. It was honest, but nobody reads 108 lines over breakfast. `report.md` and the UI's report page now open with "Good morning", five plain lines that sum up the sections below: bugs found and how many repairs were verified, repairs that SonarQube never checked (called "not verified", never "passed"), what needs a person, what went wrong and which checks never ran. Every number is counted from the claims below it, and those claims carry ledger hashes. The published Dec 22 reports were left as they were, because committed runs are not regenerated.
