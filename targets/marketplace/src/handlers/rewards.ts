@@ -9,6 +9,9 @@ export function registerRewards({ bus, store, gateways }: Market): void {
 
   bus.on("reward.unlocked", ({ payload }) => {
     if (!store.accounts.get(payload.accountId)) return;
+    const voucherKey = `voucher:${payload.rewardId}`;
+    if (store.handled.has(voucherKey)) return;
+    store.handled.add(voucherKey);
     gateways.voucher.issue(payload.rewardId);
   });
 }
