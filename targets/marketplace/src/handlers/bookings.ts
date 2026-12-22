@@ -9,7 +9,7 @@ export function registerBookings({ bus, store, gateways }: Market): void {
 
   bus.on("booking.paid", ({ payload }) => {
     const booking = store.bookings.get(payload.bookingId);
-    if (!booking || booking.status === "confirmed") return;
+    if (!booking || booking.status !== "held") return;
     booking.status = "confirmed";
     store.bookings.save(booking);
     gateways.mail.send(booking.id);
