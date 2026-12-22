@@ -18,6 +18,9 @@ const supabaseAdmin = createClient<Database>(
 );
 
 const upsertProductRecord = async (product: Stripe.Product) => {
+  const latestProduct = await stripe.products.retrieve(product.id);
+  if ('deleted' in latestProduct && latestProduct.deleted) return;
+
   const productData: Product = {
     id: product.id,
     active: product.active,
