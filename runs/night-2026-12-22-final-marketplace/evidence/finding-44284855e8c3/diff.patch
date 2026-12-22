@@ -1,0 +1,35 @@
+diff --git a/targets/marketplace/src/handlers/auctions.test.ts b/targets/marketplace/src/handlers/auctions.test.ts
+new file mode 100644
+index 0000000..dcdef62
+--- /dev/null
++++ b/targets/marketplace/src/handlers/auctions.test.ts
+@@ -0,0 +1,16 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a closed auction ignores later bids", () => {
++  const app = startApp();
++  send(app, "auction.opened", { auctionId: "a-1", reserve: 10 });
++  send(app, "bid.placed", { auctionId: "a-1", bidder: "ann", amount: 40 });
++  send(app, "auction.closed", { auctionId: "a-1" });
++
++  send(app, "bid.placed", { auctionId: "a-1", bidder: "bob", amount: 50 });
++
++  assert.deepEqual(app.store.auctions.get("a-1"), {
++    id: "a-1", highest: 40, leader: "ann", status: "closed",
++  });
++});
+diff --git a/targets/marketplace/src/handlers/auctions.ts b/targets/marketplace/src/handlers/auctions.ts
+index 15ef1b3..ecea500 100644
+--- a/targets/marketplace/src/handlers/auctions.ts
++++ b/targets/marketplace/src/handlers/auctions.ts
+@@ -10,7 +10,7 @@ export function registerAuctions({ bus, store, gateways }: Market): void {
+ 
+   bus.on("bid.placed", ({ payload }) => {
+     const auction = store.auctions.get(payload.auctionId);
+-    if (!auction || payload.amount <= auction.highest) return;
++    if (!auction || TERMINAL_AUCTION_STATES.includes(auction.status) || payload.amount <= auction.highest) return;
+     auction.highest = payload.amount;
+     auction.leader = payload.bidder;
+     auction.status = "bidding";

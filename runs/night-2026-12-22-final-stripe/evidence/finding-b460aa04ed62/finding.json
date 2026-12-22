@@ -1,0 +1,295 @@
+{
+  "id": "finding-b460aa04ed62",
+  "verdict": "confirmed",
+  "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.updated.",
+  "invariantId": "final:price:deleted",
+  "minimal": {
+    "id": "exp-807aaab3857b",
+    "scenarioId": "price-withdrawn",
+    "hypothesis": "If price.updated is delayed until after price.deleted, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-price-withdrawn-2",
+        "afterEventId": "evt-price-withdrawn-3"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "name": "Team plan",
+            "description": null,
+            "image": null,
+            "metadata": {}
+          }
+        },
+        {
+          "kind": "price",
+          "id": "price_1",
+          "state": "deleted",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "name": "Team plan",
+            "description": null,
+            "image": null,
+            "metadata": {}
+          }
+        },
+        {
+          "kind": "price",
+          "id": "price_1",
+          "state": "archived",
+          "fields": {
+            "product_id": "prod_1",
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "interval": "month",
+            "interval_count": 1,
+            "trial_period_days": 0
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "final:price:deleted",
+        "deliverySeq": 3,
+        "explanation": "price price_1 left terminal state deleted for archived on event evt-price-withdrawn-2"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "982fc913b262c517a40e2f8946f0b8ed673b0781938c469121488ff106aa1d52"
+  },
+  "history": {
+    "scenarioId": "price-withdrawn",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-price-withdrawn-2",
+        "afterEventId": "evt-price-withdrawn-3"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "evt-price-withdrawn-0",
+          "type": "product.created",
+          "source": "stripe",
+          "correlationId": "price-withdrawn",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "id": "prod_1",
+            "active": true,
+            "name": "Team plan",
+            "description": null,
+            "images": [],
+            "metadata": {}
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": null,
+            "to": "active",
+            "eventId": "evt-price-withdrawn-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "evt-price-withdrawn-1",
+          "type": "price.created",
+          "source": "stripe",
+          "correlationId": "price-withdrawn",
+          "causationIds": [
+            "evt-price-withdrawn-0"
+          ],
+          "occurredAt": 1000,
+          "payload": {
+            "id": "price_1",
+            "product": "prod_1",
+            "active": true,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "recurring": {
+              "interval": "month",
+              "interval_count": 1
+            }
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "price",
+            "entityId": "price_1",
+            "from": null,
+            "to": "active",
+            "eventId": "evt-price-withdrawn-1",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "evt-price-withdrawn-3",
+          "type": "price.deleted",
+          "source": "stripe",
+          "correlationId": "price-withdrawn",
+          "causationIds": [
+            "evt-price-withdrawn-2"
+          ],
+          "occurredAt": 3000,
+          "payload": {
+            "id": "price_1",
+            "product": "prod_1",
+            "active": false,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "recurring": {
+              "interval": "month",
+              "interval_count": 1
+            }
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "price",
+            "entityId": "price_1",
+            "from": "active",
+            "to": "deleted",
+            "eventId": "evt-price-withdrawn-3",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "evt-price-withdrawn-2",
+          "type": "price.updated",
+          "source": "stripe",
+          "correlationId": "price-withdrawn",
+          "causationIds": [
+            "evt-price-withdrawn-1"
+          ],
+          "occurredAt": 2000,
+          "payload": {
+            "id": "price_1",
+            "product": "prod_1",
+            "active": false,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "recurring": {
+              "interval": "month",
+              "interval_count": 1
+            }
+          }
+        },
+        "attempt": 1,
+        "cause": "delay",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "price",
+            "entityId": "price_1",
+            "from": "deleted",
+            "to": "archived",
+            "eventId": "evt-price-withdrawn-2",
+            "seq": 3
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "name": "Team plan",
+            "description": null,
+            "image": null,
+            "metadata": {}
+          }
+        },
+        {
+          "kind": "price",
+          "id": "price_1",
+          "state": "archived",
+          "fields": {
+            "product_id": "prod_1",
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "interval": "month",
+            "interval_count": 1,
+            "trial_period_days": 0
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-e9d14faab133",
+    "exp-958778794d6b",
+    "exp-657ce7d3129f",
+    "exp-2291603e9cf2",
+    "exp-61483ac58d8d",
+    "exp-e471ebed9671",
+    "exp-f75a01667387",
+    "exp-3cd1c8636056",
+    "exp-04404a58ce2c",
+    "exp-bb9371b402f4",
+    "exp-def7d3908674",
+    "exp-531658a5bee2",
+    "exp-9f77bfbf5976"
+  ],
+  "refs": []
+}

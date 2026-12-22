@@ -1,0 +1,18 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-22T04:57:43.324Z",
+    "status": "completed",
+    "sessionId": "sess_d7024bec621eb617",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Updated `reward.unlocked` to record a voucher’s reward ID before issuing it, so a redelivery or another unlock event for the same reward won’t issue it again. Added a regression test that simulates a crash after the outside effect and redelivers the event.\n\nVerification passed: all 9 marketplace tests and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 95809,
+      "outputTokens": 1611,
+      "estimatedUsdMicros": 2754,
+      "subscriptionCoveredUsdMicros": 2754
+    },
+    "exitCode": 0
+  }
+]

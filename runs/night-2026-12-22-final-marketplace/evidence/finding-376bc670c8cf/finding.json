@@ -1,0 +1,256 @@
+{
+  "id": "finding-376bc670c8cf",
+  "verdict": "confirmed",
+  "title": "A payout is transferred to the seller's bank only once. Broken on bank.transfer while handling payout.approved.",
+  "invariantId": "once:bank.transfer",
+  "minimal": {
+    "id": "exp-73e08f0116ae",
+    "scenarioId": "payout-settled",
+    "hypothesis": "If the payout.approved handler crashes right after outside effect 1, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "payout-settled-1",
+        "effectIndex": 1
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "payout",
+          "id": "p-1",
+          "state": "settled",
+          "fields": {
+            "amount": 8000
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "bank.transfer",
+          "key": "p-1",
+          "eventId": "payout-settled-1"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "payout",
+          "id": "p-1",
+          "state": "settled",
+          "fields": {
+            "amount": 8000
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "bank.transfer",
+          "key": "p-1",
+          "eventId": "payout-settled-1"
+        },
+        {
+          "kind": "bank.transfer",
+          "key": "p-1",
+          "eventId": "payout-settled-1"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "once:bank.transfer",
+        "deliverySeq": 2,
+        "explanation": "effect bank.transfer with key p-1 happened 2 times, by event payout-settled-1"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "427b3ec4097bcc2bef72b376abcec7a3c32c1595b5589c1d76fc22ceb3213ec7"
+  },
+  "history": {
+    "scenarioId": "payout-settled",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "payout-settled-1",
+        "effectIndex": 1
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "payout-settled-0",
+          "type": "payout.requested",
+          "source": "outside",
+          "correlationId": "payout-settled",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "payoutId": "p-1",
+            "amount": 8000
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "payout",
+            "entityId": "p-1",
+            "from": null,
+            "to": "requested",
+            "eventId": "payout-settled-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "payout-settled-1",
+          "type": "payout.approved",
+          "source": "outside",
+          "correlationId": "payout-settled",
+          "causationIds": [
+            "payout-settled-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "payoutId": "p-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": false,
+        "error": "simulated crash after an outside effect",
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "bank.transfer",
+            "key": "p-1",
+            "eventId": "payout-settled-1"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "payout-settled-1",
+          "type": "payout.approved",
+          "source": "outside",
+          "correlationId": "payout-settled",
+          "causationIds": [
+            "payout-settled-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "payoutId": "p-1"
+          }
+        },
+        "attempt": 2,
+        "cause": "redelivery",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "payout",
+            "entityId": "p-1",
+            "from": "requested",
+            "to": "sent",
+            "eventId": "payout-settled-1",
+            "seq": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "bank.transfer",
+            "key": "p-1",
+            "eventId": "payout-settled-1"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "payout-settled-2",
+          "type": "payout.settled",
+          "source": "outside",
+          "correlationId": "payout-settled",
+          "causationIds": [
+            "payout-settled-1"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "payoutId": "p-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "payout",
+            "entityId": "p-1",
+            "from": "sent",
+            "to": "settled",
+            "eventId": "payout-settled-2",
+            "seq": 3
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "payout",
+          "id": "p-1",
+          "state": "settled",
+          "fields": {
+            "amount": 8000
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "bank.transfer",
+          "key": "p-1",
+          "eventId": "payout-settled-1"
+        },
+        {
+          "kind": "bank.transfer",
+          "key": "p-1",
+          "eventId": "payout-settled-1"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-f02206775892",
+    "exp-cfa55c9ab663",
+    "exp-7359c904a77a",
+    "exp-bb8c1e0375de",
+    "exp-b1ed2a9cdaf6",
+    "exp-2a6a6e44d2fb",
+    "exp-75232379ed18",
+    "exp-569a892178e2",
+    "exp-19d91b4d7a27",
+    "exp-0f78ad7169ed"
+  ],
+  "refs": [
+    {
+      "file": "src/handlers/payouts.ts",
+      "line": 13,
+      "endLine": 13,
+      "excerpt": "    gateways.bank.transfer(payout.id, payout.amount);"
+    }
+  ]
+}

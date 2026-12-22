@@ -116,3 +116,6 @@ In the Vercel runs, four findings got four repairs, though they come from two ca
 - On the repairs of this morning's Vercel run, the check pairs the four findings exactly: each product repair removes the other product finding, each price repair the other price finding, and nothing else.
 - That check found a fault in reproduction. A finding whose history delays an event was retried with a delivery order that leaves that event out, and the lab child crashed instead of saying "not reproduced". The retry is now offered only when its order lists every event.
 - Checks: tsc clean; 242 tests pass.
+
+## 22 Dec — the runs during the outage, published
+`runs/night-2026-12-22-final-marketplace` and `runs/night-2026-12-22-final-stripe` ran 03:47:57 to 09:47:57 UTC on f4bb0f0, so the repairs there predate the covered check. Both ledgers verify (507 and 219 records). The marketplace run was killed during its first repair and resumed. All 16 repairs stopped at `replay-passed-gate-unavailable`: SonarQube Cloud analysed one of their pull requests, 24 minutes late. Without two verified repairs neither run combined anything. In 16 reviews the critic proposed 131 histories; the lab ran 127, and none broke a repair. The `.atif` session folders were left out and the transcripts zipped, as each run's OMISSIONS.md says.

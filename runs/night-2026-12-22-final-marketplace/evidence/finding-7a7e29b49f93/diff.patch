@@ -1,0 +1,37 @@
+diff --git a/targets/marketplace/src/handlers/returns.test.ts b/targets/marketplace/src/handlers/returns.test.ts
+new file mode 100644
+index 0000000..bdb2fa8
+--- /dev/null
++++ b/targets/marketplace/src/handlers/returns.test.ts
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a redelivered return request does not buy a second shipping label after a crash", () => {
++  const app = startApp();
++  app.afterCall = () => {
++    throw new Error("simulated crash after outside effect");
++  };
++
++  assert.throws(() => send(app, "return.requested", { returnId: "r-1", amount: 70 }, "return-request-1"));
++  app.afterCall = undefined;
++  send(app, "return.requested", { returnId: "r-1", amount: 70 }, "return-request-1");
++
++  assert.equal(callsTo(app, "carrier.buyLabel"), 1);
++  assert.equal(app.store.itemReturns.get("r-1")?.status, "requested");
++});
+diff --git a/targets/marketplace/src/handlers/returns.ts b/targets/marketplace/src/handlers/returns.ts
+index 7fcb66a..4f3d14d 100644
+--- a/targets/marketplace/src/handlers/returns.ts
++++ b/targets/marketplace/src/handlers/returns.ts
+@@ -3,8 +3,8 @@ import type { Market } from "../app.ts";
+ export function registerReturns({ bus, store, gateways }: Market): void {
+   bus.on("return.requested", ({ payload }) => {
+     if (store.itemReturns.get(payload.returnId)) return;
+-    gateways.carrier.buyLabel(payload.returnId);
+     store.itemReturns.save({ id: payload.returnId, amount: payload.amount, status: "requested" });
++    gateways.carrier.buyLabel(payload.returnId);
+   });
+ 
+   /** The parcel came back: refund the buyer. */

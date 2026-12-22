@@ -1,0 +1,104 @@
+{
+  "reviews": [
+    {
+      "commit": "c365ca1dddcdc775cd55b698c91b64411805dca0",
+      "at": "2026-12-22T06:06:30.849Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_e0b027cfcc3842f7",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that a timeout delivered before approval must leave the verification expired, even if approval is delayed until after the timeout.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"verification-timed-out-2\",\"afterEventId\":\"verification-timed-out-1\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that redelivering a timeout after approval cannot overwrite the approved terminal state.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"verification-timed-out-1\",\"afterEventId\":\"verification-timed-out-2\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that duplicate approval delivery remains harmless after timeout has already made the verification terminal.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"verification-timed-out-2\",\"afterEventId\":\"verification-timed-out-1\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that a timeout delivered before the start is ignored and cannot leave a later-started verification in the wrong state.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"verification-timed-out-1\",\"beforeEventId\":\"verification-timed-out-0\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that approval arriving before start is safely ignored and the subsequent start does not preserve an incorrect terminal state.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"verification-timed-out-2\",\"beforeEventId\":\"verification-timed-out-0\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that a completed timeout handler can be redelivered without changing the expired terminal state.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"verification-timed-out-1\"}]}]",
+        "usage": {
+          "inputTokens": 42078,
+          "outputTokens": 917,
+          "estimatedUsdMicros": 1532,
+          "subscriptionCoveredUsdMicros": 1532
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that a timeout delivered before approval must leave the verification expired, even if approval is delayed until after the timeout.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "verification-timed-out-2",
+              "afterEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that redelivering a timeout after approval cannot overwrite the approved terminal state.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "verification-timed-out-1",
+              "afterEventId": "verification-timed-out-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that duplicate approval delivery remains harmless after timeout has already made the verification terminal.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "verification-timed-out-2",
+              "afterEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that a timeout delivered before the start is ignored and cannot leave a later-started verification in the wrong state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-1",
+              "beforeEventId": "verification-timed-out-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that approval arriving before start is safely ignored and the subsequent start does not preserve an incorrect terminal state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-2",
+              "beforeEventId": "verification-timed-out-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that a completed timeout handler can be redelivered without changing the expired terminal state.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

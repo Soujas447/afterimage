@@ -1,0 +1,196 @@
+{
+  "id": "finding-d30fedcb7ddc",
+  "verdict": "confirmed",
+  "title": "Once a dispute reaches \"resolved\" it never changes state. Broken on dispute while handling dispute.evidence-added.",
+  "invariantId": "terminal-state:dispute:resolved",
+  "minimal": {
+    "id": "exp-22b3dff35ca7",
+    "scenarioId": "dispute-resolved",
+    "hypothesis": "If events arrive in the legal order dispute.opened, dispute.resolved, dispute.evidence-added, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [],
+    "expected": {
+      "entities": [
+        {
+          "kind": "dispute",
+          "id": "d-1",
+          "state": "resolved",
+          "fields": {
+            "outcome": "refund"
+          }
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "dispute",
+          "id": "d-1",
+          "state": "under-review",
+          "fields": {
+            "outcome": "refund"
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:dispute:resolved",
+        "deliverySeq": 2,
+        "explanation": "dispute d-1 left terminal state resolved for under-review on event dispute-resolved-1"
+      }
+    ],
+    "diverged": false,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "932ae844f934ad119d7ff6200a4401bd054633e82e752df77a35731df68f1f17"
+  },
+  "history": {
+    "scenarioId": "dispute-resolved",
+    "perturbations": [],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "dispute-resolved-0",
+          "type": "dispute.opened",
+          "source": "outside",
+          "correlationId": "dispute-resolved",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "disputeId": "d-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "dispute",
+            "entityId": "d-1",
+            "from": null,
+            "to": "open",
+            "eventId": "dispute-resolved-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "dispute-resolved-2",
+          "type": "dispute.resolved",
+          "source": "outside",
+          "correlationId": "dispute-resolved",
+          "causationIds": [
+            "dispute-resolved-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "disputeId": "d-1",
+            "outcome": "refund"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "dispute",
+            "entityId": "d-1",
+            "from": "open",
+            "to": "resolved",
+            "eventId": "dispute-resolved-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "dispute-resolved-1",
+          "type": "dispute.evidence-added",
+          "source": "outside",
+          "correlationId": "dispute-resolved",
+          "causationIds": [
+            "dispute-resolved-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "disputeId": "d-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "dispute",
+            "entityId": "d-1",
+            "from": "resolved",
+            "to": "under-review",
+            "eventId": "dispute-resolved-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "dispute",
+          "id": "d-1",
+          "state": "under-review",
+          "fields": {
+            "outcome": "refund"
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-2f53f2d9f98f",
+    "exp-088060b3b4cf",
+    "exp-b532b911bfcc",
+    "exp-884503eabafc",
+    "exp-a5490aa1926b",
+    "exp-2f72d4a4d54c",
+    "exp-56f6f6f5f366",
+    "exp-246277cf4bf0",
+    "exp-5065a78b8a31",
+    "exp-d150cca2dc09",
+    "exp-327d106b987e",
+    "exp-4af8b39b06db",
+    "exp-65512e841b0e",
+    "exp-621905b4123a",
+    "exp-36c1ba09b2e3",
+    "exp-592b3eb45646",
+    "exp-50ede9d9f52f",
+    "exp-6378ad54f4a7"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 16,
+      "endLine": 16,
+      "excerpt": "export const TERMINAL_DISPUTE_STATES: readonly string[] = [\"resolved\"];"
+    },
+    {
+      "file": "src/handlers/disputes.ts",
+      "line": 19,
+      "endLine": 19,
+      "excerpt": "    if (!dispute || TERMINAL_DISPUTE_STATES.includes(dispute.status)) return;"
+    }
+  ]
+}

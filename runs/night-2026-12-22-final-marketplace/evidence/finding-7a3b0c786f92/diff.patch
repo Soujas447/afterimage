@@ -1,0 +1,33 @@
+diff --git a/targets/marketplace/src/handlers/bookings.test.ts b/targets/marketplace/src/handlers/bookings.test.ts
+new file mode 100644
+index 0000000..0ff3c2a
+--- /dev/null
++++ b/targets/marketplace/src/handlers/bookings.test.ts
+@@ -0,0 +1,14 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a paid event does not move an expired booking out of its terminal state", () => {
++  const app = startApp();
++  send(app, "booking.requested", { bookingId: "b-1", listingId: "l-1" }, "booking-requested");
++  send(app, "booking.expired", { bookingId: "b-1" }, "booking-expired");
++
++  send(app, "booking.paid", { bookingId: "b-1" }, "booking-paid");
++
++  assert.equal(app.store.bookings.get("b-1")?.status, "expired");
++  assert.equal(callsTo(app, "mail.send"), 0);
++});
+diff --git a/targets/marketplace/src/handlers/bookings.ts b/targets/marketplace/src/handlers/bookings.ts
+index 27bb27e..0510906 100644
+--- a/targets/marketplace/src/handlers/bookings.ts
++++ b/targets/marketplace/src/handlers/bookings.ts
+@@ -9,7 +9,7 @@ export function registerBookings({ bus, store, gateways }: Market): void {
+ 
+   bus.on("booking.paid", ({ payload }) => {
+     const booking = store.bookings.get(payload.bookingId);
+-    if (!booking || booking.status === "confirmed") return;
++    if (!booking || booking.status !== "held") return;
+     booking.status = "confirmed";
+     store.bookings.save(booking);
+     gateways.mail.send(booking.id);

@@ -1,0 +1,35 @@
+diff --git a/targets/marketplace/src/handlers/rewards.test.ts b/targets/marketplace/src/handlers/rewards.test.ts
+new file mode 100644
+index 0000000..5ccd89d
+--- /dev/null
++++ b/targets/marketplace/src/handlers/rewards.test.ts
+@@ -0,0 +1,15 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a reward unlock redelivery does not issue its voucher twice", () => {
++  const app = startApp();
++  send(app, "purchase.completed", { accountId: "c-1", purchaseId: "u-1", points: 25 });
++  app.afterCall = () => { throw new Error("simulated crash after outside effect"); };
++  assert.throws(() => send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "reward-unlocked-1"));
++
++  app.afterCall = undefined;
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "reward-unlocked-1");
++
++  assert.equal(callsTo(app, "voucher.issue"), 1);
++});
+diff --git a/targets/marketplace/src/handlers/rewards.ts b/targets/marketplace/src/handlers/rewards.ts
+index 593d7e9..bd4fb37 100644
+--- a/targets/marketplace/src/handlers/rewards.ts
++++ b/targets/marketplace/src/handlers/rewards.ts
+@@ -9,6 +9,9 @@ export function registerRewards({ bus, store, gateways }: Market): void {
+ 
+   bus.on("reward.unlocked", ({ payload }) => {
+     if (!store.accounts.get(payload.accountId)) return;
++    const voucherKey = `voucher:${payload.rewardId}`;
++    if (store.handled.has(voucherKey)) return;
++    store.handled.add(voucherKey);
+     gateways.voucher.issue(payload.rewardId);
+   });
+ }

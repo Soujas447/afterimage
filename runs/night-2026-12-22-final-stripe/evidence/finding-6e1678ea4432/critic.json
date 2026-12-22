@@ -1,0 +1,146 @@
+{
+  "reviews": [
+    {
+      "commit": "d03726322efb7c584d3d4a6945466648da511caf",
+      "at": "2026-12-22T04:02:01.922Z",
+      "status": "passed",
+      "summary": "8 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_04fca8341238de46",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether price.created relies on delivery order: after price.deleted, a delayed creation may upsert the price again because the repair only guards product upserts.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-price-withdrawn-1\",\n        \"afterEventId\": \"evt-price-withdrawn-3\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether a duplicate price.created after deletion can restore the price; the product-only retrieval guard does not protect price upserts.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"evt-price-withdrawn-1\",\n        \"afterEventId\": \"evt-price-withdrawn-3\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether price.updated can arrive after deletion and restore the price, since the repair guards only product upserts.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-price-withdrawn-2\",\n        \"afterEventId\": \"evt-price-withdrawn-3\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests the combined ordering assumption that both price.created and price.updated precede deletion; either delayed upsert may restore the deleted price.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-price-withdrawn-1\",\n        \"afterEventId\": \"evt-price-withdrawn-3\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-price-withdrawn-2\",\n        \"afterEventId\": \"evt-price-withdrawn-3\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests whether a delayed subscription.created can overwrite the canceled row with a non-canceled state; the repair adds no subscription terminal-state guard.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-subscription-canceled-2\",\n        \"afterEventId\": \"evt-subscription-canceled-4\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests whether a delayed subscription.updated can overwrite the canceled row with a non-canceled state; the repair only changes product handling.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-subscription-canceled-3\",\n        \"afterEventId\": \"evt-subscription-canceled-4\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests whether delayed created and updated events can both replace the canceled state after deletion.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-subscription-canceled-2\",\n        \"afterEventId\": \"evt-subscription-canceled-4\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-subscription-canceled-3\",\n        \"afterEventId\": \"evt-subscription-canceled-4\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether the repair's latest-Stripe-state lookup still protects against a delayed created event after deletion when that event is delivered again.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      },\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 45422,
+          "outputTokens": 1774,
+          "estimatedUsdMicros": 2380,
+          "subscriptionCoveredUsdMicros": 2380
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether price.created relies on delivery order: after price.deleted, a delayed creation may upsert the price again because the repair only guards product upserts.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a duplicate price.created after deletion can restore the price; the product-only retrieval guard does not protect price upserts.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether price.updated can arrive after deletion and restore the price, since the repair guards only product upserts.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests the combined ordering assumption that both price.created and price.updated precede deletion; either delayed upsert may restore the deleted price.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a delayed subscription.created can overwrite the canceled row with a non-canceled state; the repair adds no subscription terminal-state guard.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a delayed subscription.updated can overwrite the canceled row with a non-canceled state; the repair only changes product handling.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether delayed created and updated events can both replace the canceled state after deletion.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether the repair's latest-Stripe-state lookup still protects against a delayed created event after deletion when that event is delivered again.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "id": "finding-1f5b32ed86dd",
+  "verdict": "confirmed",
+  "title": "Once a parcel reaches \"delivered\" it never changes state. Broken on parcel while handling parcel.scanned.",
+  "invariantId": "terminal-state:parcel:delivered",
+  "minimal": {
+    "id": "exp-d364841b73e8",
+    "scenarioId": "parcel-delivered",
+    "hypothesis": "If events arrive in the legal order parcel.dispatched, parcel.delivered, parcel.scanned, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [],
+    "expected": {
+      "entities": [
+        {
+          "kind": "parcel",
+          "id": "x-1",
+          "state": "delivered",
+          "fields": {
+            "depot": "north"
+          }
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "parcel",
+          "id": "x-1",
+          "state": "in-transit",
+          "fields": {
+            "depot": "north"
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:parcel:delivered",
+        "deliverySeq": 2,
+        "explanation": "parcel x-1 left terminal state delivered for in-transit on event parcel-delivered-1"
+      }
+    ],
+    "diverged": false,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "2a5dcb294443ece8b4bc64ab2fe538cb6a9064473396eb4cb172b3ffd8824932"
+  },
+  "history": {
+    "scenarioId": "parcel-delivered",
+    "perturbations": [],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "parcel-delivered-0",
+          "type": "parcel.dispatched",
+          "source": "outside",
+          "correlationId": "parcel-delivered",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "parcelId": "x-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "parcel",
+            "entityId": "x-1",
+            "from": null,
+            "to": "dispatched",
+            "eventId": "parcel-delivered-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "parcel-delivered-2",
+          "type": "parcel.delivered",
+          "source": "outside",
+          "correlationId": "parcel-delivered",
+          "causationIds": [
+            "parcel-delivered-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "parcelId": "x-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "parcel",
+            "entityId": "x-1",
+            "from": "dispatched",
+            "to": "delivered",
+            "eventId": "parcel-delivered-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "parcel-delivered-1",
+          "type": "parcel.scanned",
+          "source": "outside",
+          "correlationId": "parcel-delivered",
+          "causationIds": [
+            "parcel-delivered-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "parcelId": "x-1",
+            "depot": "north"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "parcel",
+            "entityId": "x-1",
+            "from": "delivered",
+            "to": "in-transit",
+            "eventId": "parcel-delivered-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "parcel",
+          "id": "x-1",
+          "state": "in-transit",
+          "fields": {
+            "depot": "north"
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-08021dc97660",
+    "exp-b932e05eb50a",
+    "exp-c34693f76ad7",
+    "exp-069c14f8c49d",
+    "exp-eb977e1c6b43",
+    "exp-bda45e090de5",
+    "exp-21fd2dc1e208",
+    "exp-b755431602f2",
+    "exp-9cc4d4870dcc",
+    "exp-9864b9b79022",
+    "exp-8714e53d1d2e",
+    "exp-cc82aa7d049c",
+    "exp-47e261896bb0",
+    "exp-3dc443246b46",
+    "exp-74689908ff46",
+    "exp-8fc7ebe7dafc",
+    "exp-dff02ac04639",
+    "exp-c599f112d8f1"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 19,
+      "endLine": 19,
+      "excerpt": "export const TERMINAL_PARCEL_STATES: readonly string[] = [\"delivered\"];"
+    },
+    {
+      "file": "src/handlers/parcels.ts",
+      "line": 20,
+      "endLine": 20,
+      "excerpt": "    if (!parcel || TERMINAL_PARCEL_STATES.includes(parcel.status)) return;"
+    }
+  ]
+}

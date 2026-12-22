@@ -1,0 +1,110 @@
+{
+  "reviews": [
+    {
+      "commit": "8f4f1a6b981f0dad468c5ee248299d5e0876fd0c",
+      "at": "2026-12-22T04:01:53.362Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_234c86e36674ac80",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests the repair's assumption that booking.requested creates a held booking before booking.paid; paid is ignored if it arrives first, and the later expiry leaves the booking expired.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"booking-paid-0\",\"afterEventId\":\"booking-paid-1\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests whether a paid event lost before the booking exists is recovered; delaying the request past both paid and expiry leaves the subsequently created booking held.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"booking-paid-0\",\"afterEventId\":\"booking-paid-2\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests the held-state precondition when expiry is delivered before the request; the expiry is ignored, then the request creates a held booking and paid can confirm it.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"booking-paid-2\",\"beforeEventId\":\"booking-paid-0\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests whether a duplicate request delivered after expiry can recreate or reset the booking and let a subsequent paid event confirm it.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"booking-paid-0\",\"afterEventId\":\"booking-paid-2\"},{\"type\":\"duplicate\",\"eventId\":\"booking-paid-1\",\"afterEventId\":\"booking-paid-2\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests the repair's assumption that expiry is processed after the request but before paid; moving paid ahead of expiry should still leave the confirmed booking unchanged.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"booking-paid-1\",\"beforeEventId\":\"booking-paid-2\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests crash recovery after the mail effect: the booking is saved confirmed before mail is sent, so redelivery should not send mail twice or alter its state.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"booking-paid-1\",\"effectIndex\":1}]}]",
+        "usage": {
+          "inputTokens": 29513,
+          "outputTokens": 1468,
+          "estimatedUsdMicros": 1830,
+          "subscriptionCoveredUsdMicros": 1830
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the repair's assumption that booking.requested creates a held booking before booking.paid; paid is ignored if it arrives first, and the later expiry leaves the booking expired.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-0",
+              "afterEventId": "booking-paid-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests whether a paid event lost before the booking exists is recovered; delaying the request past both paid and expiry leaves the subsequently created booking held.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-0",
+              "afterEventId": "booking-paid-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the held-state precondition when expiry is delivered before the request; the expiry is ignored, then the request creates a held booking and paid can confirm it.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "booking-paid-2",
+              "beforeEventId": "booking-paid-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests whether a duplicate request delivered after expiry can recreate or reset the booking and let a subsequent paid event confirm it.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "booking-paid-0",
+              "afterEventId": "booking-paid-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "booking-paid-1",
+              "afterEventId": "booking-paid-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the repair's assumption that expiry is processed after the request but before paid; moving paid ahead of expiry should still leave the confirmed booking unchanged.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "booking-paid-1",
+              "beforeEventId": "booking-paid-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests crash recovery after the mail effect: the booking is saved confirmed before mail is sent, so redelivery should not send mail twice or alter its state.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "booking-paid-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

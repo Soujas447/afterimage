@@ -1,0 +1,18 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-22T05:27:25.040Z",
+    "status": "completed",
+    "sessionId": "sess_270f64156b19e18b",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Moved the return record save before `carrier.buyLabel`, so a redelivered request sees the saved record and skips buying another label. Added a regression test that simulates a crash after the outside effect and redelivers the same event.\n\nVerification passed: all 9 marketplace tests and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 83972,
+      "outputTokens": 811,
+      "estimatedUsdMicros": 2030,
+      "subscriptionCoveredUsdMicros": 2030
+    },
+    "exitCode": 0
+  }
+]

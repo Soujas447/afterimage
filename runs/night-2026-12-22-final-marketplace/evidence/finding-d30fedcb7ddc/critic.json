@@ -1,0 +1,187 @@
+{
+  "reviews": [
+    {
+      "commit": "185883129d04f2759881eca9e54b09ad083df9f5",
+      "at": "2026-12-22T05:26:38.924Z",
+      "status": "passed",
+      "summary": "12 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_7ef0b5f0684e3fc5",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"dispute-resolved\",\"reason\":\"Tests whether evidence arriving before dispute.opened is ignored permanently, since the repair assumes the dispute already exists when evidence is handled.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"dispute-resolved-1\",\"beforeEventId\":\"dispute-resolved-0\"}]},{\"scenarioId\":\"dispute-resolved\",\"reason\":\"Tests whether delayed evidence can overwrite the resolved state when it arrives after resolution; the repair assumes resolution has already been saved before evidence handling.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"dispute-resolved-1\",\"afterEventId\":\"dispute-resolved-2\"}]},{\"scenarioId\":\"dispute-resolved\",\"reason\":\"Tests whether redelivery of evidence after resolution remains harmless; the repair assumes its terminal-state guard sees the persisted resolved status on every delivery.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"dispute-resolved-1\",\"afterEventId\":\"dispute-resolved-2\"}]},{\"scenarioId\":\"dispute-resolved\",\"reason\":\"Tests whether duplicate resolution after a later evidence event restores resolution; the repair assumes evidence cannot be delivered after resolution.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"dispute-resolved-1\",\"afterEventId\":\"dispute-resolved-2\"},{\"type\":\"duplicate\",\"eventId\":\"dispute-resolved-2\",\"afterEventId\":\"dispute-resolved-1\"}]},{\"scenarioId\":\"dispute-resolved\",\"reason\":\"Tests whether a crash after resolution handling but before acknowledgement leaves the terminal state intact on redelivery; the repair assumes the saved resolution survives replay.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"dispute-resolved-2\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests whether an expired booking can be resurrected by a delayed paid event; this neighboring handler's paid path assumes expiry cannot already have occurred.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"booking-paid-1\",\"afterEventId\":\"booking-paid-2\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests whether a reminder delivered after payment overwrites the terminal paid state; the reminder handler assumes reminders precede payment.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"invoice-reminded-1\",\"afterEventId\":\"invoice-reminded-2\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether approval redelivered after settlement can transfer funds again; the transfer handler assumes the payout is still requested.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"payout-settled-1\",\"afterEventId\":\"payout-settled-2\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a bid delivered after closure changes the terminal auction and affects its sale; the bid handler assumes bidding happens before closure.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-2\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether a delayed return.received after waiver issues a second refund; the received handler assumes the return was not already refunded through waiver.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"return-refunded-1\",\"afterEventId\":\"return-refunded-2\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests whether approval arriving after timeout changes the terminal expired state; the timeout path assumes approval cannot arrive later.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"verification-timed-out-2\",\"afterEventId\":\"verification-timed-out-1\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether a duplicate activation after redemption can change the redeemed state; the activation handler assumes activation will not be delivered after redemption.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-2\"}]}]",
+        "usage": {
+          "inputTokens": 57313,
+          "outputTokens": 1278,
+          "estimatedUsdMicros": 1983,
+          "subscriptionCoveredUsdMicros": 1983
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "dispute-resolved",
+          "reason": "Tests whether evidence arriving before dispute.opened is ignored permanently, since the repair assumes the dispute already exists when evidence is handled.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "dispute-resolved-1",
+              "beforeEventId": "dispute-resolved-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "dispute-resolved",
+          "reason": "Tests whether delayed evidence can overwrite the resolved state when it arrives after resolution; the repair assumes resolution has already been saved before evidence handling.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "dispute-resolved-1",
+              "afterEventId": "dispute-resolved-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "dispute-resolved",
+          "reason": "Tests whether redelivery of evidence after resolution remains harmless; the repair assumes its terminal-state guard sees the persisted resolved status on every delivery.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "dispute-resolved-1",
+              "afterEventId": "dispute-resolved-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "dispute-resolved",
+          "reason": "Tests whether duplicate resolution after a later evidence event restores resolution; the repair assumes evidence cannot be delivered after resolution.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "dispute-resolved-1",
+              "afterEventId": "dispute-resolved-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "dispute-resolved-2",
+              "afterEventId": "dispute-resolved-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "dispute-resolved",
+          "reason": "Tests whether a crash after resolution handling but before acknowledgement leaves the terminal state intact on redelivery; the repair assumes the saved resolution survives replay.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "dispute-resolved-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests whether an expired booking can be resurrected by a delayed paid event; this neighboring handler's paid path assumes expiry cannot already have occurred.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-1",
+              "afterEventId": "booking-paid-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether a reminder delivered after payment overwrites the terminal paid state; the reminder handler assumes reminders precede payment.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether approval redelivered after settlement can transfer funds again; the transfer handler assumes the payout is still requested.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "payout-settled-1",
+              "afterEventId": "payout-settled-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a bid delivered after closure changes the terminal auction and affects its sale; the bid handler assumes bidding happens before closure.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-2",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether a delayed return.received after waiver issues a second refund; the received handler assumes the return was not already refunded through waiver.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "return-refunded-1",
+              "afterEventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests whether approval arriving after timeout changes the terminal expired state; the timeout path assumes approval cannot arrive later.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "verification-timed-out-2",
+              "afterEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether a duplicate activation after redemption can change the redeemed state; the activation handler assumes activation will not be delivered after redemption.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

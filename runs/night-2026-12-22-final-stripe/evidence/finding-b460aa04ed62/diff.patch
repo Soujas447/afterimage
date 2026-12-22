@@ -1,0 +1,45 @@
+diff --git a/targets/stripe-webhooks/app/api/webhooks/route.ts b/targets/stripe-webhooks/app/api/webhooks/route.ts
+index 8371d42..21e2977 100644
+--- a/targets/stripe-webhooks/app/api/webhooks/route.ts
++++ b/targets/stripe-webhooks/app/api/webhooks/route.ts
+@@ -45,9 +45,14 @@ export async function POST(req: Request) {
+           await upsertProductRecord(event.data.object as Stripe.Product);
+           break;
+         case 'price.created':
+-        case 'price.updated':
+-          await upsertPriceRecord(event.data.object as Stripe.Price);
++        case 'price.updated': {
++          const price = event.data.object as Stripe.Price;
++          const latestPrice = await stripe.prices.retrieve(price.id);
++          if (!('deleted' in latestPrice && latestPrice.deleted)) {
++            await upsertPriceRecord(latestPrice as Stripe.Price);
++          }
+           break;
++        }
+         case 'price.deleted':
+           await deletePriceRecord(event.data.object as Stripe.Price);
+           break;
+diff --git a/targets/stripe-webhooks/price-withdrawn.test.ts b/targets/stripe-webhooks/price-withdrawn.test.ts
+new file mode 100644
+index 0000000..760b81c
+--- /dev/null
++++ b/targets/stripe-webhooks/price-withdrawn.test.ts
+@@ -0,0 +1,18 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { BillingWorld } from "./afterimage.fakes.ts";
++
++const product = { id: "prod_1", active: true, name: "Team plan", images: [], metadata: {} };
++const price = { id: "price_1", product: "prod_1", active: true, currency: "usd", type: "recurring", unit_amount: 1200 };
++const archived = { ...price, active: false };
++
++test("a delayed price update cannot restore a price after its deletion", async () => {
++  const world = new BillingWorld();
++  await world.deliver("product.created", product, 0);
++  await world.deliver("price.created", price, 1);
++  await world.deliver("price.deleted", price, 3);
++  await world.deliver("price.updated", archived, 2);
++
++  assert.deepEqual(world.rows("prices"), []);
++  assert.deepEqual(world.deleted("prices"), ["price_1"]);
++});

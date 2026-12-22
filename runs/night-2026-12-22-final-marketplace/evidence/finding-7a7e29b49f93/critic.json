@@ -1,0 +1,149 @@
+{
+  "reviews": [
+    {
+      "commit": "c48e0d14137a5f102f658866dbad367f76e20601",
+      "at": "2026-12-22T05:40:04.116Z",
+      "status": "passed",
+      "summary": "9 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_ca2593135aa8ec38",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that saving the return before buying the label is enough: a crash after the refund effect may leave the return marked received, so redelivery skips that refund.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"return-refunded-1\",\"effectIndex\":1}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that later return events arrive in order: delivering waived before received may refund once as waived, then prevent the received path from refunding.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"return-refunded-2\",\"beforeEventId\":\"return-refunded-1\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether delayed return creation makes the received event a no-op and whether the later request buys a label after the return is already received.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"return-refunded-0\",\"afterEventId\":\"return-refunded-1\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that duplicate return requests are harmless after creation: a crash after the received refund effect followed by a duplicate request must not repair a missed refund or buy another label.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"return-refunded-1\",\"effectIndex\":1},{\"type\":\"duplicate\",\"eventId\":\"return-refunded-0\",\"afterEventId\":\"return-refunded-1\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests the assumption that terminal invoice states stay terminal: reminder-due after paid may overwrite paid with overdue.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"invoice-reminded-1\",\"beforeEventId\":\"invoice-reminded-2\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether settled can arrive before approval and whether the later approval still transfers money despite the terminal settlement state.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"payout-settled-2\",\"beforeEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests whether an expired booking can later become paid, violating the terminal-state rule.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"booking-paid-2\",\"beforeEventId\":\"booking-paid-1\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests whether a timed-out verification can later become approved despite expired being terminal.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"verification-timed-out-2\",\"beforeEventId\":\"verification-timed-out-1\"}]},{\"scenarioId\":\"dispute-resolved\",\"reason\":\"Tests whether dispute evidence arriving after resolution changes the supposedly terminal resolved state.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"dispute-resolved-1\",\"beforeEventId\":\"dispute-resolved-2\"}]}]",
+        "usage": {
+          "inputTokens": 40068,
+          "outputTokens": 905,
+          "estimatedUsdMicros": 1368,
+          "subscriptionCoveredUsdMicros": 1368
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that saving the return before buying the label is enough: a crash after the refund effect may leave the return marked received, so redelivery skips that refund.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that later return events arrive in order: delivering waived before received may refund once as waived, then prevent the received path from refunding.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "return-refunded-2",
+              "beforeEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether delayed return creation makes the received event a no-op and whether the later request buys a label after the return is already received.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "return-refunded-0",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that duplicate return requests are harmless after creation: a crash after the received refund effect followed by a duplicate request must not repair a missed refund or buy another label.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-1",
+              "effectIndex": 1
+            },
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-0",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that terminal invoice states stay terminal: reminder-due after paid may overwrite paid with overdue.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "invoice-reminded-1",
+              "beforeEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether settled can arrive before approval and whether the later approval still transfers money despite the terminal settlement state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-2",
+              "beforeEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests whether an expired booking can later become paid, violating the terminal-state rule.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "booking-paid-2",
+              "beforeEventId": "booking-paid-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests whether a timed-out verification can later become approved despite expired being terminal.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-2",
+              "beforeEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "dispute-resolved",
+          "reason": "Tests whether dispute evidence arriving after resolution changes the supposedly terminal resolved state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "dispute-resolved-1",
+              "beforeEventId": "dispute-resolved-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

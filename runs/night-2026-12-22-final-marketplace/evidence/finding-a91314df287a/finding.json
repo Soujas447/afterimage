@@ -1,0 +1,249 @@
+{
+  "id": "finding-a91314df287a",
+  "verdict": "confirmed",
+  "title": "A return is refunded only once. Broken on card.refund while handling return.received.",
+  "invariantId": "once:card.refund",
+  "minimal": {
+    "id": "exp-b90a59e492a4",
+    "scenarioId": "return-refunded",
+    "hypothesis": "If events arrive in the legal order return.requested, return.waived, return.received, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [],
+    "expected": {
+      "entities": [
+        {
+          "kind": "itemReturn",
+          "id": "r-1",
+          "state": "received",
+          "fields": {
+            "amount": 4500
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-1"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "itemReturn",
+          "id": "r-1",
+          "state": "received",
+          "fields": {
+            "amount": 4500
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-2"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-1"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "once:card.refund",
+        "deliverySeq": 2,
+        "explanation": "effect card.refund with key r-1 happened 2 times, by event return-refunded-1"
+      }
+    ],
+    "diverged": false,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "eea69215251b3d70b3ce9d5c1e052b14229c2231c04af788f444868f8dbe0b6f"
+  },
+  "history": {
+    "scenarioId": "return-refunded",
+    "perturbations": [],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "return-refunded-0",
+          "type": "return.requested",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "returnId": "r-1",
+            "amount": 4500
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "itemReturn",
+            "entityId": "r-1",
+            "from": null,
+            "to": "requested",
+            "eventId": "return-refunded-0",
+            "seq": 0
+          }
+        ],
+        "effects": [
+          {
+            "kind": "carrier.buyLabel",
+            "key": "r-1",
+            "eventId": "return-refunded-0"
+          }
+        ]
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "return-refunded-2",
+          "type": "return.waived",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [
+            "return-refunded-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "returnId": "r-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "itemReturn",
+            "entityId": "r-1",
+            "from": "requested",
+            "to": "waived",
+            "eventId": "return-refunded-2",
+            "seq": 1
+          }
+        ],
+        "effects": [
+          {
+            "kind": "card.refund",
+            "key": "r-1",
+            "eventId": "return-refunded-2"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "return-refunded-1",
+          "type": "return.received",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [
+            "return-refunded-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "returnId": "r-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "itemReturn",
+            "entityId": "r-1",
+            "from": "waived",
+            "to": "received",
+            "eventId": "return-refunded-1",
+            "seq": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "card.refund",
+            "key": "r-1",
+            "eventId": "return-refunded-1"
+          }
+        ]
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "itemReturn",
+          "id": "r-1",
+          "state": "received",
+          "fields": {
+            "amount": 4500
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-2"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-1"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-c2f7a0c905b0",
+    "exp-d6b7e222d26a",
+    "exp-952ff59cb4db",
+    "exp-895906e388bf",
+    "exp-0f1309fc7dd6",
+    "exp-46f65cf9a34a",
+    "exp-a2c5fa3760b6",
+    "exp-29d201e49aee",
+    "exp-d802b73eea40",
+    "exp-01ac376a147a"
+  ],
+  "refs": [
+    {
+      "file": "src/handlers/returns.ts",
+      "line": 16,
+      "endLine": 16,
+      "excerpt": "    gateways.card.refund(itemReturn.id, itemReturn.amount);"
+    },
+    {
+      "file": "src/handlers/returns.ts",
+      "line": 25,
+      "endLine": 25,
+      "excerpt": "    gateways.card.refund(itemReturn.id, itemReturn.amount);"
+    }
+  ]
+}

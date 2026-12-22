@@ -1,0 +1,146 @@
+{
+  "reviews": [
+    {
+      "commit": "ef69b9ba907d0d2ca0f769be1d14b68c6a66e0d1",
+      "at": "2026-12-22T04:15:22.589Z",
+      "status": "passed",
+      "summary": "9 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_e2103ba6b3956213",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"invoice-reminded\",\n    \"reason\": \"Tests the assumption that the reminder arrives after the invoice exists: delivering it before issuance may leave a later-paid invoice unaffected, but reordered delivery could expose a bad final state.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"invoice-reminded-1\",\n        \"beforeEventId\": \"invoice-reminded-0\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"invoice-reminded\",\n    \"reason\": \"Tests whether delayed delivery of the reminder after payment preserves the paid terminal state.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"invoice-reminded-1\",\n        \"afterEventId\": \"invoice-reminded-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"invoice-reminded\",\n    \"reason\": \"Tests whether repeating a reminder after payment is harmless under the new terminal-state guard.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"invoice-reminded-1\",\n        \"afterEventId\": \"invoice-reminded-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"invoice-reminded\",\n    \"reason\": \"Tests whether the repair's ignore-and-return path remains safe when a reminder is redelivered after the invoice is paid.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"invoice-reminded-1\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"invoice-reminded-1\",\n        \"afterEventId\": \"invoice-reminded-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"booking-paid\",\n    \"reason\": \"Tests the assumption that paid is already persisted before expiry arrives, while checking that a delayed expiry cannot reverse the confirmed booking.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"booking-paid-2\",\n        \"afterEventId\": \"booking-paid-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"payout-settled\",\n    \"reason\": \"Tests the assumption that an outside bank transfer and the sent-state save are atomic; a crash after the transfer may repeat it on redelivery.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"payout-settled-1\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"auction-sold\",\n    \"reason\": \"Tests the assumption that closing the auction is saved before publishing the sale, so replay cannot charge the winner twice.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"auction-sold-3\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests whether a received return's saved state prevents duplicate refunds after a crash following the refund effect.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"return-refunded-1\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests whether the waived-return path can be replayed without issuing a second refund after its state save.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"return-refunded-2\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 71948,
+          "outputTokens": 1375,
+          "estimatedUsdMicros": 2145,
+          "subscriptionCoveredUsdMicros": 2145
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that the reminder arrives after the invoice exists: delivering it before issuance may leave a later-paid invoice unaffected, but reordered delivery could expose a bad final state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "invoice-reminded-1",
+              "beforeEventId": "invoice-reminded-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether delayed delivery of the reminder after payment preserves the paid terminal state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether repeating a reminder after payment is harmless under the new terminal-state guard.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether the repair's ignore-and-return path remains safe when a reminder is redelivered after the invoice is paid.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "invoice-reminded-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the assumption that paid is already persisted before expiry arrives, while checking that a delayed expiry cannot reverse the confirmed booking.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-2",
+              "afterEventId": "booking-paid-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that an outside bank transfer and the sent-state save are atomic; a crash after the transfer may repeat it on redelivery.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that closing the auction is saved before publishing the sale, so replay cannot charge the winner twice.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether a received return's saved state prevents duplicate refunds after a crash following the refund effect.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether the waived-return path can be replayed without issuing a second refund after its state save.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

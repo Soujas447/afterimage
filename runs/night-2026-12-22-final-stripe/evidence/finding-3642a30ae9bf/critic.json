@@ -1,0 +1,183 @@
+{
+  "reviews": [
+    {
+      "commit": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+      "at": "2026-12-22T04:16:12.345Z",
+      "status": "passed",
+      "summary": "11 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_419bb4177abd5d56",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether a duplicate product.created delivered after deletion can bypass the repair's latest-Stripe-state check and restore the row.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-product-withdrawn-0\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether replaying product.updated after deletion can restore the row despite the repair retrieving current Stripe state.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-product-withdrawn-1\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests the assumption that a delayed creation after deletion still retrieves Stripe's deleted state rather than recreating the database row.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-product-withdrawn-0\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether redelivery after the product deletion effect but before acknowledgement leaves the terminal deletion intact.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"evt-product-withdrawn-2\",\"effectIndex\":1}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a price update delivered after deletion can resurrect the deleted price because price.updated still upserts its event payload.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"evt-price-withdrawn-3\",\"beforeEventId\":\"evt-price-withdrawn-2\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether replaying price.updated after deletion restores the price row.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-price-withdrawn-2\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a delayed price creation delivered after deletion can recreate the row because price.created does not check terminal state.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-withdrawn-1\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a delayed price update delivered after deletion can resurrect the row through the unchanged price upsert handler.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-withdrawn-2\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether a subscription update delivered after cancellation can recreate or reactivate the subscription through the unchanged status-change handler.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"evt-subscription-canceled-4\",\"beforeEventId\":\"evt-subscription-canceled-3\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether replaying the subscription update after cancellation violates the terminal-cancellation rule.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-subscription-canceled-3\",\"afterEventId\":\"evt-subscription-canceled-4\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether a delayed subscription creation after cancellation can recreate the canceled subscription.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-subscription-canceled-2\",\"afterEventId\":\"evt-subscription-canceled-4\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether a delayed subscription update after cancellation can restore a nonterminal subscription state.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-subscription-canceled-3\",\"afterEventId\":\"evt-subscription-canceled-4\"}]}]",
+        "usage": {
+          "inputTokens": 27319,
+          "outputTokens": 1269,
+          "estimatedUsdMicros": 1570,
+          "subscriptionCoveredUsdMicros": 1570
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a duplicate product.created delivered after deletion can bypass the repair's latest-Stripe-state check and restore the row.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether replaying product.updated after deletion can restore the row despite the repair retrieving current Stripe state.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests the assumption that a delayed creation after deletion still retrieves Stripe's deleted state rather than recreating the database row.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether redelivery after the product deletion effect but before acknowledgement leaves the terminal deletion intact.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-product-withdrawn-2",
+              "effectIndex": 1
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a price update delivered after deletion can resurrect the deleted price because price.updated still upserts its event payload.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-withdrawn-3",
+              "beforeEventId": "evt-price-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether replaying price.updated after deletion restores the price row.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a delayed price creation delivered after deletion can recreate the row because price.created does not check terminal state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a delayed price update delivered after deletion can resurrect the row through the unchanged price upsert handler.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a subscription update delivered after cancellation can recreate or reactivate the subscription through the unchanged status-change handler.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-subscription-canceled-4",
+              "beforeEventId": "evt-subscription-canceled-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether replaying the subscription update after cancellation violates the terminal-cancellation rule.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a delayed subscription creation after cancellation can recreate the canceled subscription.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a delayed subscription update after cancellation can restore a nonterminal subscription state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

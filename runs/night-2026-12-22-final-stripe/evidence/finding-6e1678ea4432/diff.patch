@@ -1,0 +1,42 @@
+diff --git a/targets/stripe-webhooks/product-terminal-state.test.ts b/targets/stripe-webhooks/product-terminal-state.test.ts
+new file mode 100644
+index 0000000..2acade8
+--- /dev/null
++++ b/targets/stripe-webhooks/product-terminal-state.test.ts
+@@ -0,0 +1,22 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { BillingWorld } from "./afterimage.fakes.ts";
++
++const product = {
++  id: "prod_withdrawn",
++  active: true,
++  name: "Withdrawn plan",
++  description: null,
++  images: [],
++  metadata: {},
++};
++
++test("a delayed product creation cannot restore a deleted product", async () => {
++  const world = new BillingWorld();
++
++  await world.deliver("product.deleted", product, 2);
++  await world.deliver("product.created", product, 1);
++
++  assert.deepEqual(world.rows("products"), []);
++  assert.deepEqual(world.deleted("products"), [product.id]);
++});
+diff --git a/targets/stripe-webhooks/utils/supabase/admin.ts b/targets/stripe-webhooks/utils/supabase/admin.ts
+index ece86ad..620ddd4 100644
+--- a/targets/stripe-webhooks/utils/supabase/admin.ts
++++ b/targets/stripe-webhooks/utils/supabase/admin.ts
+@@ -18,6 +18,9 @@ const supabaseAdmin = createClient<Database>(
+ );
+ 
+ const upsertProductRecord = async (product: Stripe.Product) => {
++  const latestProduct = await stripe.products.retrieve(product.id);
++  if ('deleted' in latestProduct && latestProduct.deleted) return;
++
+   const productData: Product = {
+     id: product.id,
+     active: product.active,

@@ -1,0 +1,40 @@
+diff --git a/targets/marketplace/src/handlers/payouts.test.ts b/targets/marketplace/src/handlers/payouts.test.ts
+new file mode 100644
+index 0000000..fd031c1
+--- /dev/null
++++ b/targets/marketplace/src/handlers/payouts.test.ts
+@@ -0,0 +1,19 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a payout approval redelivery does not transfer twice after a crash", () => {
++  const app = startApp();
++  send(app, "payout.requested", { payoutId: "p-1", amount: 900 });
++
++  app.afterCall = () => {
++    app.afterCall = undefined;
++    throw new Error("simulated crash after bank transfer");
++  };
++  assert.throws(() => send(app, "payout.approved", { payoutId: "p-1" }, "approval-1"));
++  assert.equal(app.store.payouts.get("p-1")?.status, "sent");
++
++  send(app, "payout.approved", { payoutId: "p-1" }, "approval-1");
++  assert.equal(callsTo(app, "bank.transfer"), 1);
++  assert.equal(app.store.payouts.get("p-1")?.status, "sent");
++});
+diff --git a/targets/marketplace/src/handlers/payouts.ts b/targets/marketplace/src/handlers/payouts.ts
+index 7924b1e..7afc5d6 100644
+--- a/targets/marketplace/src/handlers/payouts.ts
++++ b/targets/marketplace/src/handlers/payouts.ts
+@@ -10,9 +10,9 @@ export function registerPayouts({ bus, store, gateways }: Market): void {
+   bus.on("payout.approved", ({ payload }) => {
+     const payout = store.payouts.get(payload.payoutId);
+     if (payout?.status !== "requested") return;
+-    gateways.bank.transfer(payout.id, payout.amount);
+     payout.status = "sent";
+     store.payouts.save(payout);
++    gateways.bank.transfer(payout.id, payout.amount);
+   });
+ 
+   bus.on("payout.settled", ({ payload }) => {

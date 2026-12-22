@@ -1,0 +1,152 @@
+{
+  "reviews": [
+    {
+      "commit": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+      "at": "2026-12-22T05:04:07.083Z",
+      "status": "passed",
+      "summary": "9 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_185f66ee3cac1051",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether a delayed product.updated is trusted as current state and can upsert a product after product.deleted.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-product-withdrawn-1\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether a duplicate product.updated delivered after deletion can restore the deleted product.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-product-withdrawn-1\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether deletion followed by a replay of product.updated can restore the product despite the original update having run first.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-withdrawn-1\"},{\"type\":\"delay\",\"eventId\":\"evt-product-withdrawn-1\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a duplicate price.created after deletion is safely suppressed by retrieving Stripe's latest deleted state.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-price-withdrawn-1\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether price.updated delivered after deletion is safely suppressed by the retrieve-before-upsert repair.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-withdrawn-2\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether reordering price.deleted ahead of price.created still leaves the deleted price absent when the create handler retrieves Stripe state.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"evt-price-withdrawn-3\",\"beforeEventId\":\"evt-price-withdrawn-1\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a price.created replay after deletion remains suppressed when the first delivery completed but its acknowledgement was lost.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-price-withdrawn-1\"},{\"type\":\"delay\",\"eventId\":\"evt-price-withdrawn-1\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether a stale subscription.updated delivered after cancellation can restore an active subscription using its event payload rather than Stripe's latest state.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-subscription-canceled-3\",\"afterEventId\":\"evt-subscription-canceled-4\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether a duplicate subscription.created after cancellation can recreate or reactivate the canceled subscription.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-subscription-canceled-2\",\"afterEventId\":\"evt-subscription-canceled-4\"}]}]",
+        "usage": {
+          "inputTokens": 82625,
+          "outputTokens": 1331,
+          "estimatedUsdMicros": 2492,
+          "subscriptionCoveredUsdMicros": 2492
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a delayed product.updated is trusted as current state and can upsert a product after product.deleted.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a duplicate product.updated delivered after deletion can restore the deleted product.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether deletion followed by a replay of product.updated can restore the product despite the original update having run first.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-product-withdrawn-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a duplicate price.created after deletion is safely suppressed by retrieving Stripe's latest deleted state.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether price.updated delivered after deletion is safely suppressed by the retrieve-before-upsert repair.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether reordering price.deleted ahead of price.created still leaves the deleted price absent when the create handler retrieves Stripe state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-withdrawn-3",
+              "beforeEventId": "evt-price-withdrawn-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a price.created replay after deletion remains suppressed when the first delivery completed but its acknowledgement was lost.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-price-withdrawn-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a stale subscription.updated delivered after cancellation can restore an active subscription using its event payload rather than Stripe's latest state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a duplicate subscription.created after cancellation can recreate or reactivate the canceled subscription.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

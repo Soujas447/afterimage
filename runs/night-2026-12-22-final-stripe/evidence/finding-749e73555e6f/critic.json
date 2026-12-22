@@ -1,0 +1,120 @@
+{
+  "reviews": [
+    {
+      "commit": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+      "at": "2026-12-22T04:29:57.835Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_cbd4aaf77c0c10a4",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether a delayed product.created can restore the product after product.deleted, since only price upserts consult Stripe's latest state.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether product.updated can restore a deleted product when delivered after the deletion.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-1\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether redelivery of product.created after deletion restores the product because product upserts have no terminal-state check.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether an old product.created delivered after product.deleted restores the product despite the intervening update.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-1\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-1\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether both stale product updates can run after deletion and restore the product without any terminal-state guard.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-1\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      },\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether product.updated followed by a delayed duplicate of product.created reintroduces the product after deletion.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"evt-product-withdrawn-0\",\n        \"afterEventId\": \"evt-product-withdrawn-1\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"evt-product-withdrawn-1\",\n        \"afterEventId\": \"evt-product-withdrawn-2\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 70915,
+          "outputTokens": 1540,
+          "estimatedUsdMicros": 2691,
+          "subscriptionCoveredUsdMicros": 2691
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a delayed product.created can restore the product after product.deleted, since only price upserts consult Stripe's latest state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether product.updated can restore a deleted product when delivered after the deletion.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether redelivery of product.created after deletion restores the product because product upserts have no terminal-state check.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether an old product.created delivered after product.deleted restores the product despite the intervening update.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether both stale product updates can run after deletion and restore the product without any terminal-state guard.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether product.updated followed by a delayed duplicate of product.created reintroduces the product after deletion.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

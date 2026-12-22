@@ -1,0 +1,126 @@
+== commit 423ccccf067bd080cd52ecd4190713bdca295022, exit code 0 ==
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 44.9563
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 16.7909
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 1.8927
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 9.7435
+  type: 'test'
+  ...
+# Subtest: a delayed price update cannot restore a price after its deletion
+ok 5 - a delayed price update cannot restore a price after its deletion
+  ---
+  duration_ms: 45.7907
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215.1975
+
+== commit ac44b6d09329fa98945b29199caf8906a77f848e, exit code 0 ==
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 42.4215
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 21.3575
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 1.85
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 6.5187
+  type: 'test'
+  ...
+# Subtest: a delayed price update cannot restore a price after its deletion
+ok 5 - a delayed price update cannot restore a price after its deletion
+  ---
+  duration_ms: 41.5504
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208.2542
+
+== commit ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f, exit code 0 ==
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 33.728
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 25.8681
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 1.4124
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 6.3971
+  type: 'test'
+  ...
+# Subtest: a delayed price update cannot restore a price after its deletion
+ok 5 - a delayed price update cannot restore a price after its deletion
+  ---
+  duration_ms: 35.1952
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 202.4857
+

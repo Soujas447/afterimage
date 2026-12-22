@@ -1,0 +1,120 @@
+{
+  "reviews": [
+    {
+      "commit": "f1067aeedd066d7e3c96f232565e5c62733ebdbd",
+      "at": "2026-12-22T06:23:24.619Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_30c5af8330ff9f1d",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests the assumption that dispatch is processed before delivery: moving dispatch after delivery means the delivered event may find no parcel, after which dispatch creates a nonterminal parcel.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"parcel-delivered-0\",\"beforeEventId\":\"parcel-delivered-2\"}]},\n  {\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests whether a scan can arrive after a dispatch that was delayed past delivery; delivery may be ignored before the parcel exists, then the scan can leave it in transit.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"parcel-delivered-0\",\"afterEventId\":\"parcel-delivered-2\"}]},\n  {\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests the dispatch-first assumption with dispatch delivered after the scan and delivery; both may be ignored before dispatch creates a parcel.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"parcel-delivered-0\",\"beforeEventId\":\"parcel-delivered-1\"}]},\n  {\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests whether dispatch replay after delivery can recreate or reset state when the first dispatch is reordered behind delivery.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"parcel-delivered-0\",\"beforeEventId\":\"parcel-delivered-2\"},{\"type\":\"duplicate\",\"eventId\":\"parcel-delivered-0\",\"afterEventId\":\"parcel-delivered-2\"}]},\n  {\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests whether a scan processed before dispatch is safely forgotten when dispatch is delayed past delivery, rather than leaving the parcel terminal.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"parcel-delivered-1\",\"beforeEventId\":\"parcel-delivered-0\"},{\"type\":\"delay\",\"eventId\":\"parcel-delivered-0\",\"afterEventId\":\"parcel-delivered-2\"}]},\n  {\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests the assumption that the delivered handler sees an existing parcel: delaying dispatch until after delivery and then replaying the scan may leave a nonterminal parcel.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"parcel-delivered-0\",\"afterEventId\":\"parcel-delivered-2\"},{\"type\":\"duplicate\",\"eventId\":\"parcel-delivered-1\",\"afterEventId\":\"parcel-delivered-2\"}]}\n]",
+        "usage": {
+          "inputTokens": 71166,
+          "outputTokens": 1023,
+          "estimatedUsdMicros": 1884,
+          "subscriptionCoveredUsdMicros": 1884
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests the assumption that dispatch is processed before delivery: moving dispatch after delivery means the delivered event may find no parcel, after which dispatch creates a nonterminal parcel.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "parcel-delivered-0",
+              "beforeEventId": "parcel-delivered-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests whether a scan can arrive after a dispatch that was delayed past delivery; delivery may be ignored before the parcel exists, then the scan can leave it in transit.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "parcel-delivered-0",
+              "afterEventId": "parcel-delivered-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests the dispatch-first assumption with dispatch delivered after the scan and delivery; both may be ignored before dispatch creates a parcel.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "parcel-delivered-0",
+              "beforeEventId": "parcel-delivered-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests whether dispatch replay after delivery can recreate or reset state when the first dispatch is reordered behind delivery.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "parcel-delivered-0",
+              "beforeEventId": "parcel-delivered-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "parcel-delivered-0",
+              "afterEventId": "parcel-delivered-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests whether a scan processed before dispatch is safely forgotten when dispatch is delayed past delivery, rather than leaving the parcel terminal.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "parcel-delivered-1",
+              "beforeEventId": "parcel-delivered-0"
+            },
+            {
+              "type": "delay",
+              "eventId": "parcel-delivered-0",
+              "afterEventId": "parcel-delivered-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests the assumption that the delivered handler sees an existing parcel: delaying dispatch until after delivery and then replaying the scan may leave a nonterminal parcel.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "parcel-delivered-0",
+              "afterEventId": "parcel-delivered-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "parcel-delivered-1",
+              "afterEventId": "parcel-delivered-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

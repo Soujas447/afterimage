@@ -1,0 +1,219 @@
+{
+  "reviews": [
+    {
+      "commit": "61cc4d82862a784774debec9893252b5c709e104",
+      "at": "2026-12-22T04:56:16.969Z",
+      "status": "passed",
+      "summary": "12 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_b3d5c5ec3075ed08",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether the guard assumes auction.opened has already been processed when a bid arrives; delay opening until after the first bid and closing.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-0\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a duplicate close can recreate the sale effect after the close handler saved terminal state but before the event was acknowledged.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether sale creation and its charge remain safe when the close is redelivered after the auction was saved closed.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"auction-sold-3:sale.created\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a bid delivered after close is ignored even when the close event is duplicated and replayed.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"auction-sold-3\",\"afterEventId\":\"auction-sold-3:sale.created\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether delayed auction initialization lets a bid mutate a later auction state after the close event has run.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-0\",\"afterEventId\":\"auction-sold-3\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-1\",\"afterEventId\":\"auction-sold-0\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a stale bid replay after closing is blocked while a second bid is delayed across the close boundary.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-2\",\"afterEventId\":\"auction-sold-3\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-1\",\"afterEventId\":\"auction-sold-3:sale.created\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether reordering close ahead of the opening event leaves a closed auction terminal after initialization is replayed.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"auction-sold-3\",\"beforeEventId\":\"auction-sold-0\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-0\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether the opening event's idempotency check can overwrite terminal state when initialization is redelivered after close.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"auction-sold-0\"},{\"type\":\"delay\",\"eventId\":\"auction-sold-3\",\"afterEventId\":\"auction-sold-2\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-0\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a bid replay after close changes the winner and whether a repeated close then emits another sale.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-1\",\"afterEventId\":\"auction-sold-3\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-3\",\"afterEventId\":\"auction-sold-1\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether the second bid, delayed until after close, can revive the auction despite the terminal-state guard.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-2\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether close-before-bid processing is safe when a close is duplicated after the bid is finally delivered.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"auction-sold-3\",\"beforeEventId\":\"auction-sold-2\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-3\",\"afterEventId\":\"auction-sold-2\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether delivery of a higher bid after close leaves both terminal status and the original sale outcome intact.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-2\",\"afterEventId\":\"auction-sold-3:sale.created\"},{\"type\":\"crash-before-ack\",\"eventId\":\"auction-sold-3:sale.created\"}]}]",
+        "usage": {
+          "inputTokens": 26716,
+          "outputTokens": 1015,
+          "estimatedUsdMicros": 1322,
+          "subscriptionCoveredUsdMicros": 1322
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether the guard assumes auction.opened has already been processed when a bid arrives; delay opening until after the first bid and closing.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-0",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a duplicate close can recreate the sale effect after the close handler saved terminal state but before the event was acknowledged.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether sale creation and its charge remain safe when the close is redelivered after the auction was saved closed.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a bid delivered after close is ignored even when the close event is duplicated and replayed.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-3",
+              "afterEventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether delayed auction initialization lets a bid mutate a later auction state after the close event has run.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-0",
+              "afterEventId": "auction-sold-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-1",
+              "afterEventId": "auction-sold-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a stale bid replay after closing is blocked while a second bid is delayed across the close boundary.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-2",
+              "afterEventId": "auction-sold-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-1",
+              "afterEventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether reordering close ahead of the opening event leaves a closed auction terminal after initialization is replayed.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "auction-sold-3",
+              "beforeEventId": "auction-sold-0"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-0",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether the opening event's idempotency check can overwrite terminal state when initialization is redelivered after close.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-0"
+            },
+            {
+              "type": "delay",
+              "eventId": "auction-sold-3",
+              "afterEventId": "auction-sold-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-0",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a bid replay after close changes the winner and whether a repeated close then emits another sale.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-1",
+              "afterEventId": "auction-sold-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-3",
+              "afterEventId": "auction-sold-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether the second bid, delayed until after close, can revive the auction despite the terminal-state guard.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-2",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether close-before-bid processing is safe when a close is duplicated after the bid is finally delivered.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "auction-sold-3",
+              "beforeEventId": "auction-sold-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-3",
+              "afterEventId": "auction-sold-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether delivery of a higher bid after close leaves both terminal status and the original sale outcome intact.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-2",
+              "afterEventId": "auction-sold-3:sale.created"
+            },
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

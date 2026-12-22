@@ -1,0 +1,125 @@
+{
+  "reviews": [
+    {
+      "commit": "f004d29334c60c2aa2ecb803ea490243bf015280",
+      "at": "2026-12-22T04:28:47.293Z",
+      "status": "passed",
+      "summary": "5 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_889d5f67b68a9b2b",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that payout.requested has already been processed: delaying it until after approval makes the approval handler see no payout, and the later settlement may prevent a transfer altogether.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"payout-settled-0\",\"afterEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that approval arrives before settlement: delivering settlement before approval can leave the payout settled, so the later approval may skip the bank transfer.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"payout-settled-2\",\"beforeEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether a delayed request followed by settlement leaves no opportunity for a later approval to transfer the payout.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"payout-settled-0\",\"afterEventId\":\"payout-settled-1\"},{\"type\":\"reorder\",\"eventId\":\"payout-settled-2\",\"beforeEventId\":\"payout-settled-0\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether duplicate approval is safely ignored after the payout has settled, including when the request was delayed past the first approval.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"payout-settled-0\",\"afterEventId\":\"payout-settled-1\"},{\"type\":\"duplicate\",\"eventId\":\"payout-settled-1\",\"afterEventId\":\"payout-settled-2\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that saving sent before transfer is safe across a crash after the effect, followed by settlement and a redelivery that must not transfer again.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"payout-settled-1\",\"effectIndex\":1},{\"type\":\"reorder\",\"eventId\":\"payout-settled-2\",\"beforeEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether a duplicate request delivered after approval can reset the payout state and make a later approval transfer it a second time.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"payout-settled-0\",\"afterEventId\":\"payout-settled-1\"},{\"type\":\"duplicate\",\"eventId\":\"payout-settled-1\",\"afterEventId\":\"payout-settled-0\"}]}]",
+        "usage": {
+          "inputTokens": 27322,
+          "outputTokens": 1090,
+          "estimatedUsdMicros": 1415,
+          "subscriptionCoveredUsdMicros": 1415
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that payout.requested has already been processed: delaying it until after approval makes the approval handler see no payout, and the later settlement may prevent a transfer altogether.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "payout-settled-0",
+              "afterEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that approval arrives before settlement: delivering settlement before approval can leave the payout settled, so the later approval may skip the bank transfer.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-2",
+              "beforeEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether a delayed request followed by settlement leaves no opportunity for a later approval to transfer the payout.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "payout-settled-0",
+              "afterEventId": "payout-settled-1"
+            },
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-2",
+              "beforeEventId": "payout-settled-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether duplicate approval is safely ignored after the payout has settled, including when the request was delayed past the first approval.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "payout-settled-0",
+              "afterEventId": "payout-settled-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "payout-settled-1",
+              "afterEventId": "payout-settled-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that saving sent before transfer is safe across a crash after the effect, followed by settlement and a redelivery that must not transfer again.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            },
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-2",
+              "beforeEventId": "payout-settled-1"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether a duplicate request delivered after approval can reset the payout state and make a later approval transfer it a second time.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "payout-settled-0",
+              "afterEventId": "payout-settled-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "payout-settled-1",
+              "afterEventId": "payout-settled-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

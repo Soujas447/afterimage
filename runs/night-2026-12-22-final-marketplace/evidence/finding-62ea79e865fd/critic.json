@@ -1,0 +1,114 @@
+{
+  "reviews": [
+    {
+      "commit": "03a1eddfcb8daeb1ac9e36bf540b35046308e60e",
+      "at": "2026-12-22T05:13:16.797Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_00d712e44849e9de",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the assumption that the account exists before unlock: delaying the purchase until after unlock may cause the handler to skip the voucher permanently.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"reward-unlocked-0\",\"afterEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether a duplicate unlock is suppressed after the first delivery records the voucher key.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether the handled key is persisted before the outside effect: a crash after issuing should leave redelivery suppressed.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"reward-unlocked-1\",\"effectIndex\":1}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the combined ordering and deduplication assumptions: the first unlock arrives before the account exists, then a duplicate arrives after the account is created.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"reward-unlocked-0\",\"afterEventId\":\"reward-unlocked-1\"},{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-0\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether a recorded key prevents duplicate issuance after a successful handler whose acknowledgement is lost.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether purchase redelivery changes account eligibility around unlock handling, which returns early when the account is absent.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"reward-unlocked-1\",\"beforeEventId\":\"reward-unlocked-0\"},{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-0\",\"afterEventId\":\"reward-unlocked-1\"}]}]",
+        "usage": {
+          "inputTokens": 27318,
+          "outputTokens": 1188,
+          "estimatedUsdMicros": 1469,
+          "subscriptionCoveredUsdMicros": 1469
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that the account exists before unlock: delaying the purchase until after unlock may cause the handler to skip the voucher permanently.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "reward-unlocked-0",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether a duplicate unlock is suppressed after the first delivery records the voucher key.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether the handled key is persisted before the outside effect: a crash after issuing should leave redelivery suppressed.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "reward-unlocked-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the combined ordering and deduplication assumptions: the first unlock arrives before the account exists, then a duplicate arrives after the account is created.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "reward-unlocked-0",
+              "afterEventId": "reward-unlocked-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether a recorded key prevents duplicate issuance after a successful handler whose acknowledgement is lost.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether purchase redelivery changes account eligibility around unlock handling, which returns early when the account is absent.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "reward-unlocked-1",
+              "beforeEventId": "reward-unlocked-0"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-0",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

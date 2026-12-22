@@ -1,0 +1,130 @@
+{
+  "reviews": [
+    {
+      "commit": "cbd6b4b86b98fbf3dfa8940e2391c437ef9022c0",
+      "at": "2026-12-22T05:53:15.572Z",
+      "status": "passed",
+      "summary": "8 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_7daf49f65e648d2b",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether a delayed waiver arriving after receipt can still change the received state or trigger an extra refund.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"return-refunded-2\",\"afterEventId\":\"return-refunded-1\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether a duplicate waiver after receipt is ignored based on the saved received status.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"return-refunded-2\",\"afterEventId\":\"return-refunded-1\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that requested is saved before the refund effect: a crash after refund may leave the return requested and repeat the refund on redelivery.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"return-refunded-1\",\"effectIndex\":1}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether the earlier refund from requested is remembered durably when a crash occurs before the waiver is acknowledged and the event is redelivered.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"return-refunded-2\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether a duplicate receipt after a waiver is ignored even though the waiver changed the status away from requested.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"return-refunded-1\",\"afterEventId\":\"return-refunded-2\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the ordering assumption that receipt follows waiver; receipt first may refund, then waiver may be ignored, with different final status.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"return-refunded-1\",\"beforeEventId\":\"return-refunded-2\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether a duplicate requested event after waiver is suppressed by the existing return record and does not disturb its refunded state.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"return-refunded-0\",\"afterEventId\":\"return-refunded-2\"}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests whether delaying the requested event until after receipt causes receipt to be ignored and the later request to leave the return unrefunded.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"return-refunded-0\",\"afterEventId\":\"return-refunded-1\"}]}]",
+        "usage": {
+          "inputTokens": 25381,
+          "outputTokens": 610,
+          "estimatedUsdMicros": 987,
+          "subscriptionCoveredUsdMicros": 987
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether a delayed waiver arriving after receipt can still change the received state or trigger an extra refund.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "return-refunded-2",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether a duplicate waiver after receipt is ignored based on the saved received status.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-2",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that requested is saved before the refund effect: a crash after refund may leave the return requested and repeat the refund on redelivery.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether the earlier refund from requested is remembered durably when a crash occurs before the waiver is acknowledged and the event is redelivered.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether a duplicate receipt after a waiver is ignored even though the waiver changed the status away from requested.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-1",
+              "afterEventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the ordering assumption that receipt follows waiver; receipt first may refund, then waiver may be ignored, with different final status.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "return-refunded-1",
+              "beforeEventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether a duplicate requested event after waiver is suppressed by the existing return record and does not disturb its refunded state.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-0",
+              "afterEventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether delaying the requested event until after receipt causes receipt to be ignored and the later request to leave the return unrefunded.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "return-refunded-0",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

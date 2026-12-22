@@ -1,0 +1,4111 @@
+{
+  "runId": "night-2026-12-22-final-stripe",
+  "target": "targets/stripe-webhooks",
+  "targetRevision": "f4bb0f049c1d2dc5445549b0d32b7ffe9eb76fb8",
+  "started": "2026-12-22T03:47:57.158Z",
+  "deadline": "2026-12-22T09:47:57.158Z",
+  "boots": [
+    {
+      "at": "2026-12-22T03:47:57.317Z",
+      "reason": "start"
+    }
+  ],
+  "queue": [],
+  "findings": {
+    "finding-6e1678ea4432": {
+      "id": "finding-6e1678ea4432",
+      "verdict": "confirmed",
+      "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.created.",
+      "invariantId": "final:product:deleted",
+      "minimal": {
+        "id": "exp-6869ff916164",
+        "scenarioId": "product-withdrawn",
+        "hypothesis": "If product.deleted arrives before product.created, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "reorder",
+            "eventId": "evt-product-withdrawn-2",
+            "beforeEventId": "evt-product-withdrawn-0"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan (old)",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:product:deleted",
+            "deliverySeq": 1,
+            "explanation": "product prod_1 left terminal state deleted for active on event evt-product-withdrawn-0"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "a33db442cb3ee7bd99c8636bedc7d87443f078abf013981149ef3870d878a178"
+      },
+      "history": {
+        "scenarioId": "product-withdrawn",
+        "perturbations": [
+          {
+            "type": "reorder",
+            "eventId": "evt-product-withdrawn-2",
+            "beforeEventId": "evt-product-withdrawn-0"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-product-withdrawn-2",
+              "type": "product.deleted",
+              "source": "stripe",
+              "correlationId": "product-withdrawn",
+              "causationIds": [
+                "evt-product-withdrawn-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan (old)",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "reorder",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "deleted",
+                "eventId": "evt-product-withdrawn-2",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-product-withdrawn-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "product-withdrawn",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "deleted",
+                "to": "active",
+                "eventId": "evt-product-withdrawn-0",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-product-withdrawn-1",
+              "type": "product.updated",
+              "source": "stripe",
+              "correlationId": "product-withdrawn",
+              "causationIds": [
+                "evt-product-withdrawn-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan (old)",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan (old)",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-5a91b2d14514",
+        "exp-a3ddd823d8c6",
+        "exp-12ffcc2403d8",
+        "exp-73145b38e6da",
+        "exp-f4276ef2e769",
+        "exp-35111a916ba6",
+        "exp-62fec0fae265",
+        "exp-a197242c8963",
+        "exp-398b8b6d6e58",
+        "exp-f50c1b376f91",
+        "exp-c75810c3b791",
+        "exp-edbb9d9c5dd8",
+        "exp-3886bc42d67a",
+        "exp-8078afbec12e",
+        "exp-fa2aef1071dc",
+        "exp-c6e4571c799c",
+        "exp-dd2dc69040e2",
+        "exp-207f2a008bc5",
+        "exp-0844b7b5ce57",
+        "exp-fbdea1fa5de7",
+        "exp-86b82f141bbd",
+        "exp-ee09f30b2c3b",
+        "exp-b7dafe29042e"
+      ],
+      "refs": []
+    },
+    "finding-3642a30ae9bf": {
+      "id": "finding-3642a30ae9bf",
+      "verdict": "confirmed",
+      "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.updated.",
+      "invariantId": "final:product:deleted",
+      "minimal": {
+        "id": "exp-d15ea4b69d5e",
+        "scenarioId": "product-withdrawn",
+        "hypothesis": "If product.updated is delayed until after product.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-withdrawn-1",
+            "afterEventId": "evt-product-withdrawn-2"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan (old)",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:product:deleted",
+            "deliverySeq": 2,
+            "explanation": "product prod_1 left terminal state deleted for active on event evt-product-withdrawn-1"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "a33db442cb3ee7bd99c8636bedc7d87443f078abf013981149ef3870d878a178"
+      },
+      "history": {
+        "scenarioId": "product-withdrawn",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-withdrawn-1",
+            "afterEventId": "evt-product-withdrawn-2"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-product-withdrawn-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "product-withdrawn",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-product-withdrawn-0",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-product-withdrawn-2",
+              "type": "product.deleted",
+              "source": "stripe",
+              "correlationId": "product-withdrawn",
+              "causationIds": [
+                "evt-product-withdrawn-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan (old)",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "active",
+                "to": "deleted",
+                "eventId": "evt-product-withdrawn-2",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-product-withdrawn-1",
+              "type": "product.updated",
+              "source": "stripe",
+              "correlationId": "product-withdrawn",
+              "causationIds": [
+                "evt-product-withdrawn-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan (old)",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "deleted",
+                "to": "active",
+                "eventId": "evt-product-withdrawn-1",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan (old)",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-d4be88a5205b",
+        "exp-c1057cf3d496",
+        "exp-cec2366e1bee",
+        "exp-555a039e77f8",
+        "exp-4b32207be47f",
+        "exp-d725921c7915",
+        "exp-2eb9a90350f9",
+        "exp-f3194a12c593",
+        "exp-011eb36c045f",
+        "exp-9cb6a768bf4f",
+        "exp-c2d7e6623f12",
+        "exp-8cc73c68b6af",
+        "exp-62bdd19a71c1",
+        "exp-da89355ad27f",
+        "exp-05c9e726f9b0",
+        "exp-25b5646d7e4c",
+        "exp-d752dc07ad52",
+        "exp-5719de17313c",
+        "exp-ae8534476d87",
+        "exp-1a9c25194825"
+      ],
+      "refs": []
+    },
+    "finding-749e73555e6f": {
+      "id": "finding-749e73555e6f",
+      "verdict": "confirmed",
+      "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.created.",
+      "invariantId": "final:price:deleted",
+      "minimal": {
+        "id": "exp-003c4d0f09f1",
+        "scenarioId": "price-withdrawn",
+        "hypothesis": "If price.created is delayed until after price.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-withdrawn-1",
+            "afterEventId": "evt-price-withdrawn-3"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "active",
+              "fields": {
+                "product_id": "prod_1",
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "interval": "month",
+                "interval_count": 1,
+                "trial_period_days": 0
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:price:deleted",
+            "deliverySeq": 3,
+            "explanation": "price price_1 left terminal state deleted for active on event evt-price-withdrawn-1"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "8cdee96e92f573c33139eba86760fd5ef90f806357df9707259d22d5855bcfd6"
+      },
+      "history": {
+        "scenarioId": "price-withdrawn",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-withdrawn-1",
+            "afterEventId": "evt-price-withdrawn-3"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-price-withdrawn-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-price-withdrawn-0",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-price-withdrawn-2",
+              "type": "price.updated",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [
+                "evt-price-withdrawn-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "price_1",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month",
+                  "interval_count": 1
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": null,
+                "to": "archived",
+                "eventId": "evt-price-withdrawn-2",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-price-withdrawn-3",
+              "type": "price.deleted",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [
+                "evt-price-withdrawn-2"
+              ],
+              "occurredAt": 3000,
+              "payload": {
+                "id": "price_1",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month",
+                  "interval_count": 1
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "archived",
+                "to": "deleted",
+                "eventId": "evt-price-withdrawn-3",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-price-withdrawn-1",
+              "type": "price.created",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [
+                "evt-price-withdrawn-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "price_1",
+                "product": "prod_1",
+                "active": true,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month",
+                  "interval_count": 1
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "deleted",
+                "to": "active",
+                "eventId": "evt-price-withdrawn-1",
+                "seq": 3
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "active",
+              "fields": {
+                "product_id": "prod_1",
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "interval": "month",
+                "interval_count": 1,
+                "trial_period_days": 0
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-490362c02d32",
+        "exp-d156cbe7ab36",
+        "exp-40525d9040c4",
+        "exp-fbdc1c3b87fc",
+        "exp-02cbd786a00b",
+        "exp-69db2f7f9b24",
+        "exp-dd1409f118e9",
+        "exp-dc506bf95826",
+        "exp-229f3feae6ee",
+        "exp-4749f38aeb38",
+        "exp-ed75732ef719",
+        "exp-6a216029823c",
+        "exp-81c0e000678a",
+        "exp-e267d9a4d1c0",
+        "exp-8d5251bad051",
+        "exp-7b7fcb15b3bd",
+        "exp-84b36ffa5ab3",
+        "exp-2ff800c4c6f3",
+        "exp-70063aec0b50",
+        "exp-b5ebf55405ae",
+        "exp-48d9d622fa9a",
+        "exp-9139455ad1a5",
+        "exp-ecf79898401b",
+        "exp-b9c2f993d0fa",
+        "exp-24d637bb4a20",
+        "exp-c85ed03c5b54",
+        "exp-1189f56aa360",
+        "exp-3ee91a2cb9a8",
+        "exp-d841e506ca9b",
+        "exp-6729a24155ee",
+        "exp-3dbeaa13d55d"
+      ],
+      "refs": []
+    },
+    "finding-b460aa04ed62": {
+      "id": "finding-b460aa04ed62",
+      "verdict": "confirmed",
+      "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.updated.",
+      "invariantId": "final:price:deleted",
+      "minimal": {
+        "id": "exp-807aaab3857b",
+        "scenarioId": "price-withdrawn",
+        "hypothesis": "If price.updated is delayed until after price.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-withdrawn-2",
+            "afterEventId": "evt-price-withdrawn-3"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "archived",
+              "fields": {
+                "product_id": "prod_1",
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "interval": "month",
+                "interval_count": 1,
+                "trial_period_days": 0
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:price:deleted",
+            "deliverySeq": 3,
+            "explanation": "price price_1 left terminal state deleted for archived on event evt-price-withdrawn-2"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "982fc913b262c517a40e2f8946f0b8ed673b0781938c469121488ff106aa1d52"
+      },
+      "history": {
+        "scenarioId": "price-withdrawn",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-withdrawn-2",
+            "afterEventId": "evt-price-withdrawn-3"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-price-withdrawn-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "active": true,
+                "name": "Team plan",
+                "description": null,
+                "images": [],
+                "metadata": {}
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-price-withdrawn-0",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-price-withdrawn-1",
+              "type": "price.created",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [
+                "evt-price-withdrawn-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "price_1",
+                "product": "prod_1",
+                "active": true,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month",
+                  "interval_count": 1
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-price-withdrawn-1",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-price-withdrawn-3",
+              "type": "price.deleted",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [
+                "evt-price-withdrawn-2"
+              ],
+              "occurredAt": 3000,
+              "payload": {
+                "id": "price_1",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month",
+                  "interval_count": 1
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "active",
+                "to": "deleted",
+                "eventId": "evt-price-withdrawn-3",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-price-withdrawn-2",
+              "type": "price.updated",
+              "source": "stripe",
+              "correlationId": "price-withdrawn",
+              "causationIds": [
+                "evt-price-withdrawn-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "price_1",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month",
+                  "interval_count": 1
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "deleted",
+                "to": "archived",
+                "eventId": "evt-price-withdrawn-2",
+                "seq": 3
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "name": "Team plan",
+                "description": null,
+                "image": null,
+                "metadata": {}
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "archived",
+              "fields": {
+                "product_id": "prod_1",
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "interval": "month",
+                "interval_count": 1,
+                "trial_period_days": 0
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-e9d14faab133",
+        "exp-958778794d6b",
+        "exp-657ce7d3129f",
+        "exp-2291603e9cf2",
+        "exp-61483ac58d8d",
+        "exp-e471ebed9671",
+        "exp-f75a01667387",
+        "exp-3cd1c8636056",
+        "exp-04404a58ce2c",
+        "exp-bb9371b402f4",
+        "exp-def7d3908674",
+        "exp-531658a5bee2",
+        "exp-9f77bfbf5976"
+      ],
+      "refs": []
+    }
+  },
+  "invariants": [
+    {
+      "id": "final:product:deleted",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "product",
+        "state": "deleted"
+      },
+      "statement": "Once a product is deleted it never comes back in the database.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Stated by AFTERIMAGE's adapter, not by the project's authors. Stripe does not promise to deliver events in order."
+        }
+      ]
+    },
+    {
+      "id": "final:price:deleted",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "price",
+        "state": "deleted"
+      },
+      "statement": "Once a price is deleted it never comes back in the database.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Stated by AFTERIMAGE's adapter, not by the project's authors. Stripe does not promise to deliver events in order."
+        }
+      ]
+    },
+    {
+      "id": "final:subscription:canceled",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "subscription",
+        "state": "canceled"
+      },
+      "statement": "Once a subscription is canceled it never comes back in the database.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Stated by AFTERIMAGE's adapter, not by the project's authors. Stripe does not promise to deliver events in order."
+        }
+      ]
+    }
+  ],
+  "investigations": {
+    "finding-6e1678ea4432": {
+      "id": "finding-6e1678ea4432",
+      "findingId": "finding-6e1678ea4432",
+      "baseRevision": "f4bb0f049c1d2dc5445549b0d32b7ffe9eb76fb8",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "challenge",
+        "settle"
+      ],
+      "repair": "replay-passed-gate-unavailable",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-22T03:48:07.547Z",
+          "status": "committed",
+          "commit": "d03726322efb7c584d3d4a6945466648da511caf",
+          "sessionId": "sess_8211c262a21fdfa6",
+          "note": "committed d03726322efb"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "d03726322efb7c584d3d4a6945466648da511caf",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "d03726322efb7c584d3d4a6945466648da511caf",
+          "status": "unavailable",
+          "summary": "no analysis of commit d03726322efb7c584d3d4a6945466648da511caf appeared for https://github.com/Soujas447/afterimage/pull/66 in time (last analysed commit: none yet)"
+        },
+        "replay": {
+          "commit": "d03726322efb7c584d3d4a6945466648da511caf",
+          "status": "passed",
+          "summary": "320 held-out histories held"
+        },
+        "challenge": {
+          "commit": "d03726322efb7c584d3d4a6945466648da511caf",
+          "status": "passed",
+          "summary": "8 histories proposed by the critic held"
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "reorder",
+            "eventId": "evt-product-withdrawn-2",
+            "beforeEventId": "evt-product-withdrawn-0"
+          }
+        ]
+      },
+      "head": "d03726322efb7c584d3d4a6945466648da511caf",
+      "halted": null,
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_01699693-d12d-4fce-89cc-c188f08a9677",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-22T04:02:03.722Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-6e1678ea4432"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-6e1678ea4432"
+            },
+            "reproduce": {
+              "id": "tool_call_3410bb80-edfb-4684-85b3-f534ecccf126",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 385
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_cf17a6e6-362b-4003-af45-ce9463489dbc",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type product.created; brief of 2295 characters"
+              },
+              "metadata": {
+                "durationMs": 91
+              }
+            },
+            "delegate": {
+              "id": "tool_call_103478fa-cf77-468a-a2bc-82e51947423e",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 62871
+              }
+            },
+            "test": {
+              "id": "tool_call_e0f2fab2-a218-46ac-8e4a-0faf989fefe0",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 552
+              }
+            },
+            "gate": {
+              "id": "tool_call_636a65d0-c4bb-4e7e-a525-da1ea2c5725e",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "no analysis of commit d03726322efb7c584d3d4a6945466648da511caf appeared for https://github.com/Soujas447/afterimage/pull/66 in time (last analysed commit: none yet)"
+              },
+              "metadata": {
+                "durationMs": 713453
+              }
+            },
+            "replay": {
+              "id": "tool_call_9118f9ac-5452-4df0-a700-a91e6ef92ed2",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "320 held-out histories held"
+              },
+              "metadata": {
+                "durationMs": 7564
+              }
+            },
+            "challenge": {
+              "id": "tool_call_8cad5ef2-e549-464b-9ebb-6b64fe73a42e",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "8 histories proposed by the critic held"
+              },
+              "metadata": {
+                "durationMs": 51239
+              }
+            },
+            "settle": {
+              "id": "tool_call_ab678191-7860-4505-935f-a186fb6bc3ac",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "metadata": {
+                "durationMs": 237
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair replay-passed-gate-unavailable"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-22T03:48:06.811Z",
+              "endedAt": "2026-12-22T03:48:06.834Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "investigationId": "finding-6e1678ea4432"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-22T03:48:06.871Z",
+              "endedAt": "2026-12-22T03:48:07.295Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_3410bb80-edfb-4684-85b3-f534ecccf126",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 385
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_3410bb80-edfb-4684-85b3-f534ecccf126",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 385
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-22T03:48:07.328Z",
+              "endedAt": "2026-12-22T03:48:07.460Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_cf17a6e6-362b-4003-af45-ce9463489dbc",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.created; brief of 2295 characters"
+                },
+                "metadata": {
+                  "durationMs": 91
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_cf17a6e6-362b-4003-af45-ce9463489dbc",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.created; brief of 2295 characters"
+                },
+                "metadata": {
+                  "durationMs": 91
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-22T03:48:07.485Z",
+              "endedAt": "2026-12-22T03:49:10.383Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_103478fa-cf77-468a-a2bc-82e51947423e",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 62871
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_103478fa-cf77-468a-a2bc-82e51947423e",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 62871
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-22T03:49:10.413Z",
+              "endedAt": "2026-12-22T03:49:10.995Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_e0f2fab2-a218-46ac-8e4a-0faf989fefe0",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 552
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_e0f2fab2-a218-46ac-8e4a-0faf989fefe0",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 552
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-22T03:49:11.028Z",
+              "endedAt": "2026-12-22T04:01:04.511Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_636a65d0-c4bb-4e7e-a525-da1ea2c5725e",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "no analysis of commit d03726322efb7c584d3d4a6945466648da511caf appeared for https://github.com/Soujas447/afterimage/pull/66 in time (last analysed commit: none yet)"
+                },
+                "metadata": {
+                  "durationMs": 713453
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_636a65d0-c4bb-4e7e-a525-da1ea2c5725e",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "no analysis of commit d03726322efb7c584d3d4a6945466648da511caf appeared for https://github.com/Soujas447/afterimage/pull/66 in time (last analysed commit: none yet)"
+                },
+                "metadata": {
+                  "durationMs": 713453
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-22T04:01:04.535Z",
+              "endedAt": "2026-12-22T04:01:12.130Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_9118f9ac-5452-4df0-a700-a91e6ef92ed2",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 7564
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_9118f9ac-5452-4df0-a700-a91e6ef92ed2",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 7564
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-22T04:01:12.157Z",
+              "endedAt": "2026-12-22T04:02:03.418Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_8cad5ef2-e549-464b-9ebb-6b64fe73a42e",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "8 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 51239
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_8cad5ef2-e549-464b-9ebb-6b64fe73a42e",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "8 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 51239
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-22T04:02:03.432Z",
+              "endedAt": "2026-12-22T04:02:03.687Z",
+              "input": {
+                "investigationId": "finding-6e1678ea4432"
+              },
+              "output": {
+                "id": "tool_call_ab678191-7860-4505-935f-a186fb6bc3ac",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 237
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_ab678191-7860-4505-935f-a186fb6bc3ac",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 237
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-22T04:02:03.701Z",
+              "endedAt": "2026-12-22T04:02:03.707Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "e741ecc50ce5028173a10dfd0815bb1d6ca49ca51c80fa0a603dee89485e735c"
+      }
+    },
+    "finding-3642a30ae9bf": {
+      "id": "finding-3642a30ae9bf",
+      "findingId": "finding-3642a30ae9bf",
+      "baseRevision": "f4bb0f049c1d2dc5445549b0d32b7ffe9eb76fb8",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "challenge",
+        "settle"
+      ],
+      "repair": "replay-passed-gate-unavailable",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-22T04:02:04.558Z",
+          "status": "committed",
+          "commit": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+          "sessionId": "sess_71c2afc9913ef217",
+          "note": "committed 8c86cd888b53"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+          "status": "unavailable",
+          "summary": "no analysis of commit 8c86cd888b534f1db96fc44893955f706f0a0e53 appeared for https://github.com/Soujas447/afterimage/pull/69 in time (last analysed commit: none yet)"
+        },
+        "replay": {
+          "commit": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+          "status": "passed",
+          "summary": "320 held-out histories held"
+        },
+        "challenge": {
+          "commit": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+          "status": "passed",
+          "summary": "11 histories proposed by the critic held"
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-withdrawn-1",
+            "afterEventId": "evt-product-withdrawn-2"
+          }
+        ]
+      },
+      "head": "8c86cd888b534f1db96fc44893955f706f0a0e53",
+      "halted": null,
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_bf62a8de-6d4c-4c54-bcc7-b4c1de58629d",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-22T04:16:14.266Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-3642a30ae9bf"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-3642a30ae9bf"
+            },
+            "reproduce": {
+              "id": "tool_call_00b404b6-12a8-46e8-8ee5-49970438d19b",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 263
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_f87bb46c-dbba-4593-8282-c5c96c36a6e2",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type product.updated; brief of 2329 characters"
+              },
+              "metadata": {
+                "durationMs": 34
+              }
+            },
+            "delegate": {
+              "id": "tool_call_b35a9007-35d1-4aee-bb21-dc07f2c5c16a",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 71208
+              }
+            },
+            "test": {
+              "id": "tool_call_5ba789a3-0f0c-4fce-91de-0f24aff3dd3f",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 480
+              }
+            },
+            "gate": {
+              "id": "tool_call_08006b22-81a6-451c-ac97-05f013c43711",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "no analysis of commit 8c86cd888b534f1db96fc44893955f706f0a0e53 appeared for https://github.com/Soujas447/afterimage/pull/69 in time (last analysed commit: none yet)"
+              },
+              "metadata": {
+                "durationMs": 731299
+              }
+            },
+            "replay": {
+              "id": "tool_call_4773b1c3-705d-4681-88a0-818d20cde480",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "320 held-out histories held"
+              },
+              "metadata": {
+                "durationMs": 7762
+              }
+            },
+            "challenge": {
+              "id": "tool_call_2a5f26b3-3187-45e2-b0e3-9f31b3370502",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "11 histories proposed by the critic held"
+              },
+              "metadata": {
+                "durationMs": 38339
+              }
+            },
+            "settle": {
+              "id": "tool_call_bd1565e8-60a1-49ba-bf89-7a8fbb636be0",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "metadata": {
+                "durationMs": 301
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair replay-passed-gate-unavailable"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-22T04:02:04.119Z",
+              "endedAt": "2026-12-22T04:02:04.125Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "investigationId": "finding-3642a30ae9bf"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-22T04:02:04.140Z",
+              "endedAt": "2026-12-22T04:02:04.421Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_00b404b6-12a8-46e8-8ee5-49970438d19b",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 263
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_00b404b6-12a8-46e8-8ee5-49970438d19b",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 263
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-22T04:02:04.448Z",
+              "endedAt": "2026-12-22T04:02:04.500Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_f87bb46c-dbba-4593-8282-c5c96c36a6e2",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.updated; brief of 2329 characters"
+                },
+                "metadata": {
+                  "durationMs": 34
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_f87bb46c-dbba-4593-8282-c5c96c36a6e2",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.updated; brief of 2329 characters"
+                },
+                "metadata": {
+                  "durationMs": 34
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-22T04:02:04.526Z",
+              "endedAt": "2026-12-22T04:03:15.754Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_b35a9007-35d1-4aee-bb21-dc07f2c5c16a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 71208
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_b35a9007-35d1-4aee-bb21-dc07f2c5c16a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 71208
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-22T04:03:15.770Z",
+              "endedAt": "2026-12-22T04:03:16.270Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_5ba789a3-0f0c-4fce-91de-0f24aff3dd3f",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 480
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_5ba789a3-0f0c-4fce-91de-0f24aff3dd3f",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 480
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-22T04:03:16.286Z",
+              "endedAt": "2026-12-22T04:15:27.611Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_08006b22-81a6-451c-ac97-05f013c43711",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "no analysis of commit 8c86cd888b534f1db96fc44893955f706f0a0e53 appeared for https://github.com/Soujas447/afterimage/pull/69 in time (last analysed commit: none yet)"
+                },
+                "metadata": {
+                  "durationMs": 731299
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_08006b22-81a6-451c-ac97-05f013c43711",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "no analysis of commit 8c86cd888b534f1db96fc44893955f706f0a0e53 appeared for https://github.com/Soujas447/afterimage/pull/69 in time (last analysed commit: none yet)"
+                },
+                "metadata": {
+                  "durationMs": 731299
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-22T04:15:27.650Z",
+              "endedAt": "2026-12-22T04:15:35.445Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_4773b1c3-705d-4681-88a0-818d20cde480",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 7762
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_4773b1c3-705d-4681-88a0-818d20cde480",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 7762
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-22T04:15:35.470Z",
+              "endedAt": "2026-12-22T04:16:13.843Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_2a5f26b3-3187-45e2-b0e3-9f31b3370502",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "11 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 38339
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_2a5f26b3-3187-45e2-b0e3-9f31b3370502",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "11 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 38339
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-22T04:16:13.865Z",
+              "endedAt": "2026-12-22T04:16:14.199Z",
+              "input": {
+                "investigationId": "finding-3642a30ae9bf"
+              },
+              "output": {
+                "id": "tool_call_bd1565e8-60a1-49ba-bf89-7a8fbb636be0",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 301
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_bd1565e8-60a1-49ba-bf89-7a8fbb636be0",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 301
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-22T04:16:14.231Z",
+              "endedAt": "2026-12-22T04:16:14.240Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "af56f2533071372122b90e4e47af1f633c51eed9b09f5522fb5423da28bad280"
+      }
+    },
+    "finding-749e73555e6f": {
+      "id": "finding-749e73555e6f",
+      "findingId": "finding-749e73555e6f",
+      "baseRevision": "f4bb0f049c1d2dc5445549b0d32b7ffe9eb76fb8",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "challenge",
+        "settle"
+      ],
+      "repair": "replay-passed-gate-unavailable",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-22T04:16:15.303Z",
+          "status": "committed",
+          "commit": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+          "sessionId": "sess_6e6a65612cb816da",
+          "note": "committed 794a09bb6b3e"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+          "status": "unavailable",
+          "summary": "no analysis of commit 794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e appeared for https://github.com/Soujas447/afterimage/pull/71 in time (last analysed commit: none yet)"
+        },
+        "replay": {
+          "commit": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+          "status": "passed",
+          "summary": "320 held-out histories held"
+        },
+        "challenge": {
+          "commit": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+          "status": "passed",
+          "summary": "6 histories proposed by the critic held"
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-withdrawn-1",
+            "afterEventId": "evt-price-withdrawn-3"
+          }
+        ]
+      },
+      "head": "794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e",
+      "halted": null,
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_039f5c72-04a6-4fb3-bf0f-feeb764e2bf1",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-22T04:30:00.457Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-749e73555e6f"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-749e73555e6f"
+            },
+            "reproduce": {
+              "id": "tool_call_b81cf1cd-408e-42be-b117-a0983831deaa",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 310
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_250cd7c0-73eb-4f73-828c-c3fe83092425",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type price.created; brief of 2481 characters"
+              },
+              "metadata": {
+                "durationMs": 70
+              }
+            },
+            "delegate": {
+              "id": "tool_call_b3136646-f6db-4dee-9c3d-48ef9fa6156a",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 59282
+              }
+            },
+            "test": {
+              "id": "tool_call_46315d9a-a2a0-44e2-8d1d-46768281bf76",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 478
+              }
+            },
+            "gate": {
+              "id": "tool_call_71fb2d38-1d86-4786-93c7-c165a4fb51c1",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "no analysis of commit 794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e appeared for https://github.com/Soujas447/afterimage/pull/71 in time (last analysed commit: none yet)"
+              },
+              "metadata": {
+                "durationMs": 700785
+              }
+            },
+            "replay": {
+              "id": "tool_call_fdb08886-d8cd-4925-9d34-a5edd01b7e90",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "320 held-out histories held"
+              },
+              "metadata": {
+                "durationMs": 7566
+              }
+            },
+            "challenge": {
+              "id": "tool_call_8f49cd6c-a4cd-4e7f-b58c-a4809bf19f84",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "6 histories proposed by the critic held"
+              },
+              "metadata": {
+                "durationMs": 56275
+              }
+            },
+            "settle": {
+              "id": "tool_call_f49d46ab-bedf-4097-9e03-eec8a54e584a",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "metadata": {
+                "durationMs": 330
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair replay-passed-gate-unavailable"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-22T04:16:14.719Z",
+              "endedAt": "2026-12-22T04:16:14.728Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "investigationId": "finding-749e73555e6f"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-22T04:16:14.767Z",
+              "endedAt": "2026-12-22T04:16:15.106Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_b81cf1cd-408e-42be-b117-a0983831deaa",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 310
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_b81cf1cd-408e-42be-b117-a0983831deaa",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 310
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-22T04:16:15.136Z",
+              "endedAt": "2026-12-22T04:16:15.236Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_250cd7c0-73eb-4f73-828c-c3fe83092425",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type price.created; brief of 2481 characters"
+                },
+                "metadata": {
+                  "durationMs": 70
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_250cd7c0-73eb-4f73-828c-c3fe83092425",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type price.created; brief of 2481 characters"
+                },
+                "metadata": {
+                  "durationMs": 70
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-22T04:16:15.258Z",
+              "endedAt": "2026-12-22T04:17:14.571Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_b3136646-f6db-4dee-9c3d-48ef9fa6156a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 59282
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_b3136646-f6db-4dee-9c3d-48ef9fa6156a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 59282
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-22T04:17:14.605Z",
+              "endedAt": "2026-12-22T04:17:15.112Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_46315d9a-a2a0-44e2-8d1d-46768281bf76",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 478
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_46315d9a-a2a0-44e2-8d1d-46768281bf76",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 478
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-22T04:17:15.151Z",
+              "endedAt": "2026-12-22T04:28:55.968Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_71fb2d38-1d86-4786-93c7-c165a4fb51c1",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "no analysis of commit 794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e appeared for https://github.com/Soujas447/afterimage/pull/71 in time (last analysed commit: none yet)"
+                },
+                "metadata": {
+                  "durationMs": 700785
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_71fb2d38-1d86-4786-93c7-c165a4fb51c1",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "no analysis of commit 794a09bb6b3e4bee0ccbe2583d0865cf8b87cd0e appeared for https://github.com/Soujas447/afterimage/pull/71 in time (last analysed commit: none yet)"
+                },
+                "metadata": {
+                  "durationMs": 700785
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-22T04:28:56.000Z",
+              "endedAt": "2026-12-22T04:29:03.617Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_fdb08886-d8cd-4925-9d34-a5edd01b7e90",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 7566
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_fdb08886-d8cd-4925-9d34-a5edd01b7e90",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 7566
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-22T04:29:03.665Z",
+              "endedAt": "2026-12-22T04:29:59.972Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_8f49cd6c-a4cd-4e7f-b58c-a4809bf19f84",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "6 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 56275
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_8f49cd6c-a4cd-4e7f-b58c-a4809bf19f84",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "6 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 56275
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-22T04:30:00.014Z",
+              "endedAt": "2026-12-22T04:30:00.374Z",
+              "input": {
+                "investigationId": "finding-749e73555e6f"
+              },
+              "output": {
+                "id": "tool_call_f49d46ab-bedf-4097-9e03-eec8a54e584a",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 330
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_f49d46ab-bedf-4097-9e03-eec8a54e584a",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 330
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-22T04:30:00.412Z",
+              "endedAt": "2026-12-22T04:30:00.422Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "48ac22caefc2c82b2bbefba9ff262d24607507769b7483590def0becb7a4c0c1"
+      }
+    },
+    "finding-b460aa04ed62": {
+      "id": "finding-b460aa04ed62",
+      "findingId": "finding-b460aa04ed62",
+      "baseRevision": "f4bb0f049c1d2dc5445549b0d32b7ffe9eb76fb8",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "challenge",
+        "settle"
+      ],
+      "repair": "replay-passed-gate-unavailable",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-22T04:30:01.738Z",
+          "status": "committed",
+          "commit": "423ccccf067bd080cd52ecd4190713bdca295022",
+          "sessionId": "sess_4835dcf01e9f526a",
+          "note": "committed 423ccccf067b"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-22T04:39:38.098Z",
+          "status": "committed",
+          "commit": "ac44b6d09329fa98945b29199caf8906a77f848e",
+          "sessionId": "sess_4835dcf01e9f526a",
+          "note": "committed ac44b6d09329"
+        },
+        {
+          "n": 3,
+          "startedAt": "2026-12-22T04:54:11.734Z",
+          "status": "committed",
+          "commit": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+          "sessionId": "sess_4835dcf01e9f526a",
+          "note": "committed ffb8e7cd47f4"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+          "status": "unavailable",
+          "summary": "fetch failed"
+        },
+        "replay": {
+          "commit": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+          "status": "passed",
+          "summary": "320 held-out histories held"
+        },
+        "challenge": {
+          "commit": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+          "status": "passed",
+          "summary": "9 histories proposed by the critic held"
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-withdrawn-2",
+            "afterEventId": "evt-price-withdrawn-3"
+          }
+        ]
+      },
+      "head": "ffb8e7cd47f43db27a7ff3d7ae3661f4baea207f",
+      "halted": null,
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_118d0f4a-92e3-4311-b16a-c7fd49045ae3",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-22T05:04:08.784Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-b460aa04ed62"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-b460aa04ed62"
+            },
+            "reproduce": {
+              "id": "tool_call_dbe14aa7-80a0-4e9e-a498-42a6ba70fa03",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 304
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_c1227cd2-c9df-45d5-99c4-0ffcec2bd2e0",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type price.updated; brief of 2481 characters"
+              },
+              "metadata": {
+                "durationMs": 83
+              }
+            },
+            "delegate": {
+              "id": "tool_call_4a4b0110-18c4-44c8-83e6-1c819fa7f12c",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 66418
+              }
+            },
+            "test": {
+              "id": "tool_call_a43380b2-b8d1-4e81-899a-2ca388f668a4",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 528
+              }
+            },
+            "gate": {
+              "id": "tool_call_d09135c8-c21e-43a5-a29f-1f47e7c66c40",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "fetch failed"
+              },
+              "metadata": {
+                "durationMs": 501821
+              }
+            },
+            "replay": {
+              "id": "tool_call_c0adeb94-4a22-46a5-a3fe-d546fcc01995",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "320 held-out histories held"
+              },
+              "metadata": {
+                "durationMs": 1378637
+              }
+            },
+            "challenge": {
+              "id": "tool_call_333ef92e-6c96-490b-9678-011c4d19670f",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "9 histories proposed by the critic held"
+              },
+              "metadata": {
+                "durationMs": 99049
+              }
+            },
+            "settle": {
+              "id": "tool_call_4abf54a2-90f1-4939-87a3-4c610e891428",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "metadata": {
+                "durationMs": 268
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair replay-passed-gate-unavailable"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-22T04:30:01.113Z",
+              "endedAt": "2026-12-22T04:30:01.126Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "investigationId": "finding-b460aa04ed62"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-22T04:30:01.160Z",
+              "endedAt": "2026-12-22T04:30:01.495Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_dbe14aa7-80a0-4e9e-a498-42a6ba70fa03",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 304
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_dbe14aa7-80a0-4e9e-a498-42a6ba70fa03",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 304
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-22T04:30:01.529Z",
+              "endedAt": "2026-12-22T04:30:01.644Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_c1227cd2-c9df-45d5-99c4-0ffcec2bd2e0",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type price.updated; brief of 2481 characters"
+                },
+                "metadata": {
+                  "durationMs": 83
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_c1227cd2-c9df-45d5-99c4-0ffcec2bd2e0",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type price.updated; brief of 2481 characters"
+                },
+                "metadata": {
+                  "durationMs": 83
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-22T04:30:01.677Z",
+              "endedAt": "2026-12-22T04:31:08.129Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_4a4b0110-18c4-44c8-83e6-1c819fa7f12c",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 66418
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_4a4b0110-18c4-44c8-83e6-1c819fa7f12c",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 66418
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-22T04:31:08.167Z",
+              "endedAt": "2026-12-22T04:31:08.727Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_a43380b2-b8d1-4e81-899a-2ca388f668a4",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 528
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_a43380b2-b8d1-4e81-899a-2ca388f668a4",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 528
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-22T04:31:08.761Z",
+              "endedAt": "2026-12-22T04:39:30.611Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_d09135c8-c21e-43a5-a29f-1f47e7c66c40",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "fetch failed"
+                },
+                "metadata": {
+                  "durationMs": 501821
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_d09135c8-c21e-43a5-a29f-1f47e7c66c40",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "fetch failed"
+                },
+                "metadata": {
+                  "durationMs": 501821
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-22T04:39:30.626Z",
+              "endedAt": "2026-12-22T05:02:29.286Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_c0adeb94-4a22-46a5-a3fe-d546fcc01995",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 1378637
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_c0adeb94-4a22-46a5-a3fe-d546fcc01995",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 1378637
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-22T05:02:29.312Z",
+              "endedAt": "2026-12-22T05:04:08.394Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_333ef92e-6c96-490b-9678-011c4d19670f",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "9 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 99049
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_333ef92e-6c96-490b-9678-011c4d19670f",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "9 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 99049
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-22T05:04:08.416Z",
+              "endedAt": "2026-12-22T05:04:08.718Z",
+              "input": {
+                "investigationId": "finding-b460aa04ed62"
+              },
+              "output": {
+                "id": "tool_call_4abf54a2-90f1-4939-87a3-4c610e891428",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 268
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_4abf54a2-90f1-4939-87a3-4c610e891428",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-passed-gate-unavailable"
+                },
+                "metadata": {
+                  "durationMs": 268
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-22T05:04:08.747Z",
+              "endedAt": "2026-12-22T05:04:08.757Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair replay-passed-gate-unavailable"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "6e9647ad7baab48478e38800f5b381706d7c931c824be3eba8113092146c3b67"
+      }
+    }
+  },
+  "review": [],
+  "experiments": [
+    "11ee2062774a2b9a",
+    "1de6313f7483f195",
+    "85cdc95679e83a49",
+    "df4710c6d6a9027a",
+    "bac97a17651a638a",
+    "39172bb59217486c",
+    "60a8c8bf0e6db3d5",
+    "5fbda5f2dd30ea40",
+    "ac102c728383e565",
+    "6e84e1dc0546b702",
+    "1eb35e1ec152b792",
+    "820e097f8fa6db2d",
+    "e09e5c69f27183e0",
+    "23d1f8039acb4527",
+    "aad831b55c0cbc74",
+    "dfddd5ddd6813008",
+    "0a080cef27be474a",
+    "29ebaac648607a61",
+    "dac1df012d794460",
+    "cdc679a79f2de251",
+    "4d6b6d0e97c97c0f",
+    "6a1d85f9422f1957",
+    "8cb6d4cbcc20340d",
+    "d4a56d4c5761617d",
+    "1c70fcd9f2a566f0",
+    "15b82eeec189654c",
+    "821a2a1265887f2c",
+    "de80f41f8c9dec7f",
+    "ac00e181c3732c39",
+    "2112a3a5f363b392",
+    "ee356cf3b3e2ae3a",
+    "9748bdca83612e00",
+    "44a55c5253669502",
+    "9c3efc94e7ad3dc9",
+    "5b62900193643101",
+    "435004c6d3d9fc82",
+    "49b3dd9c35e293ef",
+    "61fd21057443f831",
+    "e6d6059792ace002",
+    "69b5d5ce483b49df",
+    "4cd49cf300f3e443",
+    "fd80d48304a6ebdc",
+    "d061809d0f139e46",
+    "3c9742354e74c6b5",
+    "f16826010a502bfa",
+    "58197334e22a7d7f",
+    "ffa3f6f56bf26f02",
+    "21a01e186a3d473c",
+    "aede40106a7a6ae7",
+    "723822c883e0796e",
+    "54e33ba37f0e0555",
+    "ccb5a3fbd46425c0",
+    "68e45804e7a54ae7",
+    "322787cc7d4f6348",
+    "36e33225bba3a2d6",
+    "f8e9eaf0585245ba",
+    "b31aaf8099969997",
+    "bc38030c55986083",
+    "fc46647c553beefe",
+    "e54e748315de634b",
+    "7bb6a2a52a2d6751",
+    "61d5b01c1248123b",
+    "33558f170850fae8",
+    "29d8f9af584b3c19",
+    "c3186991d15c71e3",
+    "6576410c0b4afdd1",
+    "83ecdfa416897f2d",
+    "8dc7c97719e7a493",
+    "124cfcf285088475",
+    "6606fb8b7948468c",
+    "9c113e1622dccaa0",
+    "0728594c27460b3b",
+    "8450799b714f9aa2",
+    "827b832393aa70d1",
+    "185fd9f62fd398a2",
+    "3b0dd4cdcce4fd2f",
+    "ef8181fdc14c7721",
+    "a8d7ede1638001ec",
+    "d6ccc9fb785d75b8",
+    "04820f69222ed2a6",
+    "e28669c11a227ccb",
+    "0f968cf0d62ce2e5",
+    "952cdcace7ac45ec",
+    "0bcb2c39aefd2e3b",
+    "f51193b3d023a37f",
+    "3838476811567b5e",
+    "6b4b64a4f7807dca",
+    "888266911de1986d",
+    "d56b7790ab8bb133",
+    "b3b85ac857928c4b",
+    "98e244382c1db657",
+    "066e6ad90e72a953",
+    "6de6155a50f89561",
+    "d97625dc4ee70c3e",
+    "f4d0edec04c208de",
+    "7f3920c464cef82e",
+    "1d3879a4e9397561",
+    "867795f553eb4a08",
+    "bc6ace96874ab4ba",
+    "9be5f777ebb7923b",
+    "3ef1355d88c3f4d1",
+    "8f3cd03d92203979",
+    "49ab3760e1a0df91",
+    "a7d3a0de85ab862e",
+    "3d5a03c767455ee3",
+    "ef5a8b45eef44b4f",
+    "feeb2de043675b24",
+    "a05af6162538b8da",
+    "dad0570f50b1dbb7",
+    "56914843282a0c28",
+    "0919369790c5e0bf",
+    "d3281c9f43c6b802",
+    "9829d4671839795e",
+    "606997ea715db829",
+    "381c2dc96b6aa6f3",
+    "ba2699e1958e9d59",
+    "d4383ebcfa474d48",
+    "0ce4dd453e5c318f",
+    "977b4b64e36059c6",
+    "3125a034e500023b",
+    "3472f637d94f0bcf",
+    "fca6049e6a3f7481",
+    "4ecb88ce64566796",
+    "a64928e05473dee5",
+    "09071e19ad640a8d",
+    "952621320624a24c",
+    "ec3cc3b267c237da",
+    "e138acd3822e5094",
+    "be56345bf3dc287c",
+    "bea4dce8ec20bdb5",
+    "8771dba7931504f9",
+    "0ddf6790425c0d13",
+    "557ac2a61dbec546",
+    "edb18332da9fdf86",
+    "0c4436a833fd32be",
+    "c05b5636e18e79ed",
+    "765ab6977d25c4a3",
+    "554c973dc7493f59",
+    "1cfbbdf96f25f522",
+    "c3b246e39089a379",
+    "2b2ade668ac02df5",
+    "713887f317b78442",
+    "b3179b5de69e0c8b",
+    "273d5ec5de5620f1",
+    "daea2d0f1f8f107f",
+    "31f432fdcb1bcaf8",
+    "5c189eee35610066",
+    "cbe3065348c8d017",
+    "9ac26156f2fc5d29",
+    "e7ac5e9bd060f22a",
+    "897f7197994ff446",
+    "0d1f6756054c6c74",
+    "c91ddbfdb7421e22",
+    "696dfa62c9795900",
+    "09c7bb5f40b03ba6",
+    "39f689abb4deb283",
+    "9005828d0a84b134",
+    "99b4bf74b6c0d1a4",
+    "24b5ed0ea83f1f23",
+    "459da94e2b708606",
+    "ef229fb7f5fc59b9",
+    "f3ea1aa4d7140c2a",
+    "41534de29725e958",
+    "daf6f29eca311fa1",
+    "e19714dd632dc22a",
+    "a2387eedd6c56564",
+    "d2ef91de71a5eaad",
+    "b1540fe051077cff",
+    "61f49548f903f2b4",
+    "fde88ae17ef65c44",
+    "0ce36ddfebfa94e7",
+    "1f8f6915d4cf2ff8",
+    "8083e15b738030e9",
+    "7e351a97822a7de9",
+    "9381a49f3d7eadbf",
+    "af1289ec784e7507",
+    "ad34934012fbcaa8",
+    "e2457dcb0acf29df",
+    "e6c5cf77f3db796b",
+    "10569bc4dde8c0a6",
+    "ddb6ef731cf861e1",
+    "12f06b8271a00814",
+    "585e313ec84a2d97",
+    "24e4159fe60b74de",
+    "4248acb184a99a67",
+    "961d285aebdc78de",
+    "46ba103f349c2968",
+    "ae354e41af20aa06",
+    "d26edddc6bc9e355",
+    "20baf20a33f6073e",
+    "9a9b31c437668972",
+    "77b183216c8bff5e",
+    "2180c40efa3b5458",
+    "fff8ddd7061de107",
+    "995430f5a972bacf",
+    "d415df5ccfcef66c",
+    "edf35233e59d5bf1",
+    "75cd2817f510783b",
+    "61888084b9c505af",
+    "aa4962087409865f",
+    "214b5e3fcaf062ac",
+    "a56df84087360263",
+    "662e17bf71425b0f",
+    "0764b7cfcefb7470",
+    "1c4b9ada0d317357",
+    "bed7aba21db162ba",
+    "0d031670f71bcab1",
+    "ae3aedd8a1daf1e9",
+    "754332ae4722df01",
+    "bdc6f12bd67347d7",
+    "0e33d67b498fe4f4",
+    "3b1c5661f3b25f73",
+    "6ba6cf0389ae6b3b",
+    "06577b423e1b7bda",
+    "7e17922038d01cdc",
+    "6ae6eeeec9e81a1a",
+    "20b7aaf141d26773",
+    "0e786957c9138659",
+    "2b46af9e16abce99",
+    "2e1f5863a5398106",
+    "922aec71711b4e63",
+    "6f5263ee47f3819c",
+    "29844be04bf9062f",
+    "fe7c9c149d002d60",
+    "f13404c73aab4f66",
+    "f51f9357505b7092",
+    "ad7e8478d009c640",
+    "e55967db5239c332",
+    "752f6ead601cc43e",
+    "7e25283b3ba416c5",
+    "2606f5beaca7eb4a",
+    "d1c1bede8067d16e",
+    "f6662e331671629a",
+    "dadf33e95085ca27",
+    "d07a0fbd243e905a",
+    "b2930ab4acccdcc5",
+    "eb8744aa44a53f45",
+    "637686be761907d2",
+    "d32cd7f004995d9c",
+    "0f139ade41f7d6f1",
+    "c1f3836c058d32d7",
+    "c3f80dd071837444",
+    "bdee08b9eed9d0d0",
+    "79d6c18e6775801d",
+    "511969ad4128904c",
+    "f0e28de56d178c86",
+    "1ce502c387c0da63",
+    "1fe1dec706f42674",
+    "5d5ae5583945ea71",
+    "86232f5c297638e0",
+    "0905296c24a0f774",
+    "9726e5af32dc48d4",
+    "fed4decd006a45b6",
+    "8e50c06c3fab11f6",
+    "1fba240519972774",
+    "d79665584e32a41c",
+    "ee56cc8fd9893dc6",
+    "2935489aeef8237d",
+    "b91ed6334bc29a2f",
+    "64c04ace33f37b4d",
+    "3739085c7da20f1c",
+    "c1a4629425ab95cd",
+    "21630a66427fd629",
+    "7fa4d948289facba",
+    "7a30a06bae3a8e02",
+    "c37f425bdcf9f0b0",
+    "14fccd597bc96a6d",
+    "1ab3f0049a59adf8",
+    "4ba154e2b41edd0b",
+    "e527f486e41d47fa",
+    "ecf3e1bcf2a6fb13",
+    "eb85b41fb962bc23",
+    "c89ae077f69b9eb4",
+    "85283051136db76e",
+    "1ada4c823ed6961d",
+    "6880f742fe54ddf4",
+    "4a730bbebb3cf5d1",
+    "a6803767c4651046",
+    "fcc10bdf19d5c98e",
+    "9f561ec4453deed8",
+    "7eb7cfb52e48234e",
+    "b9ceb9f1a1643a68",
+    "3eb6eab04976a6fa",
+    "e906d00d8380f38a",
+    "1c63948329f87f19",
+    "333a01c8fad78b3b",
+    "48ae955983a45cff",
+    "e7dfe507ef739749",
+    "c0ede664c82f350a",
+    "239ba9c397be35e7",
+    "9244e490b7af4f93",
+    "40d47d90e9fa384b",
+    "77e6b99472528284",
+    "3d410d893ab02e96",
+    "c785ccc5e522430c",
+    "73e93534a5608839",
+    "0330ce40ee0f3e6f",
+    "a94b16be7f836a6d",
+    "9b2d045c05623688",
+    "d0f2647459ad095e",
+    "e4f5618757081a7c",
+    "06ff869d8e9844bb",
+    "7a6fc217bbdf8aaa",
+    "4fa543b2c00cd2cf",
+    "8e5bea61389ddbe8",
+    "f8847d9c55341e36",
+    "8ee221177fa54d93",
+    "48340871ed9f8a1f",
+    "e3503e46bf4f9619",
+    "998279dd376323d1",
+    "3cd38c84c27688ed",
+    "8c0fd7d11eb1a43a",
+    "fb091c64dd1c7c74",
+    "682a870edaa63722",
+    "53b2f1a5e8aa6067",
+    "0d760a095b50266c",
+    "5f2dbce5d44343c0",
+    "b364ef8fb4f01acb",
+    "ac98a4350bb2049c",
+    "a6b3934798108cb2",
+    "1174348e5df9a36d",
+    "6c9899a9764f3f84",
+    "400e892c6f2c86c7",
+    "5f59ec191894224a",
+    "fdf4537acecae709",
+    "c9b18ccfcfb59616",
+    "dd39136d9ea49900",
+    "70a23b627cb7c40a",
+    "a5c11c8dd23e27bc",
+    "7043f86754484c2f",
+    "3411a5c990d8f261",
+    "3bfbe9c7c0b2b185",
+    "eac1854e945d5b15",
+    "5a23056ede48dcc7",
+    "0caa9956ff67df38",
+    "81de2acb1d4c26d5",
+    "4c61c75e1f960a99",
+    "a90ef347e11059b0",
+    "6186758d718bbdab",
+    "f4e14534d2d9b4f2",
+    "5c2bdd8c3e59e6a2",
+    "5c096ed08e290496",
+    "e343627248778d88",
+    "a27d158a074847a3",
+    "05f847c39e41cdcf",
+    "0ac1b48c4089ff84",
+    "bd9195639d2927dd",
+    "8f8b8cba469c2f5a",
+    "8045e76a86c05b03",
+    "59b15103c5f09b6a",
+    "014be05074e5d023",
+    "2090565240e36fe1",
+    "d045a7a72d5f26a0",
+    "19a5dd7811eba879",
+    "d2062a7e99e8d0dd",
+    "2187ec7f9cfd1c48",
+    "ffc83a50c66c0a56",
+    "96ef6d66ac5f5a05",
+    "816eea8cbba61d9e",
+    "2f90e0061fea4796",
+    "1d0ef48c95480ed4",
+    "0575f1d4facda7a7",
+    "d464e9ae64dcffdc",
+    "2f7089a897e1bf7d",
+    "fe2746733e5ffb92",
+    "bce578a4234f97a7",
+    "a7147356b8ea50f4",
+    "dd9daede781f3e3e",
+    "efda2a5a84e4ce19",
+    "65e8979e2ebb2e0b",
+    "af35d6abec62d933",
+    "238d0eadaa53714d",
+    "bff5d577824a8547",
+    "49428a7803ba61d3",
+    "a08fb586f2ebc257",
+    "c90ec1ff237db84a",
+    "bcf5a1a70ca71166",
+    "8e272f8b62f0b8a8",
+    "6383040633818291",
+    "aea36fbc9674a653",
+    "74a6562e7395d062",
+    "401c65eefff25a69",
+    "345c3fefe00c7cfb",
+    "64b5c59aa59f2108",
+    "e389e96e8028d0f6",
+    "78ce4078bbd509c7",
+    "01705dfd7a538955",
+    "c172d68cc1bc8bf8",
+    "926b1b1fc7eacfeb",
+    "e947cb749da63e65",
+    "a5abca821656693d",
+    "37008b41dee81a7f",
+    "e07d1a3372aa6f62",
+    "1170d779fbd57cfd",
+    "80491e20a32e404a",
+    "4a472dcc1b89c0ca",
+    "c65cf588a9572b72",
+    "48805a2d24293e03",
+    "d012497ba393e753",
+    "14bda528a8ee16eb",
+    "5c196ed48932532b",
+    "0413b73cf4a21850",
+    "a4ae2beb46de6905",
+    "eb1bf12d997b042a",
+    "37a03bd0c6ac746f",
+    "8877c009c1baead6",
+    "07201c454a862609",
+    "f2e1893dcda55add",
+    "dfa9623ddeea9a08",
+    "ce472467fce830b5",
+    "140e9736a2722684",
+    "233aa6469574b188",
+    "8a949534302b1a8d",
+    "a0a609b1c9eea4d1",
+    "536f5c003aaf0d9c",
+    "2db6f62c7ad45211",
+    "f4b32dfd0bbf2de4",
+    "410ac1c83ef6d169",
+    "388e35d29aee3152",
+    "4fdd3152b1ab6f47",
+    "3f584bd98d82dee0",
+    "a0b184e1b5c2c34d",
+    "26d957172ed03261",
+    "ed7a5a750f71e4c6",
+    "a1a486185261fc67",
+    "267ef510ff81df64",
+    "a03071df6dca29dc",
+    "e34397f7130c79c2",
+    "05f3fe905a571bff",
+    "adca760e053bf07a",
+    "602206bd29073500",
+    "514116f27f2d18ba",
+    "b097c8656a1c7a14",
+    "0498c3c9fee83ccc",
+    "7f64ad923ac23045",
+    "169ae3174949d899",
+    "0486a71f4fcb94c0",
+    "fa9727ba44841d90",
+    "a36c8dbeaf05b2f8",
+    "547540f16741dad5",
+    "95ed496f3bea0ce3",
+    "082009106b5e4992",
+    "6ee6762eb7df8181",
+    "9246b13e3ab735d3",
+    "a77d1b5fe9483741",
+    "799863b25df31e92",
+    "ddbe54d305036073",
+    "06677a1d7e042845",
+    "47b6e248f50701f4",
+    "e911e51540b1196c",
+    "2d6f41e330dfdc84",
+    "c4089456269031b8",
+    "ac3aa0675e290a79",
+    "f199e589b3ae703d",
+    "ca6fab715bdb4e00",
+    "a9c4461565186c84",
+    "55c520901841bbc8",
+    "39f048e9e307e948",
+    "d0aa41389c6c1c03",
+    "763a31963a9fffc4",
+    "4aa456b387ca221c",
+    "eb1019f334ba2649",
+    "d9c7238c2bac6773",
+    "d13b31d5d9771a36",
+    "af1b8d1ffd440408",
+    "843bd5195b04be0c",
+    "a22c560d57ca011d",
+    "91c77a08808d5459",
+    "215d48e4b21ed541",
+    "fbbb39218d922740",
+    "864426a83d88d7ea",
+    "433b0477b4a93c43",
+    "f906bbc40a8ad3e9",
+    "70aad98cebf74519",
+    "8842a3ae945474c4",
+    "2351ec5d5956f600",
+    "75f8463d2aaee4f7",
+    "736d49ba211229e1",
+    "ee481b61470d01a2",
+    "f1358e060c90019a",
+    "7ca7d53652e1c3e9",
+    "6407188fa68630d2",
+    "161fbb7b0a68bab4",
+    "dbd407109b0450db",
+    "455fb2beef2df56c",
+    "8b8a40ec08368baa",
+    "06aaa91aa040e6df",
+    "d5c20f8dd6abe766",
+    "f61b116e46599b9b",
+    "9a39f3ef9796c89f",
+    "a950e0907d6aec7a",
+    "2b42886efc682317",
+    "208dfa052a16f2cd",
+    "cf5b82a587d4af6f",
+    "abbfc527aa94104a",
+    "9cde44d68a3c5c9c",
+    "d618931619f1b0d4",
+    "f6eb46970d9627a1",
+    "62df37342dc7cc28",
+    "f09c068fe67194a9",
+    "c353b00a002d3d89",
+    "bf1baa6a7c026fde",
+    "bab989a2e3c06b61",
+    "e7f6bfd9de81e4ea",
+    "c2e311ede94c6105",
+    "8be3f9e508aa1db6",
+    "80082b579c8f62c5",
+    "b490554901a5b2d4",
+    "fad0f6060d442f3d",
+    "4dbe1c602c8b84e2",
+    "2dd1cd71ddfd6e1c",
+    "348987cb198c92bd",
+    "b5fe927e43bbe75a",
+    "afd53827faa9263c",
+    "834d6be595831ba8",
+    "3f2f2a5b10989e5b",
+    "d4dbcb302dec32bd",
+    "99d2da62f71ec922",
+    "03a1d1f72a1bdabb",
+    "3b4ca60eb550b230",
+    "be981f3b51cfabba",
+    "ba65a1f8adcd070a",
+    "c9a8b9795a76c99e",
+    "13d69896cf49865c",
+    "408581ec1fef30ab",
+    "8851b5311fbeb3c4",
+    "8a7e70a940599738",
+    "cbc11c47def3518f",
+    "2e8eb8fb3282e799",
+    "522cb0239144f44f",
+    "a0c9a1550ad7ca05",
+    "881fc10affd62f26",
+    "570e895028640678",
+    "f6f68713ac682029",
+    "4648163ec56e2146",
+    "90b4308846221d14",
+    "180b0c5f9e5489ce",
+    "ac00338801065471",
+    "6c638b9d023b6f65",
+    "91e46962da4735ad",
+    "9b5e7e0ccd641d98",
+    "bb03bfdcf52f7a52",
+    "8df37165e51653af",
+    "fcd307f7c4d24988",
+    "32eec23c62d4ecc2",
+    "c158bde6539b8c8a",
+    "d4c74ab07e5e7108",
+    "ab8a23b1761757af",
+    "c72f0c643b676712",
+    "1118e82e75a31113",
+    "a135a951b9f85fc8",
+    "ab4371aae8822a2f",
+    "fd0567c13f357e60",
+    "c5fab21830cb6dc5",
+    "85417dcd794d016c",
+    "336328482b7bbdaf",
+    "42b923bdc23fa5f5",
+    "f038d8fc980ce34f",
+    "58ea8d5398c30bf6",
+    "01875dac525654b7",
+    "8c7f0de54e35318a",
+    "71c321874071c788",
+    "cbbaee3d136a66ff",
+    "2e0197272e9ab4cd",
+    "7b04151a8b6b8d02",
+    "d0a09a10a7ea0bc6",
+    "14319b42408c82f2",
+    "e69727da8209e089",
+    "676b8e87481bd5f6",
+    "4060f2144d4cbfab",
+    "eb46d3a384079265",
+    "cc53eeaf4c114f9d",
+    "8aa9a1c649ff4484",
+    "cf5b33c146439ea4",
+    "5e3053605f00ed0a",
+    "9fc5edffd3042859",
+    "75083ed01e234197",
+    "b2b53347035a5881",
+    "22198d5d9a1abd79",
+    "f5bbf688dbe8e54f",
+    "2259d481ad687df3",
+    "8af8a365a0ed0ad1",
+    "e9478f0ea52f0900",
+    "8441813dcf476d8f",
+    "b97126853ac8663e",
+    "6cffc64671d1c0d4",
+    "790c13a01b3554fc",
+    "0315fc198043a0d7",
+    "3fcc6f881804b73e",
+    "7cd06689429dc603",
+    "a72922c2812acecb",
+    "86f668ece17d631e",
+    "20813584274958ac",
+    "66f6e1b2abf82204",
+    "7b34010e4f54d82f",
+    "e4e6c6f775d7ed25",
+    "69e95920d12b84b6",
+    "42b5ee9f8a172541",
+    "8f65a61dbb70610e",
+    "e7067f253f65148f",
+    "2251042f91d1d1b0",
+    "101a4ade69e5b08b",
+    "c65885a78aa4bfb2",
+    "efef830f782c045c",
+    "0028518c12b0f251",
+    "f98457d4dd6fc248",
+    "4254dd1210293440",
+    "ac17d44ac16f1dee",
+    "6091a540d72a857e",
+    "281481e0d480bae2",
+    "c12fcd477edae4e1",
+    "5f24c65fcce3c3bc",
+    "f2f698f125027487",
+    "a30139576df30194",
+    "625594eaf142ee2b",
+    "75920e4b0fb689cf",
+    "3b7b21d354de8d8c",
+    "2589903de0387b40",
+    "17bc5aac393209d0",
+    "080e7f1c5a6092af",
+    "991dc7eba726d5e9",
+    "8e3d3ee49042a5e8",
+    "6339160e8609629a",
+    "a53b2ae7d1a1341b",
+    "7f5418c6ba3b8e1f",
+    "b47c1ee37bd2e11d",
+    "d50d3c40f7f4b8c5",
+    "939c84c02d22b5fe",
+    "a6785a7494eebff9",
+    "64447712b6f38381",
+    "1c828243224dd5ee",
+    "b8bf850828722e2d",
+    "31e0b0da3bf18a00",
+    "fa02ba8b6ba1e7f1",
+    "7e6d08978ffe2b9e",
+    "9143ede17978cdef",
+    "36dd89fe7fea0d61",
+    "ca2cdd45cbf0f4bb",
+    "6fdda2420ba2a9b7",
+    "d690d7eab889b446",
+    "0371fe00288c6d99",
+    "a6ebe34ed8079207",
+    "8628e028ed5dd356",
+    "5c17ecff3207d8c2",
+    "382e77ff0c74abcd",
+    "382834268e9c8e22",
+    "6cf1610a7c80c308",
+    "248a9157330433c1",
+    "cc8caa0371fae28c",
+    "08090f755d6ba0cd",
+    "e3be4a4da897dcf6",
+    "5153993b893b7cae",
+    "cec64839aab354b6",
+    "76f2a0aec4930dcd",
+    "b89c9ab88d98f589",
+    "69ae624933b63fd4",
+    "f43b4651a4a80e0d",
+    "ec62de5e964a908b",
+    "3bbead4e182ff7a0",
+    "a27493e74555a326",
+    "858f59a5e965626e",
+    "f841839fef02fe6e",
+    "b6c60304d9cefc73",
+    "ea4bb67b216b6ef6",
+    "b0700dd5c34e50d9",
+    "bfa445d941adbf48",
+    "602687b02fc11e9d",
+    "34440d2d65420c6d",
+    "2f4cee71816c744c",
+    "f54cf2117a25b25c",
+    "1b68f830c225dc0a",
+    "5413526b2dc5e531",
+    "d4176572af1429ab",
+    "612dd20844320d52",
+    "cf18902f05a4b9f8",
+    "8bcb4eb1f2970f36",
+    "37981ea29ede7251",
+    "71473f58c3bbced2",
+    "d2f1906290081878",
+    "bbbbaf86ccf281af",
+    "aef1e1dc388b79b5",
+    "adc82f9050fd111a",
+    "7283c836e6f8a6cb",
+    "89b1741f1a50e2e2",
+    "19de48481fea812f",
+    "d45bc83027469f6c",
+    "422888436754f14c",
+    "408e1c3b264ac37d",
+    "2453a55b37455caf",
+    "86f15fa2ddcfbb7d",
+    "f7436317327b4ca4",
+    "0698f536fb89df82",
+    "c046befb0930c7f1",
+    "8b78d87deacadc82",
+    "602003ee2122cfbb",
+    "fcb8e8827a1f20d0",
+    "9a9ea3c117b925dd",
+    "65466178119005b0",
+    "c3ef7aeba273d82c",
+    "aab029479a454560",
+    "f78b8f2f46e7e01f",
+    "8235c56af65e39c8",
+    "78b5ae7fff53845d",
+    "6bbba7815c26bfe9",
+    "0ef3a64abdf3b36e",
+    "7a885285640feeb2",
+    "2fb48fa540f114ec",
+    "d0686a62a17a5bc1",
+    "9021d1460cf591ee",
+    "d584e5ffa7b83705",
+    "1809e7600e107f5c",
+    "0f6e56070b014f76",
+    "6ca0c82c51c82ca8",
+    "3a524a6bac65d27b",
+    "85bdf8bc364f53c8",
+    "ba4400513dc6515a",
+    "fae9d2b91ad4a00d",
+    "fd34617602c0b672",
+    "e21d9ce93815dbaa",
+    "20a6cb32c6e6d588",
+    "b9183f0ae89a9bc3",
+    "fb94c7ca4ad8244d",
+    "24cf5217e79098a8",
+    "4a0b62f9ad0af41a",
+    "a9f1182b85dc2ede",
+    "5ccc2875abebd1e2",
+    "e8457d42ed25b3b2",
+    "727c93bcab7fcd94",
+    "68e157ea5c062d43",
+    "424772c146216fc3",
+    "99985e4ad6f0028f",
+    "75cb3c3967f9b121",
+    "d518a0585bb93d47",
+    "618aa6abdd9098bf",
+    "0f32236f6a4036b7",
+    "c8ffb1c2f5627037",
+    "b0f2e5888b41cef9",
+    "247a122c80906ab0",
+    "c84552e8d46672b3",
+    "e0f88f59bfa5157c",
+    "23180a6ca8911620",
+    "9e76bbcd0c0be97c",
+    "d058d8d13d6c178a",
+    "6459914d28eefd20",
+    "13be8c7c1338a480",
+    "3dd971c98a7c771a",
+    "3711bc05c2081bc0",
+    "37a3e3faa98ed4a4",
+    "f2a69aee472f5020",
+    "68a064ba09763289",
+    "233cca6add8dc491",
+    "56382e23c6392fff",
+    "38bf3bc361419ee9",
+    "1487bd4b0a172309",
+    "588c158b2c10df54",
+    "19060bcc63c728be",
+    "11b927aac4d8b52a",
+    "0cb686143bb25f0b",
+    "3a5111ee0a0bb67c",
+    "d0b6c8d48af99ab9",
+    "fd42a7e0d80eab7f",
+    "1e3071a2c102ca36",
+    "88085abd8bc22e60",
+    "576380a9b1c4f084",
+    "184484ef1cfbb629",
+    "e269e49dbb10f047",
+    "4a5e2dfe1a3bd142",
+    "b21cf1c0ed233686",
+    "65c85c83162b817c",
+    "a92f362beeacc57a",
+    "19fbbf4c3a35be37",
+    "2e0972f166cec8fa",
+    "9601e909ec2d3550",
+    "1e01d827d64fc8c4",
+    "c48b276807721f35",
+    "0d9da4c4a23d3d2e",
+    "960653e168d2f9f6",
+    "66b7f8fbf5b4dd34",
+    "f12b47e56f13c20e",
+    "747ad7b731eca6b3",
+    "0186fc23396cbea9",
+    "12b6c43648e081f3",
+    "72d846076d52fe13",
+    "ba5a1f8e91497542",
+    "1e81cebfca77dc19",
+    "4ded005cf36c1013",
+    "725426c996baf5ed",
+    "20a303d35207feda",
+    "d5624e5ac871732b",
+    "a1793b1827fda427",
+    "2914f9458a901d2d",
+    "89fe714544ea2728",
+    "3882d46689757070",
+    "e8df7a2510970fb5",
+    "ff13078b7d6d9223",
+    "9adee742143d0c73",
+    "d016f443dbe336cf",
+    "2c8ebc28e28e6174",
+    "2c8bc81e7540e1cf",
+    "5cbbc5cf125a012a",
+    "c45a5e6177217993",
+    "47a02929306cf547",
+    "c97484248e85dcdc",
+    "a61ba115f4f04749",
+    "1671e0e375589b28",
+    "e6288246176b5d5b",
+    "15e0d46eeb05a902",
+    "a6071776bfd2f155",
+    "ad68fc36d45a7f24",
+    "4beb2bb26c996371",
+    "77256f8e1cd94eb0",
+    "3ea87d8413dc0e5d",
+    "c556df00a347be12",
+    "5b4aa2c2bb831c34",
+    "c4f257be8ed20578",
+    "818f9b605f41865e",
+    "5b08243a222277ea",
+    "47a50409193c0054",
+    "e1bcc147a06b1524",
+    "dcf52e387a111ba1",
+    "35dd8f7ecab60715",
+    "0531e8b3e1b7967a",
+    "8c8e900e12fb072f",
+    "7057697e56f71a90",
+    "bd804d111fb25ae5",
+    "a58b6f5378e16b03",
+    "caec0146c7fd58ed",
+    "7f46efa791b6eb3e",
+    "7dd9f545ced10c06",
+    "daaa51f2986e9a31",
+    "47e92b2015192966",
+    "00b760945d8319ea",
+    "3e69d2a6f4545a08",
+    "6969f4474a7ba5ee",
+    "c5df9a158572cbd0",
+    "ca6bde6a4e408a10",
+    "fe013af8575497fc",
+    "7f8b97fe38ed1d87",
+    "a4406603d9d36da9",
+    "fa8f30f035e1c2d8",
+    "9a7654690f91f2ff",
+    "9882c748aee071d2",
+    "35add7cd23e93ef0",
+    "0d44c6e2c02b2c28",
+    "2c3d8df3fc927aff",
+    "2565a91f2af2d2e9",
+    "650c6c95976760dc",
+    "a85a7fb2754c1b90",
+    "a948fbe747930161",
+    "fee4a23258cefe2e",
+    "6b3419798a9efc0e",
+    "d83f2b233cf09a1c",
+    "2682115aefc84485",
+    "7df93924649dc9a8",
+    "4c041cc7a2e4923e",
+    "e3a8c33a861989cf",
+    "ce95fbe985d76ef3",
+    "5b1f6d410929e920",
+    "0c2c47e8c018f8fc",
+    "53d16ba35dc1a32d",
+    "c6622b9ed8dfdd95",
+    "f2710ace70d06b24",
+    "e69393898e2c7868",
+    "3269686e7aa587ca",
+    "69d85fe7d06f6457",
+    "f5b83b4802154ad9",
+    "c888b1f3382d88cf",
+    "86fe7373a9dc5916",
+    "9180abe1e37ad0eb",
+    "2083045d1c416252",
+    "933a3cb1acecb25e",
+    "816f82e4c61e86cd",
+    "969ce33845635412",
+    "4cdde072c9d9ed63"
+  ],
+  "rounds": 4,
+  "lastHeartbeat": "2026-12-22T09:37:02.688Z",
+  "closed": "2026-12-22T09:47:57.235Z"
+}

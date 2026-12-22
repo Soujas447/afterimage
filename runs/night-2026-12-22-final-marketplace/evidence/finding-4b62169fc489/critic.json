@@ -1,0 +1,139 @@
+{
+  "reviews": [
+    {
+      "commit": "f3e2bd22d42abfd2f33a42dfbfec375cdfb629cb",
+      "at": "2026-12-22T04:41:42.489Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_62b0ee9dc29fb083",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "The repair saves the auction ID before charging, so a crash after the effect avoids a repeated charge—but that key also treats every later sale for the same auction as already handled. These histories test that assumption, along with whether the handler relies on `sale.created` arriving only after the auction is closed and whether an earlier event can consume the key before the charge.\n\n[{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests the assumption that one auction ID can identify only one sale: replaying the sale event after the normal sale should be suppressed, but a repeated legitimate sale for that auction may be skipped too.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"auction-sold-3:sale.created\",\"afterEventId\":\"auction-sold-3:sale.created\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a crash after the charge but before later work leaves the auction key saved and suppresses the redelivery without charging twice.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"auction-sold-3:sale.created\",\"effectIndex\":1}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a crash after the handler finishes but before acknowledgement leaves the saved auction key in place for redelivery.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"auction-sold-3:sale.created\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests the assumption that the sale event is processed after auction closure: delaying it until after the normal sale delivery should expose whether the auction key suppresses the later delivery.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-3:sale.created\",\"afterEventId\":\"auction-sold-3:sale.created\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether redelivering the sale before the auction closes charges it once and then suppresses the sale event published by closure.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"auction-sold-3:sale.created\",\"beforeEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether a sale delivered before closure consumes the auction key, causing the closure-published sale to be skipped after the first charge.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"auction-sold-3:sale.created\",\"beforeEventId\":\"auction-sold-3\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-3:sale.created\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether two bid changes before closure alter the eventual sale while the once-only key remains scoped to the auction rather than to a sale event.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"auction-sold-2\",\"afterEventId\":\"auction-sold-3\"}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests whether closure can be retried after its published sale is processed and still preserve one charge under the auction-scoped key.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"auction-sold-3\"},{\"type\":\"duplicate\",\"eventId\":\"auction-sold-3:sale.created\",\"afterEventId\":\"auction-sold-3\"}]}]",
+        "usage": {
+          "inputTokens": 27006,
+          "outputTokens": 791,
+          "estimatedUsdMicros": 1237,
+          "subscriptionCoveredUsdMicros": 1237
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that one auction ID can identify only one sale: replaying the sale event after the normal sale should be suppressed, but a repeated legitimate sale for that auction may be skipped too.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-3:sale.created",
+              "afterEventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a crash after the charge but before later work leaves the auction key saved and suppresses the redelivery without charging twice.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "auction-sold-3:sale.created",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a crash after the handler finishes but before acknowledgement leaves the saved auction key in place for redelivery.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that the sale event is processed after auction closure: delaying it until after the normal sale delivery should expose whether the auction key suppresses the later delivery.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-3:sale.created",
+              "afterEventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether redelivering the sale before the auction closes charges it once and then suppresses the sale event published by closure.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "auction-sold-3:sale.created",
+              "beforeEventId": "auction-sold-3"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether a sale delivered before closure consumes the auction key, causing the closure-published sale to be skipped after the first charge.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "auction-sold-3:sale.created",
+              "beforeEventId": "auction-sold-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-3:sale.created",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether two bid changes before closure alter the eventual sale while the once-only key remains scoped to the auction rather than to a sale event.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-2",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests whether closure can be retried after its published sale is processed and still preserve one charge under the auction-scoped key.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "auction-sold-3:sale.created",
+              "afterEventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

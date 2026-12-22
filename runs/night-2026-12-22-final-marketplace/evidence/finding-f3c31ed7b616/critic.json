@@ -1,0 +1,145 @@
+{
+  "reviews": [
+    {
+      "commit": "9fbd9363b77d3d469d8a294834394e7cfc13514d",
+      "at": "2026-12-22T06:09:42.906Z",
+      "status": "passed",
+      "summary": "8 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_b80271d150fa985d",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests the assumption that the card exists before redemption: delivering redemption before purchase drops it, and the later activation can leave the card active.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"gift-card-redeemed-2\",\"beforeEventId\":\"gift-card-redeemed-0\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests the assumption that purchase is delivered before redemption: delaying purchase until after redemption drops redemption, so activation may leave the card active.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether replaying a purchase after redemption can overwrite the terminal state; the purchase handler should preserve the existing card.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether a completed redemption survives redelivery after acknowledgment; redemption should be idempotent once terminal.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether delayed activation after redemption can change the terminal state; this directly exercises the repair's terminal-state guard.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests the combined assumption that purchase precedes redemption and that a replayed activation cannot undo redemption.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"},{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether the terminal guard still holds when activation is delivered before purchase and replayed after redemption.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"gift-card-redeemed-1\",\"beforeEventId\":\"gift-card-redeemed-0\"},{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether redemption remains terminal when purchase is delayed and activation is replayed after the delayed purchase.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"},{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-0\"}]}]",
+        "usage": {
+          "inputTokens": 25176,
+          "outputTokens": 1184,
+          "estimatedUsdMicros": 1253,
+          "subscriptionCoveredUsdMicros": 1253
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests the assumption that the card exists before redemption: delivering redemption before purchase drops it, and the later activation can leave the card active.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "gift-card-redeemed-2",
+              "beforeEventId": "gift-card-redeemed-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests the assumption that purchase is delivered before redemption: delaying purchase until after redemption drops redemption, so activation may leave the card active.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether replaying a purchase after redemption can overwrite the terminal state; the purchase handler should preserve the existing card.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether a completed redemption survives redelivery after acknowledgment; redemption should be idempotent once terminal.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether delayed activation after redemption can change the terminal state; this directly exercises the repair's terminal-state guard.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests the combined assumption that purchase precedes redemption and that a replayed activation cannot undo redemption.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether the terminal guard still holds when activation is delivered before purchase and replayed after redemption.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "gift-card-redeemed-1",
+              "beforeEventId": "gift-card-redeemed-0"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether redemption remains terminal when purchase is delayed and activation is replayed after the delayed purchase.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

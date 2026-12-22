@@ -1,0 +1,215 @@
+{
+  "id": "finding-3642a30ae9bf",
+  "verdict": "confirmed",
+  "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.updated.",
+  "invariantId": "final:product:deleted",
+  "minimal": {
+    "id": "exp-d15ea4b69d5e",
+    "scenarioId": "product-withdrawn",
+    "hypothesis": "If product.updated is delayed until after product.deleted, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-product-withdrawn-1",
+        "afterEventId": "evt-product-withdrawn-2"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "deleted",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "name": "Team plan (old)",
+            "description": null,
+            "image": null,
+            "metadata": {}
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "final:product:deleted",
+        "deliverySeq": 2,
+        "explanation": "product prod_1 left terminal state deleted for active on event evt-product-withdrawn-1"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "a33db442cb3ee7bd99c8636bedc7d87443f078abf013981149ef3870d878a178"
+  },
+  "history": {
+    "scenarioId": "product-withdrawn",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-product-withdrawn-1",
+        "afterEventId": "evt-product-withdrawn-2"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "evt-product-withdrawn-0",
+          "type": "product.created",
+          "source": "stripe",
+          "correlationId": "product-withdrawn",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "id": "prod_1",
+            "active": true,
+            "name": "Team plan",
+            "description": null,
+            "images": [],
+            "metadata": {}
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": null,
+            "to": "active",
+            "eventId": "evt-product-withdrawn-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "evt-product-withdrawn-2",
+          "type": "product.deleted",
+          "source": "stripe",
+          "correlationId": "product-withdrawn",
+          "causationIds": [
+            "evt-product-withdrawn-1"
+          ],
+          "occurredAt": 2000,
+          "payload": {
+            "id": "prod_1",
+            "active": true,
+            "name": "Team plan (old)",
+            "description": null,
+            "images": [],
+            "metadata": {}
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": "active",
+            "to": "deleted",
+            "eventId": "evt-product-withdrawn-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "evt-product-withdrawn-1",
+          "type": "product.updated",
+          "source": "stripe",
+          "correlationId": "product-withdrawn",
+          "causationIds": [
+            "evt-product-withdrawn-0"
+          ],
+          "occurredAt": 1000,
+          "payload": {
+            "id": "prod_1",
+            "active": true,
+            "name": "Team plan (old)",
+            "description": null,
+            "images": [],
+            "metadata": {}
+          }
+        },
+        "attempt": 1,
+        "cause": "delay",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": "deleted",
+            "to": "active",
+            "eventId": "evt-product-withdrawn-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "name": "Team plan (old)",
+            "description": null,
+            "image": null,
+            "metadata": {}
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-d4be88a5205b",
+    "exp-c1057cf3d496",
+    "exp-cec2366e1bee",
+    "exp-555a039e77f8",
+    "exp-4b32207be47f",
+    "exp-d725921c7915",
+    "exp-2eb9a90350f9",
+    "exp-f3194a12c593",
+    "exp-011eb36c045f",
+    "exp-9cb6a768bf4f",
+    "exp-c2d7e6623f12",
+    "exp-8cc73c68b6af",
+    "exp-62bdd19a71c1",
+    "exp-da89355ad27f",
+    "exp-05c9e726f9b0",
+    "exp-25b5646d7e4c",
+    "exp-d752dc07ad52",
+    "exp-5719de17313c",
+    "exp-ae8534476d87",
+    "exp-1a9c25194825"
+  ],
+  "refs": []
+}

@@ -1,0 +1,212 @@
+{
+  "id": "finding-7a3b0c786f92",
+  "verdict": "confirmed",
+  "title": "Once a booking reaches \"expired\" it never changes state. Broken on booking while handling booking.paid.",
+  "invariantId": "terminal-state:booking:expired",
+  "minimal": {
+    "id": "exp-dabafc4b21dc",
+    "scenarioId": "booking-paid",
+    "hypothesis": "If events arrive in the legal order booking.requested, booking.expired, booking.paid, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [],
+    "expected": {
+      "entities": [
+        {
+          "kind": "booking",
+          "id": "b-1",
+          "state": "confirmed",
+          "fields": {
+            "listingId": "l-9"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "mail.send",
+          "key": "b-1",
+          "eventId": "booking-paid-1"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "booking",
+          "id": "b-1",
+          "state": "confirmed",
+          "fields": {
+            "listingId": "l-9"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "mail.send",
+          "key": "b-1",
+          "eventId": "booking-paid-1"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:booking:expired",
+        "deliverySeq": 2,
+        "explanation": "booking b-1 left terminal state expired for confirmed on event booking-paid-1"
+      }
+    ],
+    "diverged": false,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "6c6176e1cb3a10367b3d95f828f3590853dc8da2f4cd05d82621bcffe808a935"
+  },
+  "history": {
+    "scenarioId": "booking-paid",
+    "perturbations": [],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "booking-paid-0",
+          "type": "booking.requested",
+          "source": "outside",
+          "correlationId": "booking-paid",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "bookingId": "b-1",
+            "listingId": "l-9"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "booking",
+            "entityId": "b-1",
+            "from": null,
+            "to": "held",
+            "eventId": "booking-paid-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "booking-paid-2",
+          "type": "booking.expired",
+          "source": "outside",
+          "correlationId": "booking-paid",
+          "causationIds": [
+            "booking-paid-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "bookingId": "b-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "booking",
+            "entityId": "b-1",
+            "from": "held",
+            "to": "expired",
+            "eventId": "booking-paid-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "booking-paid-1",
+          "type": "booking.paid",
+          "source": "outside",
+          "correlationId": "booking-paid",
+          "causationIds": [
+            "booking-paid-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "bookingId": "b-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "booking",
+            "entityId": "b-1",
+            "from": "expired",
+            "to": "confirmed",
+            "eventId": "booking-paid-1",
+            "seq": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "mail.send",
+            "key": "b-1",
+            "eventId": "booking-paid-1"
+          }
+        ]
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "booking",
+          "id": "b-1",
+          "state": "confirmed",
+          "fields": {
+            "listingId": "l-9"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "mail.send",
+          "key": "b-1",
+          "eventId": "booking-paid-1"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-f228e9ace644",
+    "exp-c866ca03a604",
+    "exp-5149c382b9e2",
+    "exp-18406f01ae02",
+    "exp-260c93d92c3c",
+    "exp-fa86899f6a09",
+    "exp-57a95b77eff6",
+    "exp-220c7421c05c",
+    "exp-d5246b2982f1",
+    "exp-e473691ade05"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 12,
+      "endLine": 12,
+      "excerpt": "export const TERMINAL_BOOKING_STATES: readonly string[] = [\"expired\", \"cancelled\"];"
+    },
+    {
+      "file": "src/handlers/bookings.ts",
+      "line": 27,
+      "endLine": 27,
+      "excerpt": "    if (!booking || TERMINAL_BOOKING_STATES.includes(booking.status)) return;"
+    }
+  ]
+}

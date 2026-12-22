@@ -1,0 +1,264 @@
+{
+  "id": "finding-7a7e29b49f93",
+  "verdict": "confirmed",
+  "title": "Only one shipping label is bought for a return. Broken on carrier.buyLabel while handling return.requested.",
+  "invariantId": "once:carrier.buyLabel",
+  "minimal": {
+    "id": "exp-addbb0059b8a",
+    "scenarioId": "return-refunded",
+    "hypothesis": "If the return.requested handler crashes right after outside effect 1, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "return-refunded-0",
+        "effectIndex": 1
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "itemReturn",
+          "id": "r-1",
+          "state": "received",
+          "fields": {
+            "amount": 4500
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-1"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "itemReturn",
+          "id": "r-1",
+          "state": "received",
+          "fields": {
+            "amount": 4500
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-1"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "once:carrier.buyLabel",
+        "deliverySeq": 1,
+        "explanation": "effect carrier.buyLabel with key r-1 happened 2 times, by event return-refunded-0"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "fcf39ffac56be1d1eb9b893ddf9fd50289f6810020c99ddb4fabd91d85fbd88c"
+  },
+  "history": {
+    "scenarioId": "return-refunded",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "return-refunded-0",
+        "effectIndex": 1
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "return-refunded-0",
+          "type": "return.requested",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "returnId": "r-1",
+            "amount": 4500
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": false,
+        "error": "simulated crash after an outside effect",
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "carrier.buyLabel",
+            "key": "r-1",
+            "eventId": "return-refunded-0"
+          }
+        ]
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "return-refunded-0",
+          "type": "return.requested",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "returnId": "r-1",
+            "amount": 4500
+          }
+        },
+        "attempt": 2,
+        "cause": "redelivery",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "itemReturn",
+            "entityId": "r-1",
+            "from": null,
+            "to": "requested",
+            "eventId": "return-refunded-0",
+            "seq": 1
+          }
+        ],
+        "effects": [
+          {
+            "kind": "carrier.buyLabel",
+            "key": "r-1",
+            "eventId": "return-refunded-0"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "return-refunded-1",
+          "type": "return.received",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [
+            "return-refunded-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "returnId": "r-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "itemReturn",
+            "entityId": "r-1",
+            "from": "requested",
+            "to": "received",
+            "eventId": "return-refunded-1",
+            "seq": 2
+          }
+        ],
+        "effects": [
+          {
+            "kind": "card.refund",
+            "key": "r-1",
+            "eventId": "return-refunded-1"
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "return-refunded-2",
+          "type": "return.waived",
+          "source": "outside",
+          "correlationId": "return-refunded",
+          "causationIds": [
+            "return-refunded-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "returnId": "r-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "itemReturn",
+          "id": "r-1",
+          "state": "received",
+          "fields": {
+            "amount": 4500
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "carrier.buyLabel",
+          "key": "r-1",
+          "eventId": "return-refunded-0"
+        },
+        {
+          "kind": "card.refund",
+          "key": "r-1",
+          "eventId": "return-refunded-1"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-81af4b90e584",
+    "exp-1778e26ed709",
+    "exp-d3ad73e0196d",
+    "exp-600395792643",
+    "exp-4af5846a264e",
+    "exp-5d64841b1c73",
+    "exp-32b8c39b1c99",
+    "exp-9c7a45194d1e",
+    "exp-0f1309fc7dd6",
+    "exp-ac369041ee9a",
+    "exp-75b8f8a78d6f",
+    "exp-616cce9ca27f",
+    "exp-376441f99eac",
+    "exp-31fc85dc90a8"
+  ],
+  "refs": []
+}
