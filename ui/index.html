@@ -4,25 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AFTERIMAGE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='16' r='8' fill='none' stroke='%236ee7f2' stroke-width='3'/%3E%3Ccircle cx='19' cy='16' r='8' fill='none' stroke='%23f472d0' stroke-width='3' opacity='.7'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
+  <svg class="sprite" width="0" height="0" aria-hidden="true">
+    <defs>
+      <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6ee7f2"/>
+        <stop offset="0.55" stop-color="#a78bfa"/>
+        <stop offset="1" stop-color="#f472d0"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+    <symbol id="i-crew" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 10.5 10 7.5M14 7.5l3 3M17 13.5 14 16.5M10 16.5 7 13.5"/></symbol>
+    <symbol id="i-investigations" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-histories" viewBox="0 0 24 24"><path d="M3 6h18M3 18h18"/><circle cx="7" cy="6" r="1.8"/><circle cx="16" cy="18" r="1.8"/><path d="M7 7.8 16 16.2"/></symbol>
+    <symbol id="i-experiments" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-repairs" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2z"/><path d="m3 21 4-4"/></symbol>
+    <symbol id="i-overnight" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  </svg>
   <div id="chain-alert" class="chain-alert" role="alert" hidden></div>
   <div class="shell">
     <nav class="nav" aria-label="Screens">
-      <p class="brand">AFTERIMAGE</p>
+      <div class="brand-row">
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="13" cy="16" r="8.5" fill="none" stroke="#6ee7f2" stroke-width="2.2"/>
+          <circle cx="19" cy="16" r="8.5" fill="none" stroke="#f472d0" stroke-width="2.2" opacity="0.7"/>
+          <circle cx="16" cy="16" r="2.6" fill="url(#aurora)"/>
+        </svg>
+        <p class="brand">AFTERIMAGE</p>
+      </div>
       <p class="brand-line">Find the bugs that rewrite history</p>
       <ul>
-        <li><a href="#/overview">Overview</a></li>
-        <li><a href="#/crew">Crew</a></li>
-        <li><a href="#/investigations">Investigations</a></li>
-        <li><a href="#/histories">Histories</a></li>
-        <li><a href="#/experiments">Experiments</a></li>
-        <li><a href="#/repairs">Repairs</a></li>
-        <li><a href="#/overnight">Overnight</a></li>
-        <li><a href="#/report">Report</a></li>
-        <li><a href="#/settings">Settings</a></li>
+        <li><a href="#/overview"><svg width="17" height="17" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a></li>
+        <li><a href="#/crew"><svg width="17" height="17" aria-hidden="true"><use href="#i-crew"/></svg>Crew</a></li>
+        <li><a href="#/investigations"><svg width="17" height="17" aria-hidden="true"><use href="#i-investigations"/></svg>Investigations</a></li>
+        <li><a href="#/histories"><svg width="17" height="17" aria-hidden="true"><use href="#i-histories"/></svg>Histories</a></li>
+        <li><a href="#/experiments"><svg width="17" height="17" aria-hidden="true"><use href="#i-experiments"/></svg>Experiments</a></li>
+        <li><a href="#/repairs"><svg width="17" height="17" aria-hidden="true"><use href="#i-repairs"/></svg>Repairs</a></li>
+        <li><a href="#/overnight"><svg width="17" height="17" aria-hidden="true"><use href="#i-overnight"/></svg>Overnight</a></li>
+        <li><a href="#/report"><svg width="17" height="17" aria-hidden="true"><use href="#i-report"/></svg>Report</a></li>
+        <li><a href="#/settings"><svg width="17" height="17" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
       </ul>
       <p id="run-line" class="run-line mono"></p>
     </nav>

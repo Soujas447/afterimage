@@ -421,6 +421,7 @@ async function show() {
   } catch (error) {
     target.replaceChildren(h("h1", null, "Could not read the run"), empty(error instanceof Error ? error.message : String(error)));
   }
+  globalThis.scrollTo(0, 0);
   target.focus({ preventScroll: true });
 }
 
