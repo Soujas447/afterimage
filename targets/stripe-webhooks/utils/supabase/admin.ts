@@ -40,6 +40,9 @@ const upsertPriceRecord = async (
   retryCount = 0,
   maxRetries = 3
 ) => {
+  const latestPrice = await stripe.prices.retrieve(price.id);
+  if ("deleted" in latestPrice && latestPrice.deleted) return;
+
   const priceData: Price = {
     id: price.id,
     product_id: typeof price.product === 'string' ? price.product : '',
