@@ -26,8 +26,8 @@ export function registerAuctions({ bus, store, gateways }: Market): void {
   });
 
   bus.on("sale.created", (event) => {
-    if (store.handled.has(event.id)) return;
+    if (store.handled.has(event.payload.auctionId)) return;
+    store.handled.add(event.payload.auctionId);
     gateways.card.charge(event.payload.auctionId, event.payload.amount);
-    store.handled.add(event.id);
   });
 }
