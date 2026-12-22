@@ -41,9 +41,16 @@ export async function POST(req: Request) {
     try {
       switch (event.type) {
         case 'product.created':
-        case 'product.updated':
-          await upsertProductRecord(event.data.object as Stripe.Product);
+        case 'product.updated': {
+          const product = event.data.object as Stripe.Product;
+          const latestProduct = await stripe.products.retrieve(product.id);
+          if ('deleted' in latestProduct && latestProduct.deleted) {
+            await deleteProductRecord(product);
+          } else {
+            await upsertProductRecord(latestProduct as Stripe.Product);
+          }
           break;
+        }
         case 'price.created':
         case 'price.updated':
           await upsertPriceRecord(event.data.object as Stripe.Price);
