@@ -3,8 +3,8 @@ import type { Market } from "../app.ts";
 export function registerReturns({ bus, store, gateways }: Market): void {
   bus.on("return.requested", ({ payload }) => {
     if (store.itemReturns.get(payload.returnId)) return;
-    gateways.carrier.buyLabel(payload.returnId);
     store.itemReturns.save({ id: payload.returnId, amount: payload.amount, status: "requested" });
+    gateways.carrier.buyLabel(payload.returnId);
   });
 
   /** The parcel came back: refund the buyer. */
