@@ -1,0 +1,125 @@
+{
+  "reviews": [
+    {
+      "commit": "28056f1d5daa23a0423635dbceeed1c0e374df7d",
+      "at": "2026-12-22T17:12:13.524Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_61bd5536b0c7d864",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests the assumption that purchase is delivered before redemption: redemption is ignored without a stored card, so the later purchase can leave it inactive.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether activation must be processed after purchase: activation and redemption can both be ignored before the delayed purchase creates the card.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"},{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-2\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests the ordering assumption by delivering redemption before purchase, causing redemption to find no card and the later purchase to leave it inactive.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"gift-card-redeemed-2\",\"beforeEventId\":\"gift-card-redeemed-0\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether both activation and redemption require an existing purchase: both can arrive first and be ignored before purchase leaves the card inactive.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"gift-card-redeemed-1\",\"beforeEventId\":\"gift-card-redeemed-0\"},{\"type\":\"reorder\",\"eventId\":\"gift-card-redeemed-2\",\"beforeEventId\":\"gift-card-redeemed-0\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether a duplicate early redemption is remembered: redemption before purchase and its duplicate can both be ignored, leaving the later-created card inactive.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"gift-card-redeemed-2\",\"beforeEventId\":\"gift-card-redeemed-0\"},{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-2\",\"afterEventId\":\"gift-card-redeemed-0\"}]},{\"scenarioId\":\"gift-card-redeemed\",\"reason\":\"Tests whether delayed purchase can overwrite the intended lifecycle: activation and redemption arrive before the card exists, and purchase arrives last with inactive status.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"gift-card-redeemed-0\",\"afterEventId\":\"gift-card-redeemed-2\"},{\"type\":\"duplicate\",\"eventId\":\"gift-card-redeemed-1\",\"afterEventId\":\"gift-card-redeemed-2\"}]}]",
+        "usage": {
+          "inputTokens": 41826,
+          "outputTokens": 1271,
+          "estimatedUsdMicros": 1709,
+          "subscriptionCoveredUsdMicros": 1709
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests the assumption that purchase is delivered before redemption: redemption is ignored without a stored card, so the later purchase can leave it inactive.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether activation must be processed after purchase: activation and redemption can both be ignored before the delayed purchase creates the card.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests the ordering assumption by delivering redemption before purchase, causing redemption to find no card and the later purchase to leave it inactive.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "gift-card-redeemed-2",
+              "beforeEventId": "gift-card-redeemed-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether both activation and redemption require an existing purchase: both can arrive first and be ignored before purchase leaves the card inactive.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "gift-card-redeemed-1",
+              "beforeEventId": "gift-card-redeemed-0"
+            },
+            {
+              "type": "reorder",
+              "eventId": "gift-card-redeemed-2",
+              "beforeEventId": "gift-card-redeemed-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether a duplicate early redemption is remembered: redemption before purchase and its duplicate can both be ignored, leaving the later-created card inactive.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "gift-card-redeemed-2",
+              "beforeEventId": "gift-card-redeemed-0"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-2",
+              "afterEventId": "gift-card-redeemed-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "gift-card-redeemed",
+          "reason": "Tests whether delayed purchase can overwrite the intended lifecycle: activation and redemption arrive before the card exists, and purchase arrives last with inactive status.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "gift-card-redeemed-0",
+              "afterEventId": "gift-card-redeemed-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "gift-card-redeemed-1",
+              "afterEventId": "gift-card-redeemed-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

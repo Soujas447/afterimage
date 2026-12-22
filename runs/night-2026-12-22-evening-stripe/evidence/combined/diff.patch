@@ -1,0 +1,40 @@
+diff --git a/targets/stripe-webhooks/app/api/webhooks/route.test.ts b/targets/stripe-webhooks/app/api/webhooks/route.test.ts
+new file mode 100644
+index 0000000..778be98
+--- /dev/null
++++ b/targets/stripe-webhooks/app/api/webhooks/route.test.ts
+@@ -0,0 +1,14 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { BillingWorld } from "../../../afterimage.fakes.ts";
++
++test("a delayed product creation cannot restore a deleted product", async () => {
++  const world = new BillingWorld();
++  const product = { id: "prod_1", active: true, name: "Team plan", images: [], metadata: {} };
++
++  await world.deliver("product.deleted", product, 2);
++  await world.deliver("product.created", product, 0);
++
++  assert.deepEqual(world.rows("products"), []);
++  assert.deepEqual(world.deleted("products"), ["prod_1"]);
++});
+diff --git a/targets/stripe-webhooks/app/api/webhooks/route.ts b/targets/stripe-webhooks/app/api/webhooks/route.ts
+index 8371d42..6795ac8 100644
+--- a/targets/stripe-webhooks/app/api/webhooks/route.ts
++++ b/targets/stripe-webhooks/app/api/webhooks/route.ts
+@@ -41,9 +41,13 @@ export async function POST(req: Request) {
+     try {
+       switch (event.type) {
+         case 'product.created':
+-        case 'product.updated':
+-          await upsertProductRecord(event.data.object as Stripe.Product);
++        case 'product.updated': {
++          const product = await stripe.products.retrieve(
++            (event.data.object as Stripe.Product).id
++          );
++          if (!('deleted' in product)) await upsertProductRecord(product);
+           break;
++        }
+         case 'price.created':
+         case 'price.updated':
+           await upsertPriceRecord(event.data.object as Stripe.Price);

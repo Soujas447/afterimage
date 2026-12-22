@@ -1,0 +1,137 @@
+{
+  "reviews": [
+    {
+      "commit": "b9b5f9d0b5b7e650ccf43d8f42658b491f6be4d8",
+      "at": "2026-12-22T16:54:24.683Z",
+      "status": "passed",
+      "summary": "7 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_11302c9c9945f429",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the assumption that the account-existence event is delivered before the unlock; reordering the purchase after it may cause the unlock to be ignored permanently.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"reward-unlocked-0\",\"beforeEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the assumption that the handled key is saved before the outside effect; a crash after issuing but before acknowledgement may leave the marker and suppress the retry, or expose duplicate issuance if the marker was not persisted.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"reward-unlocked-1\",\"effectIndex\":1}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether the reward-id-only key incorrectly treats rewards belonging to different accounts as the same voucher; an unlock for a second account may be suppressed.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-0\",\"afterEventId\":\"reward-unlocked-0\"},{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether the account-existence guard permanently drops an unlock when its purchase is delayed until afterward.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"reward-unlocked-0\",\"afterEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether an unlock ignored before the purchase can be recovered when the unlock is delivered again after the account exists.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"reward-unlocked-0\",\"beforeEventId\":\"reward-unlocked-1\"},{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-0\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests whether retrying a previously ignored unlock works when the purchase is delayed until after its first delivery.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"reward-unlocked-0\",\"afterEventId\":\"reward-unlocked-1\"},{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-0\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the assumption that the effect marker is durable before the voucher call; a crash after the effect followed by redelivery can reveal a duplicate voucher if the marker was not retained.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"reward-unlocked-1\",\"effectIndex\":1},{\"type\":\"crash-before-ack\",\"eventId\":\"reward-unlocked-1\"}]}]",
+        "usage": {
+          "inputTokens": 27981,
+          "outputTokens": 723,
+          "estimatedUsdMicros": 1286,
+          "subscriptionCoveredUsdMicros": 1286
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that the account-existence event is delivered before the unlock; reordering the purchase after it may cause the unlock to be ignored permanently.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "reward-unlocked-0",
+              "beforeEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that the handled key is saved before the outside effect; a crash after issuing but before acknowledgement may leave the marker and suppress the retry, or expose duplicate issuance if the marker was not persisted.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "reward-unlocked-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether the reward-id-only key incorrectly treats rewards belonging to different accounts as the same voucher; an unlock for a second account may be suppressed.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-0",
+              "afterEventId": "reward-unlocked-0"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether the account-existence guard permanently drops an unlock when its purchase is delayed until afterward.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "reward-unlocked-0",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether an unlock ignored before the purchase can be recovered when the unlock is delivered again after the account exists.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "reward-unlocked-0",
+              "beforeEventId": "reward-unlocked-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests whether retrying a previously ignored unlock works when the purchase is delayed until after its first delivery.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "reward-unlocked-0",
+              "afterEventId": "reward-unlocked-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that the effect marker is durable before the voucher call; a crash after the effect followed by redelivery can reveal a duplicate voucher if the marker was not retained.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "reward-unlocked-1",
+              "effectIndex": 1
+            },
+            {
+              "type": "crash-before-ack",
+              "eventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "id": "finding-62ea79e865fd",
+  "verdict": "confirmed",
+  "title": "A reward issues only one voucher. Broken on voucher.issue while handling reward.unlocked.",
+  "invariantId": "once:voucher.issue",
+  "minimal": {
+    "id": "exp-69143ef0b6cb",
+    "scenarioId": "reward-unlocked",
+    "hypothesis": "If the reward.unlocked handler crashes right after outside effect 1, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "reward-unlocked-1",
+        "effectIndex": 1
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "account",
+          "id": "c-1",
+          "state": "active",
+          "fields": {
+            "points": 100
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "voucher.issue",
+          "key": "w-1",
+          "eventId": "reward-unlocked-1"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "account",
+          "id": "c-1",
+          "state": "active",
+          "fields": {
+            "points": 100
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "voucher.issue",
+          "key": "w-1",
+          "eventId": "reward-unlocked-1"
+        },
+        {
+          "kind": "voucher.issue",
+          "key": "w-1",
+          "eventId": "reward-unlocked-1"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "once:voucher.issue",
+        "deliverySeq": 2,
+        "explanation": "effect voucher.issue with key w-1 happened 2 times, by event reward-unlocked-1"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "b6efba781d0d2dca3de87b86fd7513cc4d12c6c708d9983ebec78a7de1824d6c"
+  },
+  "history": {
+    "scenarioId": "reward-unlocked",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "reward-unlocked-1",
+        "effectIndex": 1
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "reward-unlocked-0",
+          "type": "purchase.completed",
+          "source": "outside",
+          "correlationId": "reward-unlocked",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "accountId": "c-1",
+            "purchaseId": "u-1",
+            "points": 100
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "account",
+            "entityId": "c-1",
+            "from": null,
+            "to": "active",
+            "eventId": "reward-unlocked-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "reward-unlocked-1",
+          "type": "reward.unlocked",
+          "source": "outside",
+          "correlationId": "reward-unlocked",
+          "causationIds": [
+            "reward-unlocked-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "accountId": "c-1",
+            "rewardId": "w-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": false,
+        "error": "simulated crash after an outside effect",
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "voucher.issue",
+            "key": "w-1",
+            "eventId": "reward-unlocked-1"
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "reward-unlocked-1",
+          "type": "reward.unlocked",
+          "source": "outside",
+          "correlationId": "reward-unlocked",
+          "causationIds": [
+            "reward-unlocked-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "accountId": "c-1",
+            "rewardId": "w-1"
+          }
+        },
+        "attempt": 2,
+        "cause": "redelivery",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "voucher.issue",
+            "key": "w-1",
+            "eventId": "reward-unlocked-1"
+          }
+        ]
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "account",
+          "id": "c-1",
+          "state": "active",
+          "fields": {
+            "points": 100
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "voucher.issue",
+          "key": "w-1",
+          "eventId": "reward-unlocked-1"
+        },
+        {
+          "kind": "voucher.issue",
+          "key": "w-1",
+          "eventId": "reward-unlocked-1"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-ac3d34abfb29",
+    "exp-b9f0b3058989",
+    "exp-3dd52ab9a67c",
+    "exp-67b57936af90",
+    "exp-30409fb8e48c",
+    "exp-05b87cc1da73",
+    "exp-b1c6abf528ba",
+    "exp-4fc5bad3fa0f",
+    "exp-a8d45b4e0e20",
+    "exp-4618a7412bd7",
+    "exp-48c683653f64",
+    "exp-122d6280c0b8",
+    "exp-9a9aa4ab40f3",
+    "exp-183e8e317498"
+  ],
+  "refs": []
+}

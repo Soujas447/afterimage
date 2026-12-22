@@ -1,0 +1,109 @@
+{
+  "reviews": [
+    {
+      "commit": "35a3072583cc9d6fc3f26caa35c58da8e5c9a91d",
+      "at": "2026-12-22T16:46:39.030Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_3d55e1f50b61e9af",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "The repair saves `status: \"sent\"` before calling the bank, so a crash after the transfer but before acknowledgement makes a redelivery skip the transfer. These histories test nearby assumptions: that the payout request is processed before approval, that approval is delivered, and that settlement cannot suppress a needed transfer.\n\n[{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that payout.requested is processed before payout.approved; delaying the request may make approval a no-op, so the payout is never transferred.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"payout-settled-0\",\"afterEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that payout.approved arrives before payout.settled; reordering them may settle the payout before approval can transfer it.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"payout-settled-2\",\"beforeEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether a duplicate approval after the first transfer is safely ignored because the payout was saved as sent.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"payout-settled-1\",\"afterEventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether the saved sent state prevents a second transfer after the handler completes but acknowledgement is lost.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"payout-settled-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the repair's critical ordering assumption that saving sent before the bank effect is safe if processing stops before the transfer.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"payout-settled-1\",\"effectIndex\":1}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests whether an approval delivered before the request is lost permanently when its redelivery occurs before the delayed request is processed.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"payout-settled-1\",\"beforeEventId\":\"payout-settled-0\"},{\"type\":\"delay\",\"eventId\":\"payout-settled-0\",\"afterEventId\":\"payout-settled-1\"}]}]",
+        "usage": {
+          "inputTokens": 55641,
+          "outputTokens": 654,
+          "estimatedUsdMicros": 1482,
+          "subscriptionCoveredUsdMicros": 1482
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that payout.requested is processed before payout.approved; delaying the request may make approval a no-op, so the payout is never transferred.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "payout-settled-0",
+              "afterEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that payout.approved arrives before payout.settled; reordering them may settle the payout before approval can transfer it.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-2",
+              "beforeEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether a duplicate approval after the first transfer is safely ignored because the payout was saved as sent.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "payout-settled-1",
+              "afterEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether the saved sent state prevents a second transfer after the handler completes but acknowledgement is lost.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the repair's critical ordering assumption that saving sent before the bank effect is safe if processing stops before the transfer.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests whether an approval delivered before the request is lost permanently when its redelivery occurs before the delayed request is processed.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-1",
+              "beforeEventId": "payout-settled-0"
+            },
+            {
+              "type": "delay",
+              "eventId": "payout-settled-0",
+              "afterEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

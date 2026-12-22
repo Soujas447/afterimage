@@ -201,9 +201,23 @@ function interruptionClaim(ctx: Context): Claim[] {
   return [claim(`The run was interrupted and resumed ${plural(resumes.length, "time")}.`, resumes.map((r) => r.hash), null)];
 }
 
+const FAILED_CHECK = /^(test|gate|replay) failed for ([0-9a-f]+)$/;
+
+/** A repair a check turned down: the attempt still counts as committed, so only the ledger shows it. */
+function failedCheckClaims(ctx: Context): Claim[] {
+  return ctx.records.flatMap((r) => {
+    const match = r.kind === "fact" && r.investigationId !== null ? FAILED_CHECK.exec(r.message) : null;
+    if (match === null || r.investigationId === null) return [];
+    const stage = match[1] as keyof typeof STAGE_NAMES;
+    const inv = ctx.state.investigations[r.investigationId];
+    const title = inv === undefined ? r.investigationId : titleOf(ctx, inv.findingId);
+    return [claim(`The repair of "${title}" at ${match[2]} failed its ${STAGE_NAMES[stage]}.`, [r.hash], r.investigationId)];
+  });
+}
+
 function wentWrongClaims(ctx: Context): Claim[] {
   const attempts = investigations(ctx).flatMap((inv) => failedAttemptClaims(ctx, inv));
-  return [...attempts, ...troubleClaims(ctx), ...interruptionClaim(ctx)];
+  return [...attempts, ...failedCheckClaims(ctx), ...troubleClaims(ctx), ...interruptionClaim(ctx)];
 }
 
 function neverRanFor(ctx: Context, inv: InvestigationState): Claim[] {

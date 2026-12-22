@@ -1,0 +1,36 @@
+diff --git a/targets/marketplace/src/handlers/disputes.test.ts b/targets/marketplace/src/handlers/disputes.test.ts
+new file mode 100644
+index 0000000..cdf3778
+--- /dev/null
++++ b/targets/marketplace/src/handlers/disputes.test.ts
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("evidence added after resolution does not change the terminal dispute", () => {
++  const app = startApp();
++  send(app, "dispute.opened", { disputeId: "d-1" });
++  send(app, "dispute.resolved", { disputeId: "d-1", outcome: "refund" });
++
++  send(app, "dispute.evidence-added", { disputeId: "d-1" });
++
++  assert.deepEqual(app.store.disputes.get("d-1"), {
++    id: "d-1",
++    outcome: "refund",
++    status: "resolved",
++  });
++});
+diff --git a/targets/marketplace/src/handlers/disputes.ts b/targets/marketplace/src/handlers/disputes.ts
+index 4a89ac3..deca4fe 100644
+--- a/targets/marketplace/src/handlers/disputes.ts
++++ b/targets/marketplace/src/handlers/disputes.ts
+@@ -9,7 +9,7 @@ export function registerDisputes({ bus, store }: Market): void {
+ 
+   bus.on("dispute.evidence-added", ({ payload }) => {
+     const dispute = store.disputes.get(payload.disputeId);
+-    if (!dispute) return;
++    if (!dispute || TERMINAL_DISPUTE_STATES.includes(dispute.status)) return;
+     dispute.status = "under-review";
+     store.disputes.save(dispute);
+   });

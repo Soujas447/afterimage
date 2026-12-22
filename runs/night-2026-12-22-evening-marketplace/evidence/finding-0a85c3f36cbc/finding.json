@@ -1,0 +1,180 @@
+{
+  "id": "finding-0a85c3f36cbc",
+  "verdict": "confirmed",
+  "title": "Once a verification reaches \"approved\" it never changes state. Broken on verification while handling verification.timed-out.",
+  "invariantId": "terminal-state:verification:approved",
+  "minimal": {
+    "id": "exp-a457d192da78",
+    "scenarioId": "verification-timed-out",
+    "hypothesis": "If events arrive in the legal order verification.started, verification.approved, verification.timed-out, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [],
+    "expected": {
+      "entities": [
+        {
+          "kind": "verification",
+          "id": "v-1",
+          "state": "expired",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "verification",
+          "id": "v-1",
+          "state": "expired",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:verification:approved",
+        "deliverySeq": 2,
+        "explanation": "verification v-1 left terminal state approved for expired on event verification-timed-out-1"
+      }
+    ],
+    "diverged": false,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "325cffff4b554e949241750143894957d624bd330a8c79f6c456403973076247"
+  },
+  "history": {
+    "scenarioId": "verification-timed-out",
+    "perturbations": [],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "verification-timed-out-0",
+          "type": "verification.started",
+          "source": "outside",
+          "correlationId": "verification-timed-out",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "verificationId": "v-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "verification",
+            "entityId": "v-1",
+            "from": null,
+            "to": "pending",
+            "eventId": "verification-timed-out-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "verification-timed-out-2",
+          "type": "verification.approved",
+          "source": "outside",
+          "correlationId": "verification-timed-out",
+          "causationIds": [
+            "verification-timed-out-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "verificationId": "v-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "verification",
+            "entityId": "v-1",
+            "from": "pending",
+            "to": "approved",
+            "eventId": "verification-timed-out-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "verification-timed-out-1",
+          "type": "verification.timed-out",
+          "source": "outside",
+          "correlationId": "verification-timed-out",
+          "causationIds": [
+            "verification-timed-out-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "verificationId": "v-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "verification",
+            "entityId": "v-1",
+            "from": "approved",
+            "to": "expired",
+            "eventId": "verification-timed-out-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "verification",
+          "id": "v-1",
+          "state": "expired",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-4c4c5c8457d7",
+    "exp-3de4bb7ceb81",
+    "exp-0dc87ca12cb3",
+    "exp-6a7b9219bf5d",
+    "exp-b9a5c75760b7",
+    "exp-bcfd8cd2e27e",
+    "exp-0b9baa9c0757",
+    "exp-c29066b6b18f",
+    "exp-8fa6ebff042b"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 17,
+      "endLine": 17,
+      "excerpt": "export const TERMINAL_VERIFICATION_STATES: readonly string[] = [\"approved\", \"expired\"];"
+    },
+    {
+      "file": "src/handlers/verifications.ts",
+      "line": 12,
+      "endLine": 12,
+      "excerpt": "    if (!verification || TERMINAL_VERIFICATION_STATES.includes(verification.status)) return;"
+    }
+  ]
+}

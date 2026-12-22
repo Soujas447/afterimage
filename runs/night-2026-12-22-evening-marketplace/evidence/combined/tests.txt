@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: a paid booking is confirmed and an unpaid one expires
+ok 1 - a paid booking is confirmed and an unpaid one expires
+  ---
+  duration_ms: 4.8692
+  type: 'test'
+  ...
+# Subtest: a paid invoice cannot be voided
+ok 2 - a paid invoice cannot be voided
+  ---
+  duration_ms: 1.0037
+  type: 'test'
+  ...
+# Subtest: an approved payout is transferred once and settles
+ok 3 - an approved payout is transferred once and settles
+  ---
+  duration_ms: 0.6498
+  type: 'test'
+  ...
+# Subtest: the highest bidder wins the auction and is charged
+ok 4 - the highest bidder wins the auction and is charged
+  ---
+  duration_ms: 0.8878
+  type: 'test'
+  ...
+# Subtest: a purchase earns points and unlocks a voucher
+ok 5 - a purchase earns points and unlocks a voucher
+  ---
+  duration_ms: 0.4843
+  type: 'test'
+  ...
+# Subtest: a returned item is refunded once it is received
+ok 6 - a returned item is refunded once it is received
+  ---
+  duration_ms: 0.5516
+  type: 'test'
+  ...
+# Subtest: a dispute, a verification, a gift card and a parcel reach their last state
+ok 7 - a dispute, a verification, a gift card and a parcel reach their last state
+  ---
+  duration_ms: 1.6578
+  type: 'test'
+  ...
+# Subtest: every scenario runs in order and its events are the ones the handlers emit
+ok 8 - every scenario runs in order and its events are the ones the handlers emit
+  ---
+  duration_ms: 3.9682
+  type: 'test'
+  ...
+# Subtest: a bid cannot move a closed auction back to bidding
+ok 9 - a bid cannot move a closed auction back to bidding
+  ---
+  duration_ms: 12.5311
+  type: 'test'
+  ...
+# Subtest: a sale redelivery does not charge again after the charge succeeds but acknowledgement fails
+ok 10 - a sale redelivery does not charge again after the charge succeeds but acknowledgement fails
+  ---
+  duration_ms: 2.5342
+  type: 'test'
+  ...
+# Subtest: a paid event cannot change an expired booking
+ok 11 - a paid event cannot change an expired booking
+  ---
+  duration_ms: 1.8222
+  type: 'test'
+  ...
+# Subtest: evidence added after resolution does not change the terminal dispute
+ok 12 - evidence added after resolution does not change the terminal dispute
+  ---
+  duration_ms: 26.4969
+  type: 'test'
+  ...
+# Subtest: a delayed activation cannot move a redeemed gift card out of its terminal state
+ok 13 - a delayed activation cannot move a redeemed gift card out of its terminal state
+  ---
+  duration_ms: 2.06
+  type: 'test'
+  ...
+# Subtest: a reminder cannot change a terminal invoice
+ok 14 - a reminder cannot change a terminal invoice
+  ---
+  duration_ms: 17.779
+  type: 'test'
+  ...
+# Subtest: a scan cannot move a delivered parcel back into transit
+ok 15 - a scan cannot move a delivered parcel back into transit
+  ---
+  duration_ms: 26.7528
+  type: 'test'
+  ...
+# Subtest: a payout approval redelivery does not transfer the bank payout twice
+ok 16 - a payout approval redelivery does not transfer the bank payout twice
+  ---
+  duration_ms: 3.2553
+  type: 'test'
+  ...
+# Subtest: receiving a waived return does not refund it twice
+ok 17 - receiving a waived return does not refund it twice
+  ---
+  duration_ms: 9.731
+  type: 'test'
+  ...
+# Subtest: a redelivered return request does not buy a second shipping label after a crash
+ok 18 - a redelivered return request does not buy a second shipping label after a crash
+  ---
+  duration_ms: 7.2685
+  type: 'test'
+  ...
+# Subtest: a reward voucher is issued once when an unlocked event is redelivered
+ok 19 - a reward voucher is issued once when an unlocked event is redelivered
+  ---
+  duration_ms: 3.4112
+  type: 'test'
+  ...
+# Subtest: distinct unlock events do not issue the same reward voucher twice
+ok 20 - distinct unlock events do not issue the same reward voucher twice
+  ---
+  duration_ms: 0.6115
+  type: 'test'
+  ...
+# Subtest: a timed-out verification cannot leave an approved terminal state
+ok 21 - a timed-out verification cannot leave an approved terminal state
+  ---
+  duration_ms: 2.1471
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1493.838

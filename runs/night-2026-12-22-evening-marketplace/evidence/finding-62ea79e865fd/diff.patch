@@ -1,0 +1,46 @@
+diff --git a/targets/marketplace/src/handlers/rewards.test.ts b/targets/marketplace/src/handlers/rewards.test.ts
+new file mode 100644
+index 0000000..86b603a
+--- /dev/null
++++ b/targets/marketplace/src/handlers/rewards.test.ts
+@@ -0,0 +1,26 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a reward voucher is issued once when an unlocked event is redelivered", () => {
++  const app = startApp();
++  send(app, "purchase.completed", { accountId: "c-1", purchaseId: "p-1", points: 25 });
++  let crash = true;
++  app.afterCall = () => {
++    if (!crash) return;
++    crash = false;
++    throw new Error("simulated crash after outside effect");
++  };
++  assert.throws(() => send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "reward-unlocked-1"));
++  app.afterCall = undefined;
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "reward-unlocked-1");
++  assert.equal(callsTo(app, "voucher.issue"), 1);
++});
++
++test("distinct unlock events do not issue the same reward voucher twice", () => {
++  const app = startApp();
++  send(app, "purchase.completed", { accountId: "c-1", purchaseId: "p-1", points: 25 });
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "unlock-1");
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "unlock-2");
++  assert.equal(callsTo(app, "voucher.issue"), 1);
++});
+diff --git a/targets/marketplace/src/handlers/rewards.ts b/targets/marketplace/src/handlers/rewards.ts
+index 593d7e9..45e02bd 100644
+--- a/targets/marketplace/src/handlers/rewards.ts
++++ b/targets/marketplace/src/handlers/rewards.ts
+@@ -8,7 +8,8 @@ export function registerRewards({ bus, store, gateways }: Market): void {
+   });
+ 
+   bus.on("reward.unlocked", ({ payload }) => {
+-    if (!store.accounts.get(payload.accountId)) return;
++    if (!store.accounts.get(payload.accountId) || store.handled.has(`voucher.issue:${payload.rewardId}`)) return;
++    store.handled.add(`voucher.issue:${payload.rewardId}`);
+     gateways.voucher.issue(payload.rewardId);
+   });
+ }

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "finding-7a3b0c786f92",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-b0dd28966bc9",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-376bc670c8cf",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-4b62169fc489",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-44284855e8c3",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-62ea79e865fd",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-d30fedcb7ddc",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-7a7e29b49f93",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-a91314df287a",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-0a85c3f36cbc",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-f3c31ed7b616",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  },
+  {
+    "id": "finding-1f5b32ed86dd",
+    "passed": true,
+    "heldOut": 830,
+    "failures": []
+  }
+]

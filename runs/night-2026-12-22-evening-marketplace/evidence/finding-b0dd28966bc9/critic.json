@@ -1,0 +1,109 @@
+{
+  "reviews": [
+    {
+      "commit": "4293e55c2526bc5108c13732fe5029ac94f222b2",
+      "at": "2026-12-22T16:44:02.150Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_da219fac53300b2d",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests the assumption that invoice.issued has already created the invoice: delaying it until after the reminder makes the reminder a no-op, so the invoice may not become overdue when expected.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"invoice-reminded-0\",\"afterEventId\":\"invoice-reminded-1\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests the assumption that invoice.paid is delivered after issuance: moving it before issuance makes it a no-op, and the later reminder can leave the invoice overdue instead of paid.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"invoice-reminded-2\",\"beforeEventId\":\"invoice-reminded-0\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests whether a reminder replay after the paid event remains harmless; the duplicate should not move the terminal invoice back to overdue.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"invoice-reminded-1\",\"afterEventId\":\"invoice-reminded-2\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests whether replaying issuance after payment can overwrite terminal state; issuance is expected to rely on the existing invoice being present.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"invoice-reminded-0\",\"afterEventId\":\"invoice-reminded-2\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests whether payment arriving before issuance is forgotten: delaying issuance until after payment and reminder can leave the invoice merely issued.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"invoice-reminded-0\",\"afterEventId\":\"invoice-reminded-2\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests whether replaying a reminder before payment and then replaying payment preserves the terminal paid state.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"invoice-reminded-1\",\"afterEventId\":\"invoice-reminded-1\"},{\"type\":\"crash-before-ack\",\"eventId\":\"invoice-reminded-2\"}]}]",
+        "usage": {
+          "inputTokens": 39957,
+          "outputTokens": 898,
+          "estimatedUsdMicros": 1371,
+          "subscriptionCoveredUsdMicros": 1371
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that invoice.issued has already created the invoice: delaying it until after the reminder makes the reminder a no-op, so the invoice may not become overdue when expected.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-0",
+              "afterEventId": "invoice-reminded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that invoice.paid is delivered after issuance: moving it before issuance makes it a no-op, and the later reminder can leave the invoice overdue instead of paid.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "invoice-reminded-2",
+              "beforeEventId": "invoice-reminded-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether a reminder replay after the paid event remains harmless; the duplicate should not move the terminal invoice back to overdue.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether replaying issuance after payment can overwrite terminal state; issuance is expected to rely on the existing invoice being present.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "invoice-reminded-0",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether payment arriving before issuance is forgotten: delaying issuance until after payment and reminder can leave the invoice merely issued.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-0",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests whether replaying a reminder before payment and then replaying payment preserves the terminal paid state.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-1"
+            },
+            {
+              "type": "crash-before-ack",
+              "eventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

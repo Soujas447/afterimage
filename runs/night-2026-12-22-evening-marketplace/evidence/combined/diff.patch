@@ -1,0 +1,417 @@
+diff --git a/targets/marketplace/src/handlers/auctions.finding-44284855e8c3.test.ts b/targets/marketplace/src/handlers/auctions.finding-44284855e8c3.test.ts
+new file mode 100644
+index 0000000..2493031
+--- /dev/null
++++ b/targets/marketplace/src/handlers/auctions.finding-44284855e8c3.test.ts
+@@ -0,0 +1,15 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a bid cannot move a closed auction back to bidding", () => {
++  const app = startApp();
++  send(app, "auction.opened", { auctionId: "a-1", reserve: 10 });
++  send(app, "bid.placed", { auctionId: "a-1", bidder: "ann", amount: 40 });
++  send(app, "auction.closed", { auctionId: "a-1" });
++  send(app, "bid.placed", { auctionId: "a-1", bidder: "bob", amount: 50 });
++
++  assert.equal(app.store.auctions.get("a-1")?.status, "closed");
++  assert.equal(app.store.auctions.get("a-1")?.leader, "ann");
++  assert.equal(app.store.auctions.get("a-1")?.highest, 40);
++});
+diff --git a/targets/marketplace/src/handlers/auctions.test.ts b/targets/marketplace/src/handlers/auctions.test.ts
+new file mode 100644
+index 0000000..caeeae2
+--- /dev/null
++++ b/targets/marketplace/src/handlers/auctions.test.ts
+@@ -0,0 +1,19 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a sale redelivery does not charge again after the charge succeeds but acknowledgement fails", () => {
++  const app = startApp();
++  let crash = true;
++  app.afterCall = () => {
++    if (!crash) return;
++    crash = false;
++    throw new Error("simulated crash after outside effect");
++  };
++  assert.throws(() => send(app, "sale.created", { auctionId: "a-1", bidder: "ann", amount: 40 }, "sale-1"), /simulated crash/);
++
++  app.afterCall = undefined;
++  send(app, "sale.created", { auctionId: "a-1", bidder: "ann", amount: 40 }, "sale-1");
++
++  assert.equal(callsTo(app, "card.charge"), 1);
++});
+diff --git a/targets/marketplace/src/handlers/auctions.ts b/targets/marketplace/src/handlers/auctions.ts
+index 15ef1b3..e4fb738 100644
+--- a/targets/marketplace/src/handlers/auctions.ts
++++ b/targets/marketplace/src/handlers/auctions.ts
+@@ -10,7 +10,7 @@ export function registerAuctions({ bus, store, gateways }: Market): void {
+ 
+   bus.on("bid.placed", ({ payload }) => {
+     const auction = store.auctions.get(payload.auctionId);
+-    if (!auction || payload.amount <= auction.highest) return;
++    if (!auction || TERMINAL_AUCTION_STATES.includes(auction.status) || payload.amount <= auction.highest) return;
+     auction.highest = payload.amount;
+     auction.leader = payload.bidder;
+     auction.status = "bidding";
+@@ -27,7 +27,7 @@ export function registerAuctions({ bus, store, gateways }: Market): void {
+ 
+   bus.on("sale.created", (event) => {
+     if (store.handled.has(event.id)) return;
+-    gateways.card.charge(event.payload.auctionId, event.payload.amount);
+     store.handled.add(event.id);
++    gateways.card.charge(event.payload.auctionId, event.payload.amount);
+   });
+ }
+diff --git a/targets/marketplace/src/handlers/bookings.test.ts b/targets/marketplace/src/handlers/bookings.test.ts
+new file mode 100644
+index 0000000..9b1f76e
+--- /dev/null
++++ b/targets/marketplace/src/handlers/bookings.test.ts
+@@ -0,0 +1,14 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a paid event cannot change an expired booking", () => {
++  const app = startApp();
++  send(app, "booking.requested", { bookingId: "b-1", listingId: "l-1" });
++  send(app, "booking.expired", { bookingId: "b-1" });
++
++  send(app, "booking.paid", { bookingId: "b-1" });
++
++  assert.equal(app.store.bookings.get("b-1")?.status, "expired");
++  assert.equal(callsTo(app, "mail.send"), 0);
++});
+diff --git a/targets/marketplace/src/handlers/bookings.ts b/targets/marketplace/src/handlers/bookings.ts
+index 27bb27e..0510906 100644
+--- a/targets/marketplace/src/handlers/bookings.ts
++++ b/targets/marketplace/src/handlers/bookings.ts
+@@ -9,7 +9,7 @@ export function registerBookings({ bus, store, gateways }: Market): void {
+ 
+   bus.on("booking.paid", ({ payload }) => {
+     const booking = store.bookings.get(payload.bookingId);
+-    if (!booking || booking.status === "confirmed") return;
++    if (!booking || booking.status !== "held") return;
+     booking.status = "confirmed";
+     store.bookings.save(booking);
+     gateways.mail.send(booking.id);
+diff --git a/targets/marketplace/src/handlers/disputes.test.ts b/targets/marketplace/src/handlers/disputes.test.ts
+new file mode 100644
+index 0000000..cdf3778
+--- /dev/null
++++ b/targets/marketplace/src/handlers/disputes.test.ts
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("evidence added after resolution does not change the terminal dispute", () => {
++  const app = startApp();
++  send(app, "dispute.opened", { disputeId: "d-1" });
++  send(app, "dispute.resolved", { disputeId: "d-1", outcome: "refund" });
++
++  send(app, "dispute.evidence-added", { disputeId: "d-1" });
++
++  assert.deepEqual(app.store.disputes.get("d-1"), {
++    id: "d-1",
++    outcome: "refund",
++    status: "resolved",
++  });
++});
+diff --git a/targets/marketplace/src/handlers/disputes.ts b/targets/marketplace/src/handlers/disputes.ts
+index 4a89ac3..deca4fe 100644
+--- a/targets/marketplace/src/handlers/disputes.ts
++++ b/targets/marketplace/src/handlers/disputes.ts
+@@ -9,7 +9,7 @@ export function registerDisputes({ bus, store }: Market): void {
+ 
+   bus.on("dispute.evidence-added", ({ payload }) => {
+     const dispute = store.disputes.get(payload.disputeId);
+-    if (!dispute) return;
++    if (!dispute || TERMINAL_DISPUTE_STATES.includes(dispute.status)) return;
+     dispute.status = "under-review";
+     store.disputes.save(dispute);
+   });
+diff --git a/targets/marketplace/src/handlers/giftCards.test.ts b/targets/marketplace/src/handlers/giftCards.test.ts
+new file mode 100644
+index 0000000..b9f5b32
+--- /dev/null
++++ b/targets/marketplace/src/handlers/giftCards.test.ts
+@@ -0,0 +1,12 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a delayed activation cannot move a redeemed gift card out of its terminal state", () => {
++  const app = startApp();
++  send(app, "gift-card.purchased", { giftCardId: "g-1", amount: 20 });
++  send(app, "gift-card.redeemed", { giftCardId: "g-1" });
++  send(app, "gift-card.activated", { giftCardId: "g-1" });
++
++  assert.equal(app.store.giftCards.get("g-1")?.status, "redeemed");
++});
+diff --git a/targets/marketplace/src/handlers/giftCards.ts b/targets/marketplace/src/handlers/giftCards.ts
+index c63c1a8..61e29f2 100644
+--- a/targets/marketplace/src/handlers/giftCards.ts
++++ b/targets/marketplace/src/handlers/giftCards.ts
+@@ -9,7 +9,7 @@ export function registerGiftCards({ bus, store }: Market): void {
+ 
+   bus.on("gift-card.activated", ({ payload }) => {
+     const giftCard = store.giftCards.get(payload.giftCardId);
+-    if (!giftCard || giftCard.status === "active") return;
++    if (!giftCard || giftCard.status === "active" || TERMINAL_GIFT_CARD_STATES.includes(giftCard.status)) return;
+     giftCard.status = "active";
+     store.giftCards.save(giftCard);
+   });
+diff --git a/targets/marketplace/src/handlers/invoices.test.ts b/targets/marketplace/src/handlers/invoices.test.ts
+new file mode 100644
+index 0000000..dd0b12e
+--- /dev/null
++++ b/targets/marketplace/src/handlers/invoices.test.ts
+@@ -0,0 +1,16 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a reminder cannot change a terminal invoice", () => {
++  const app = startApp();
++  send(app, "invoice.issued", { invoiceId: "i-1", amount: 500 });
++  send(app, "invoice.paid", { invoiceId: "i-1" });
++  send(app, "invoice.reminder-due", { invoiceId: "i-1" });
++  assert.equal(app.store.invoices.get("i-1")?.status, "paid");
++
++  send(app, "invoice.issued", { invoiceId: "i-2", amount: 500 });
++  send(app, "invoice.voided", { invoiceId: "i-2" });
++  send(app, "invoice.reminder-due", { invoiceId: "i-2" });
++  assert.equal(app.store.invoices.get("i-2")?.status, "void");
++});
+diff --git a/targets/marketplace/src/handlers/invoices.ts b/targets/marketplace/src/handlers/invoices.ts
+index 8a9d62e..8ae571d 100644
+--- a/targets/marketplace/src/handlers/invoices.ts
++++ b/targets/marketplace/src/handlers/invoices.ts
+@@ -16,7 +16,7 @@ export function registerInvoices({ bus, store }: Market): void {
+ 
+   bus.on("invoice.reminder-due", ({ payload }) => {
+     const invoice = store.invoices.get(payload.invoiceId);
+-    if (!invoice) return;
++    if (!invoice || TERMINAL_INVOICE_STATES.includes(invoice.status)) return;
+     invoice.status = "overdue";
+     store.invoices.save(invoice);
+   });
+diff --git a/targets/marketplace/src/handlers/parcels.test.ts b/targets/marketplace/src/handlers/parcels.test.ts
+new file mode 100644
+index 0000000..feb63c6
+--- /dev/null
++++ b/targets/marketplace/src/handlers/parcels.test.ts
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a scan cannot move a delivered parcel back into transit", () => {
++  const app = startApp();
++  send(app, "parcel.dispatched", { parcelId: "x-1" });
++  send(app, "parcel.delivered", { parcelId: "x-1" });
++
++  send(app, "parcel.scanned", { parcelId: "x-1", depot: "north" });
++
++  assert.deepEqual(app.store.parcels.get("x-1"), {
++    id: "x-1",
++    depot: "origin",
++    status: "delivered",
++  });
++});
+diff --git a/targets/marketplace/src/handlers/parcels.ts b/targets/marketplace/src/handlers/parcels.ts
+index 114f858..5e7f90b 100644
+--- a/targets/marketplace/src/handlers/parcels.ts
++++ b/targets/marketplace/src/handlers/parcels.ts
+@@ -9,7 +9,7 @@ export function registerParcels({ bus, store }: Market): void {
+ 
+   bus.on("parcel.scanned", ({ payload }) => {
+     const parcel = store.parcels.get(payload.parcelId);
+-    if (!parcel) return;
++    if (!parcel || TERMINAL_PARCEL_STATES.includes(parcel.status)) return;
+     parcel.status = "in-transit";
+     parcel.depot = payload.depot;
+     store.parcels.save(parcel);
+diff --git a/targets/marketplace/src/handlers/payouts.test.ts b/targets/marketplace/src/handlers/payouts.test.ts
+new file mode 100644
+index 0000000..eecf324
+--- /dev/null
++++ b/targets/marketplace/src/handlers/payouts.test.ts
+@@ -0,0 +1,16 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a payout approval redelivery does not transfer the bank payout twice", () => {
++  const app = startApp();
++  send(app, "payout.requested", { payoutId: "p-1", amount: 900 });
++
++  app.afterCall = () => { throw new Error("simulated crash after bank transfer"); };
++  assert.throws(() => send(app, "payout.approved", { payoutId: "p-1" }, "approval-1"), /simulated crash/);
++  app.afterCall = undefined;
++
++  send(app, "payout.approved", { payoutId: "p-1" }, "approval-1");
++  assert.equal(callsTo(app, "bank.transfer"), 1);
++  assert.equal(app.store.payouts.get("p-1")?.status, "sent");
++});
+diff --git a/targets/marketplace/src/handlers/payouts.ts b/targets/marketplace/src/handlers/payouts.ts
+index 7924b1e..7afc5d6 100644
+--- a/targets/marketplace/src/handlers/payouts.ts
++++ b/targets/marketplace/src/handlers/payouts.ts
+@@ -10,9 +10,9 @@ export function registerPayouts({ bus, store, gateways }: Market): void {
+   bus.on("payout.approved", ({ payload }) => {
+     const payout = store.payouts.get(payload.payoutId);
+     if (payout?.status !== "requested") return;
+-    gateways.bank.transfer(payout.id, payout.amount);
+     payout.status = "sent";
+     store.payouts.save(payout);
++    gateways.bank.transfer(payout.id, payout.amount);
+   });
+ 
+   bus.on("payout.settled", ({ payload }) => {
+diff --git a/targets/marketplace/src/handlers/returns.finding-a91314df287a.test.ts b/targets/marketplace/src/handlers/returns.finding-a91314df287a.test.ts
+new file mode 100644
+index 0000000..ca7c927
+--- /dev/null
++++ b/targets/marketplace/src/handlers/returns.finding-a91314df287a.test.ts
+@@ -0,0 +1,13 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("receiving a waived return does not refund it twice", () => {
++  const app = startApp();
++  send(app, "return.requested", { returnId: "r-1", amount: 70 });
++  send(app, "return.waived", { returnId: "r-1" });
++  send(app, "return.received", { returnId: "r-1" });
++
++  assert.equal(callsTo(app, "card.refund"), 1);
++  assert.equal(app.store.itemReturns.get("r-1")?.status, "received");
++});
+diff --git a/targets/marketplace/src/handlers/returns.test.ts b/targets/marketplace/src/handlers/returns.test.ts
+new file mode 100644
+index 0000000..92ee807
+--- /dev/null
++++ b/targets/marketplace/src/handlers/returns.test.ts
+@@ -0,0 +1,15 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a redelivered return request does not buy a second shipping label after a crash", () => {
++  const app = startApp();
++  app.afterCall = () => { throw new Error("simulated crash after label purchase"); };
++
++  assert.throws(() => send(app, "return.requested", { returnId: "r-1", amount: 70 }, "request-1"), /simulated crash/);
++  app.afterCall = undefined;
++  send(app, "return.requested", { returnId: "r-1", amount: 70 }, "request-1");
++
++  assert.equal(callsTo(app, "carrier.buyLabel"), 1);
++  assert.equal(app.store.itemReturns.get("r-1")?.status, "requested");
++});
+diff --git a/targets/marketplace/src/handlers/returns.ts b/targets/marketplace/src/handlers/returns.ts
+index 7fcb66a..374942e 100644
+--- a/targets/marketplace/src/handlers/returns.ts
++++ b/targets/marketplace/src/handlers/returns.ts
+@@ -3,17 +3,18 @@ import type { Market } from "../app.ts";
+ export function registerReturns({ bus, store, gateways }: Market): void {
+   bus.on("return.requested", ({ payload }) => {
+     if (store.itemReturns.get(payload.returnId)) return;
+-    gateways.carrier.buyLabel(payload.returnId);
+     store.itemReturns.save({ id: payload.returnId, amount: payload.amount, status: "requested" });
++    gateways.carrier.buyLabel(payload.returnId);
+   });
+ 
+   /** The parcel came back: refund the buyer. */
+   bus.on("return.received", ({ payload }) => {
+     const itemReturn = store.itemReturns.get(payload.returnId);
+     if (!itemReturn || itemReturn.status === "received") return;
++    const shouldRefund = itemReturn.status === "requested";
+     itemReturn.status = "received";
+     store.itemReturns.save(itemReturn);
+-    gateways.card.refund(itemReturn.id, itemReturn.amount);
++    if (shouldRefund) gateways.card.refund(itemReturn.id, itemReturn.amount);
+   });
+ 
+   /** Support lets the buyer keep the item: refund without waiting for the parcel. */
+diff --git a/targets/marketplace/src/handlers/rewards.test.ts b/targets/marketplace/src/handlers/rewards.test.ts
+new file mode 100644
+index 0000000..86b603a
+--- /dev/null
++++ b/targets/marketplace/src/handlers/rewards.test.ts
+@@ -0,0 +1,26 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a reward voucher is issued once when an unlocked event is redelivered", () => {
++  const app = startApp();
++  send(app, "purchase.completed", { accountId: "c-1", purchaseId: "p-1", points: 25 });
++  let crash = true;
++  app.afterCall = () => {
++    if (!crash) return;
++    crash = false;
++    throw new Error("simulated crash after outside effect");
++  };
++  assert.throws(() => send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "reward-unlocked-1"));
++  app.afterCall = undefined;
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "reward-unlocked-1");
++  assert.equal(callsTo(app, "voucher.issue"), 1);
++});
++
++test("distinct unlock events do not issue the same reward voucher twice", () => {
++  const app = startApp();
++  send(app, "purchase.completed", { accountId: "c-1", purchaseId: "p-1", points: 25 });
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "unlock-1");
++  send(app, "reward.unlocked", { accountId: "c-1", rewardId: "w-1" }, "unlock-2");
++  assert.equal(callsTo(app, "voucher.issue"), 1);
++});
+diff --git a/targets/marketplace/src/handlers/rewards.ts b/targets/marketplace/src/handlers/rewards.ts
+index 593d7e9..45e02bd 100644
+--- a/targets/marketplace/src/handlers/rewards.ts
++++ b/targets/marketplace/src/handlers/rewards.ts
+@@ -8,7 +8,8 @@ export function registerRewards({ bus, store, gateways }: Market): void {
+   });
+ 
+   bus.on("reward.unlocked", ({ payload }) => {
+-    if (!store.accounts.get(payload.accountId)) return;
++    if (!store.accounts.get(payload.accountId) || store.handled.has(`voucher.issue:${payload.rewardId}`)) return;
++    store.handled.add(`voucher.issue:${payload.rewardId}`);
+     gateways.voucher.issue(payload.rewardId);
+   });
+ }
+diff --git a/targets/marketplace/src/handlers/verifications.test.ts b/targets/marketplace/src/handlers/verifications.test.ts
+new file mode 100644
+index 0000000..9b8f329
+--- /dev/null
++++ b/targets/marketplace/src/handlers/verifications.test.ts
+@@ -0,0 +1,11 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a timed-out verification cannot leave an approved terminal state", () => {
++  const app = startApp();
++  send(app, "verification.started", { verificationId: "v-1" });
++  send(app, "verification.approved", { verificationId: "v-1" });
++  send(app, "verification.timed-out", { verificationId: "v-1" });
++  assert.equal(app.store.verifications.get("v-1")?.status, "approved");
++});
+diff --git a/targets/marketplace/src/handlers/verifications.ts b/targets/marketplace/src/handlers/verifications.ts
+index 8e579dc..75db9af 100644
+--- a/targets/marketplace/src/handlers/verifications.ts
++++ b/targets/marketplace/src/handlers/verifications.ts
+@@ -16,7 +16,7 @@ export function registerVerifications({ bus, store }: Market): void {
+ 
+   bus.on("verification.timed-out", ({ payload }) => {
+     const verification = store.verifications.get(payload.verificationId);
+-    if (!verification || verification.status === "expired") return;
++    if (!verification || TERMINAL_VERIFICATION_STATES.includes(verification.status)) return;
+     verification.status = "expired";
+     store.verifications.save(verification);
+   });

@@ -1,0 +1,131 @@
+{
+  "reviews": [
+    {
+      "commit": "16d0abc7c7658b6a459262daf8123645f17c9dfe",
+      "at": "2026-12-22T16:49:26.686Z",
+      "status": "passed",
+      "summary": "8 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_30b345c8e00bdbcc",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that recording the payout as sent after the transfer is safe: a crash after the effect may transfer again on redelivery.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"payout-settled-1\",\"effectIndex\":1}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that the return request is saved before its label purchase: a crash after the effect may buy another label on redelivery.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"return-refunded-0\",\"effectIndex\":1}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that the waived return cannot later be received: the waived refund followed by the received refund may refund twice.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"return-refunded-2\",\"beforeEventId\":\"return-refunded-1\"}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the assumption that repeated unlock events are intrinsically idempotent: a duplicate unlock may issue another voucher.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests the assumption that reminders cannot arrive after payment: delaying the reminder until after payment may overwrite the terminal paid state.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"invoice-reminded-1\",\"afterEventId\":\"invoice-reminded-2\"}]},{\"scenarioId\":\"verification-timed-out\",\"reason\":\"Tests the assumption that timeout cannot follow approval: delaying timeout until after approval may replace the terminal approved state with expired.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"verification-timed-out-1\",\"afterEventId\":\"verification-timed-out-2\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests the assumption that expiration cannot arrive after payment: delaying expiration until after payment may replace the confirmed booking with expired.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"booking-paid-2\",\"afterEventId\":\"booking-paid-1\"}]},{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that settlement cannot overtake approval: moving settlement before approval may leave a settled payout that is later transferred and changed back to sent.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"payout-settled-2\",\"beforeEventId\":\"payout-settled-1\"}]}]",
+        "usage": {
+          "inputTokens": 58695,
+          "outputTokens": 1528,
+          "estimatedUsdMicros": 2113,
+          "subscriptionCoveredUsdMicros": 2113
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that recording the payout as sent after the transfer is safe: a crash after the effect may transfer again on redelivery.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that the return request is saved before its label purchase: a crash after the effect may buy another label on redelivery.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-0",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that the waived return cannot later be received: the waived refund followed by the received refund may refund twice.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "return-refunded-2",
+              "beforeEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that repeated unlock events are intrinsically idempotent: a duplicate unlock may issue another voucher.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that reminders cannot arrive after payment: delaying the reminder until after payment may overwrite the terminal paid state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that timeout cannot follow approval: delaying timeout until after approval may replace the terminal approved state with expired.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "verification-timed-out-1",
+              "afterEventId": "verification-timed-out-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the assumption that expiration cannot arrive after payment: delaying expiration until after payment may replace the confirmed booking with expired.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-2",
+              "afterEventId": "booking-paid-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that settlement cannot overtake approval: moving settlement before approval may leave a settled payout that is later transferred and changed back to sent.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "payout-settled-2",
+              "beforeEventId": "payout-settled-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+== commit 151c0ccbb6cc66b18a252fb1eb5e3fe23c7cba97, exit code 0 ==
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 40.2453
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 19.6328
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 1.623
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 7.0144
+  type: 'test'
+  ...
+# Subtest: a delayed price.created cannot restore a deleted price
+ok 5 - a delayed price.created cannot restore a deleted price
+  ---
+  duration_ms: 41.3201
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196.7999
+
+== commit a4552e3608c89771dcf32129ae2bcc69b6ab22b2, exit code 0 ==
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 61.1443
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 35.1947
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 1.6742
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 6.4087
+  type: 'test'
+  ...
+# Subtest: a delayed price.created cannot restore a deleted price
+ok 5 - a delayed price.created cannot restore a deleted price
+  ---
+  duration_ms: 129.5647
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 575.0539
+

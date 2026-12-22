@@ -1,0 +1,35 @@
+diff --git a/targets/marketplace/src/handlers/invoices.test.ts b/targets/marketplace/src/handlers/invoices.test.ts
+new file mode 100644
+index 0000000..dd0b12e
+--- /dev/null
++++ b/targets/marketplace/src/handlers/invoices.test.ts
+@@ -0,0 +1,16 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a reminder cannot change a terminal invoice", () => {
++  const app = startApp();
++  send(app, "invoice.issued", { invoiceId: "i-1", amount: 500 });
++  send(app, "invoice.paid", { invoiceId: "i-1" });
++  send(app, "invoice.reminder-due", { invoiceId: "i-1" });
++  assert.equal(app.store.invoices.get("i-1")?.status, "paid");
++
++  send(app, "invoice.issued", { invoiceId: "i-2", amount: 500 });
++  send(app, "invoice.voided", { invoiceId: "i-2" });
++  send(app, "invoice.reminder-due", { invoiceId: "i-2" });
++  assert.equal(app.store.invoices.get("i-2")?.status, "void");
++});
+diff --git a/targets/marketplace/src/handlers/invoices.ts b/targets/marketplace/src/handlers/invoices.ts
+index 8a9d62e..8ae571d 100644
+--- a/targets/marketplace/src/handlers/invoices.ts
++++ b/targets/marketplace/src/handlers/invoices.ts
+@@ -16,7 +16,7 @@ export function registerInvoices({ bus, store }: Market): void {
+ 
+   bus.on("invoice.reminder-due", ({ payload }) => {
+     const invoice = store.invoices.get(payload.invoiceId);
+-    if (!invoice) return;
++    if (!invoice || TERMINAL_INVOICE_STATES.includes(invoice.status)) return;
+     invoice.status = "overdue";
+     store.invoices.save(invoice);
+   });

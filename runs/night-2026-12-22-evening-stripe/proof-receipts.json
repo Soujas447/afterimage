@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "afterimage-finding-6e1678ea4432-c7b6120a0a41",
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "afterimage-repair",
+      "source": "afterimage-night",
+      "generatedAt": "2026-12-22T16:42:23.855Z",
+      "createdAt": "2026-12-22T16:42:23.855Z",
+      "fingerprint": "43a32a91f42b6307572541f504aebf4f90dc5721d395dd4b13eebff5763b39e0",
+      "summary": {
+        "protocol": "omega-evidence-proof/v0",
+        "status": "passed",
+        "passed": true,
+        "surface": "afterimage-repair",
+        "generatedAt": "2026-12-22T16:42:23.855Z",
+        "checks": 5,
+        "failedChecks": 0,
+        "warningChecks": 0,
+        "skippedChecks": 0,
+        "summary": "omega-evidence-proof/v0 status=passed surface=afterimage-repair subject=repair:finding-6e1678ea4432 checks=5",
+        "integrity": "verified"
+      },
+      "receipt": {
+        "protocol": "omega-evidence-proof/v0",
+        "status": "passed",
+        "generatedAt": "2026-12-22T16:42:23.855Z",
+        "surface": "afterimage-repair",
+        "subject": {
+          "kind": "repair",
+          "id": "finding-6e1678ea4432",
+          "ref": "c7b6120a0a419f11c52522f2ce20c87d5044207b",
+          "metadata": {
+            "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.created.",
+            "branch": "afterimage/night-2026-12-22-evening-stripe/finding-6e1678ea4432"
+          }
+        },
+        "checks": [
+          {
+            "id": "test",
+            "status": "passed",
+            "assertions": [
+              "the target's whole test suite passes with the repair, including a new regression test"
+            ],
+            "summary": "all tests passed"
+          },
+          {
+            "id": "secrets",
+            "status": "passed",
+            "assertions": [
+              "Tirion's SonarQube secret rules find no secret in a file the repair touched"
+            ],
+            "summary": "431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts"
+          },
+          {
+            "id": "gate",
+            "status": "passed",
+            "assertions": [
+              "the SonarQube quality gate passes on the pull request with no new open issue"
+            ],
+            "summary": "quality gate passed (https://github.com/Soujas447/afterimage/pull/83)"
+          },
+          {
+            "id": "replay",
+            "status": "passed",
+            "assertions": [
+              "held-out histories the repairer never saw keep every invariant and agree with the baseline"
+            ],
+            "summary": "320 held-out histories held"
+          },
+          {
+            "id": "challenge",
+            "status": "passed",
+            "assertions": [
+              "histories a second agent proposed to break the repair keep every invariant and agree with the baseline"
+            ],
+            "summary": "9 histories proposed by the critic held"
+          }
+        ],
+        "evidenceRefs": {
+          "ledger": [
+            "481a62ea3d9fedf905bdec7f271c3d8297e91bdc5a7d2b5405db7b5f30a4cc7d",
+            "ef58d13c71ae80b998aa82ab1437f2cf983c7d8322f96916e8b584a029f977ac"
+          ],
+          "evidence": [
+            "brief.md",
+            "critic-session-c7b6120a0a41.html",
+            "critic-session-c7b6120a0a41.html.atif",
+            "critic.json",
+            "diff.patch",
+            "finding.json",
+            "gate.json",
+            "replay.json",
+            "secrets.json",
+            "tests.txt",
+            "tirion-session-1.html",
+            "tirion-session-1.html.atif",
+            "tirion.json"
+          ],
+          "pullRequest": [
+            "https://github.com/Soujas447/afterimage/pull/83"
+          ]
+        },
+        "metrics": {
+          "attempts": 1
+        },
+        "metadata": {
+          "repair": "verified"
+        },
+        "integrity": {
+          "algorithm": "sha256",
+          "digest": "b9405715c337f9676488cc53af00ea7227caebb7ccb76e2f9c80d11318493fa5"
+        }
+      },
+      "tags": [
+        "proof-receipt",
+        "omega-evidence-proof/v0",
+        "afterimage-repair",
+        "passed",
+        "afterimage",
+        "verified"
+      ]
+    },
+    {
+      "id": "afterimage-finding-749e73555e6f-a4552e3608c8",
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "afterimage-repair",
+      "source": "afterimage-night",
+      "generatedAt": "2026-12-22T16:48:13.319Z",
+      "createdAt": "2026-12-22T16:48:13.319Z",
+      "fingerprint": "28d4bac61db91650f8ba9c72cf4629f810860896c5946b6cee456672932ae0f9",
+      "summary": {
+        "protocol": "omega-evidence-proof/v0",
+        "status": "passed",
+        "passed": true,
+        "surface": "afterimage-repair",
+        "generatedAt": "2026-12-22T16:48:13.319Z",
+        "checks": 5,
+        "failedChecks": 0,
+        "warningChecks": 0,
+        "skippedChecks": 0,
+        "summary": "omega-evidence-proof/v0 status=passed surface=afterimage-repair subject=repair:finding-749e73555e6f checks=5",
+        "integrity": "verified"
+      },
+      "receipt": {
+        "protocol": "omega-evidence-proof/v0",
+        "status": "passed",
+        "generatedAt": "2026-12-22T16:48:13.319Z",
+        "surface": "afterimage-repair",
+        "subject": {
+          "kind": "repair",
+          "id": "finding-749e73555e6f",
+          "ref": "a4552e3608c89771dcf32129ae2bcc69b6ab22b2",
+          "metadata": {
+            "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.created.",
+            "branch": "afterimage/night-2026-12-22-evening-stripe/finding-749e73555e6f"
+          }
+        },
+        "checks": [
+          {
+            "id": "test",
+            "status": "passed",
+            "assertions": [
+              "the target's whole test suite passes with the repair, including a new regression test"
+            ],
+            "summary": "all tests passed"
+          },
+          {
+            "id": "secrets",
+            "status": "passed",
+            "assertions": [
+              "Tirion's SonarQube secret rules find no secret in a file the repair touched"
+            ],
+            "summary": "431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts"
+          },
+          {
+            "id": "gate",
+            "status": "passed",
+            "assertions": [
+              "the SonarQube quality gate passes on the pull request with no new open issue"
+            ],
+            "summary": "quality gate passed (https://github.com/Soujas447/afterimage/pull/85)"
+          },
+          {
+            "id": "replay",
+            "status": "passed",
+            "assertions": [
+              "held-out histories the repairer never saw keep every invariant and agree with the baseline"
+            ],
+            "summary": "320 held-out histories held"
+          },
+          {
+            "id": "challenge",
+            "status": "passed",
+            "assertions": [
+              "histories a second agent proposed to break the repair keep every invariant and agree with the baseline"
+            ],
+            "summary": "7 histories proposed by the critic held"
+          }
+        ],
+        "evidenceRefs": {
+          "ledger": [
+            "8c7d8e580314910204e6e7949ce5bd8328a7d3a9e1aef7e6cd1e6c1bc8656c23",
+            "5e0714242116555bd2bb6f922c1bf27a9d6ec47d54e9da084c82fb417192b0e8"
+          ],
+          "evidence": [
+            "brief.md",
+            "critic-session-a4552e3608c8.html",
+            "critic-session-a4552e3608c8.html.atif",
+            "critic.json",
+            "diff.patch",
+            "finding.json",
+            "gate.json",
+            "replay.json",
+            "secrets.json",
+            "tests.txt",
+            "tirion-session-1.html",
+            "tirion-session-1.html.atif",
+            "tirion-session-2.html",
+            "tirion-session-2.html.atif",
+            "tirion.json"
+          ],
+          "pullRequest": [
+            "https://github.com/Soujas447/afterimage/pull/85"
+          ]
+        },
+        "metrics": {
+          "attempts": 2
+        },
+        "metadata": {
+          "repair": "verified"
+        },
+        "integrity": {
+          "algorithm": "sha256",
+          "digest": "f7a6b1efe29d3f590ec8064036c6aead3ed192cfd3b5f0e84a290756dc6d63f8"
+        }
+      },
+      "tags": [
+        "proof-receipt",
+        "omega-evidence-proof/v0",
+        "afterimage-repair",
+        "passed",
+        "afterimage",
+        "verified"
+      ]
+    },
+    {
+      "id": "afterimage-combined-cc1bae182967",
+      "protocol": "omega-evidence-proof/v0",
+      "status": "passed",
+      "passed": true,
+      "surface": "afterimage-repair",
+      "source": "afterimage-night",
+      "generatedAt": "2026-12-22T16:51:39.768Z",
+      "createdAt": "2026-12-22T16:51:39.768Z",
+      "fingerprint": "2782f88abc14092889b8595e53c7f0d0d9bef95a02bc8e0c3a42a35e9604bfb9",
+      "summary": {
+        "protocol": "omega-evidence-proof/v0",
+        "status": "passed",
+        "passed": true,
+        "surface": "afterimage-repair",
+        "generatedAt": "2026-12-22T16:51:39.768Z",
+        "checks": 4,
+        "failedChecks": 0,
+        "warningChecks": 0,
+        "skippedChecks": 0,
+        "summary": "omega-evidence-proof/v0 status=passed surface=afterimage-repair subject=repair:combined checks=4",
+        "integrity": "verified"
+      },
+      "receipt": {
+        "protocol": "omega-evidence-proof/v0",
+        "status": "passed",
+        "generatedAt": "2026-12-22T16:51:39.768Z",
+        "surface": "afterimage-repair",
+        "subject": {
+          "kind": "repair",
+          "id": "combined",
+          "ref": "cc1bae18296762b1d33d21d85df510de94c76b43",
+          "metadata": {
+            "title": "1 verified repairs, checked together",
+            "branch": "afterimage/night-2026-12-22-evening-stripe/combined"
+          }
+        },
+        "checks": [
+          {
+            "id": "test",
+            "status": "passed",
+            "assertions": [
+              "the target's whole test suite passes with the repair, including a new regression test"
+            ],
+            "summary": "all tests passed, every repair's regression test included"
+          },
+          {
+            "id": "secrets",
+            "status": "passed",
+            "assertions": [
+              "Tirion's SonarQube secret rules find no secret in a file the repair touched"
+            ],
+            "summary": "431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts"
+          },
+          {
+            "id": "gate",
+            "status": "passed",
+            "assertions": [
+              "the SonarQube quality gate passes on the pull request with no new open issue"
+            ],
+            "summary": "quality gate passed (https://github.com/Soujas447/afterimage/pull/89)"
+          },
+          {
+            "id": "replay",
+            "status": "passed",
+            "assertions": [
+              "held-out histories the repairer never saw keep every invariant and agree with the baseline"
+            ],
+            "summary": "2 replays held over 640 held-out histories"
+          }
+        ],
+        "evidenceRefs": {
+          "ledger": [
+            "e54f03c314e9513cad412aa0834414437a7973fc45a44f3e0506d623c772df93",
+            "5d738b465f2e9be03fe4e12934575019f6f6c07c59a9108ebb48762341849ec6",
+            "a67aa8dca53372329a462ccb57aa3a14ec3a7a5cba86a1faf933e913442b3697",
+            "0abf9540989dd617412be77302c0f6c5d71d550e33580a018968520a20014b3c",
+            "5dedf0ac45d555cab74ee4cfe5a924365a6ff4ebace39a3559f0b71c8af6cc0a",
+            "b48fd5f0ecac04d647ca532b31503575b343210c1d20f266fb9b2c570df322ba",
+            "55321467aee5a0c5098d1903d4d1b2fb4736d3c80e49155cf614a7490a522f59",
+            "5bf86d0a6a0623559ab69f9583be9f6cc65bdc3d6eeaf9de6baec9eba8f8eb07"
+          ],
+          "evidence": [
+            "diff.patch",
+            "gate.json",
+            "replay.json",
+            "secrets.json",
+            "tests.txt"
+          ],
+          "pullRequest": [
+            "https://github.com/Soujas447/afterimage/pull/89"
+          ]
+        },
+        "metrics": {
+          "attempts": 1
+        },
+        "metadata": {
+          "repair": "verified"
+        },
+        "integrity": {
+          "algorithm": "sha256",
+          "digest": "2b9a5d4b71ff443b0c0f5367003c757cb9840c96617193595eeb616b4b612e0d"
+        }
+      },
+      "tags": [
+        "proof-receipt",
+        "omega-evidence-proof/v0",
+        "afterimage-repair",
+        "passed",
+        "afterimage",
+        "verified"
+      ]
+    }
+  ]
+}

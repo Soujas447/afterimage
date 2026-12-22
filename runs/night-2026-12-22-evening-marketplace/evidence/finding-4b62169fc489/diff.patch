@@ -1,0 +1,38 @@
+diff --git a/targets/marketplace/src/handlers/auctions.test.ts b/targets/marketplace/src/handlers/auctions.test.ts
+new file mode 100644
+index 0000000..caeeae2
+--- /dev/null
++++ b/targets/marketplace/src/handlers/auctions.test.ts
+@@ -0,0 +1,19 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { callsTo, send, startApp } from "../testing.ts";
++
++test("a sale redelivery does not charge again after the charge succeeds but acknowledgement fails", () => {
++  const app = startApp();
++  let crash = true;
++  app.afterCall = () => {
++    if (!crash) return;
++    crash = false;
++    throw new Error("simulated crash after outside effect");
++  };
++  assert.throws(() => send(app, "sale.created", { auctionId: "a-1", bidder: "ann", amount: 40 }, "sale-1"), /simulated crash/);
++
++  app.afterCall = undefined;
++  send(app, "sale.created", { auctionId: "a-1", bidder: "ann", amount: 40 }, "sale-1");
++
++  assert.equal(callsTo(app, "card.charge"), 1);
++});
+diff --git a/targets/marketplace/src/handlers/auctions.ts b/targets/marketplace/src/handlers/auctions.ts
+index 15ef1b3..3f1fff0 100644
+--- a/targets/marketplace/src/handlers/auctions.ts
++++ b/targets/marketplace/src/handlers/auctions.ts
+@@ -27,7 +27,7 @@ export function registerAuctions({ bus, store, gateways }: Market): void {
+ 
+   bus.on("sale.created", (event) => {
+     if (store.handled.has(event.id)) return;
+-    gateways.card.charge(event.payload.auctionId, event.payload.amount);
+     store.handled.add(event.id);
++    gateways.card.charge(event.payload.auctionId, event.payload.amount);
+   });
+ }

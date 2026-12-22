@@ -1,0 +1,18 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-22T16:55:21.336Z",
+    "status": "completed",
+    "sessionId": "sess_21dd4a978d0e932a",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Updated the evidence-added handler to ignore events for terminal disputes, and added a regression test confirming a resolved dispute stays resolved with its outcome intact.\n\nBoth requested checks passed: the marketplace tests (9/9) and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 68794,
+      "outputTokens": 838,
+      "estimatedUsdMicros": 1865,
+      "subscriptionCoveredUsdMicros": 1865
+    },
+    "exitCode": 0
+  }
+]

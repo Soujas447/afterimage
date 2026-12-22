@@ -1,0 +1,120 @@
+{
+  "reviews": [
+    {
+      "commit": "2d4a31e849c521f551559cdcfc2bf01e404179ff",
+      "at": "2026-12-22T17:06:07.349Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_126ca5a4c04550f4",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests the assumption that a waived return is recorded before a later received event; the received handler should not issue a second refund.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"return-refunded-2\",\n        \"beforeEventId\": \"return-refunded-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests that a duplicate received event after the first refund sees the saved received status and does not refund again.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"return-refunded-1\",\n        \"afterEventId\": \"return-refunded-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests the assumption that a received event with no existing return is harmless even when the request arrives later.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"return-refunded-1\",\n        \"beforeEventId\": \"return-refunded-0\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests whether repeated waiver delivery preserves the waived status and prevents a later received event from refunding again.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"return-refunded-2\",\n        \"afterEventId\": \"return-refunded-2\"\n      },\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"return-refunded-2\",\n        \"beforeEventId\": \"return-refunded-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests whether receiving and then waiving leaves a terminal received status that prevents the waiver from causing another refund.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"return-refunded-1\",\n        \"afterEventId\": \"return-refunded-1\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"return-refunded-2\",\n        \"afterEventId\": \"return-refunded-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests whether request redelivery after a waiver leaves the waived marker intact, so receipt does not refund a second time.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"return-refunded-0\",\n        \"afterEventId\": \"return-refunded-2\"\n      },\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"return-refunded-1\",\n        \"afterEventId\": \"return-refunded-2\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 27678,
+          "outputTokens": 1273,
+          "estimatedUsdMicros": 1549,
+          "subscriptionCoveredUsdMicros": 1549
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that a waived return is recorded before a later received event; the received handler should not issue a second refund.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "return-refunded-2",
+              "beforeEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests that a duplicate received event after the first refund sees the saved received status and does not refund again.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-1",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that a received event with no existing return is harmless even when the request arrives later.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "return-refunded-1",
+              "beforeEventId": "return-refunded-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether repeated waiver delivery preserves the waived status and prevents a later received event from refunding again.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-2",
+              "afterEventId": "return-refunded-2"
+            },
+            {
+              "type": "reorder",
+              "eventId": "return-refunded-2",
+              "beforeEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether receiving and then waiving leaves a terminal received status that prevents the waiver from causing another refund.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-1",
+              "afterEventId": "return-refunded-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "return-refunded-2",
+              "afterEventId": "return-refunded-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests whether request redelivery after a waiver leaves the waived marker intact, so receipt does not refund a second time.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "return-refunded-0",
+              "afterEventId": "return-refunded-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "return-refunded-1",
+              "afterEventId": "return-refunded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

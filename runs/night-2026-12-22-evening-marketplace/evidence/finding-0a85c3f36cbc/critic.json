@@ -1,0 +1,114 @@
+{
+  "reviews": [
+    {
+      "commit": "d36f18bdf6b9fba3f4c3bc3237a5ffdbcc43d49e",
+      "at": "2026-12-22T17:09:33.099Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_0598c36726ce1a38",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests the assumption that verification.started is delivered before verification.timed-out; if it arrives late, the timeout may be ignored and the later approval may win.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"verification-timed-out-0\",\n        \"afterEventId\": \"verification-timed-out-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests the assumption that a timeout after approval cannot overwrite the approved terminal state.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"verification-timed-out-2\",\n        \"beforeEventId\": \"verification-timed-out-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests whether the timeout guard still preserves expiry when a late start arrives after the timeout was ignored for lack of a record.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"verification-timed-out-0\",\n        \"afterEventId\": \"verification-timed-out-1\"\n      },\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"verification-timed-out-2\",\n        \"beforeEventId\": \"verification-timed-out-0\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests whether the repair relies on timeout delivery being unique before approval; the duplicated timeout should not change an approved terminal state.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"verification-timed-out-1\",\n        \"afterEventId\": \"verification-timed-out-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests the assumption that a timeout can be safely redelivered after its state save and still leave a later approval protected.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"verification-timed-out-1\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests whether repeated start delivery can reset an expired verification before approval, despite the handler's existing-record guard.\",\n    \"perturbations\": [\n      {\n        \"type\": \"duplicate\",\n        \"eventId\": \"verification-timed-out-0\",\n        \"afterEventId\": \"verification-timed-out-1\"\n      },\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"verification-timed-out-2\",\n        \"beforeEventId\": \"verification-timed-out-1\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 55084,
+          "outputTokens": 1083,
+          "estimatedUsdMicros": 1671,
+          "subscriptionCoveredUsdMicros": 1671
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that verification.started is delivered before verification.timed-out; if it arrives late, the timeout may be ignored and the later approval may win.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "verification-timed-out-0",
+              "afterEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that a timeout after approval cannot overwrite the approved terminal state.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-2",
+              "beforeEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests whether the timeout guard still preserves expiry when a late start arrives after the timeout was ignored for lack of a record.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "verification-timed-out-0",
+              "afterEventId": "verification-timed-out-1"
+            },
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-2",
+              "beforeEventId": "verification-timed-out-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests whether the repair relies on timeout delivery being unique before approval; the duplicated timeout should not change an approved terminal state.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "verification-timed-out-1",
+              "afterEventId": "verification-timed-out-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that a timeout can be safely redelivered after its state save and still leave a later approval protected.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests whether repeated start delivery can reset an expired verification before approval, despite the handler's existing-record guard.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "verification-timed-out-0",
+              "afterEventId": "verification-timed-out-1"
+            },
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-2",
+              "beforeEventId": "verification-timed-out-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-22T16:59:08.343Z",
+    "status": "completed",
+    "sessionId": "sess_1f2daabdedbbbf58",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Moved the return-request state save before `carrier.buyLabel`, so redelivery sees the return as already requested and does not buy another label. Added a regression test that simulates a crash after the label purchase.\n\nVerification passed: all 9 marketplace tests and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 100074,
+      "outputTokens": 1034,
+      "estimatedUsdMicros": 2342,
+      "subscriptionCoveredUsdMicros": 2342
+    },
+    "exitCode": 0
+  }
+]

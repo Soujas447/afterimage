@@ -1,0 +1,151 @@
+{
+  "reviews": [
+    {
+      "commit": "a4552e3608c89771dcf32129ae2bcc69b6ab22b2",
+      "at": "2026-12-22T16:48:11.277Z",
+      "status": "passed",
+      "summary": "7 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_5f6930b1b35e28e2",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests the assumption that Stripe's retrieved state is deleted before a delayed stale create is handled; delay the deletion until after that create and it may restore the price in the meantime.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-withdrawn-3\", \"afterEventId\": \"evt-price-withdrawn-1\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether duplicate delivery of the stale create can restore a deleted price when it arrives before the deletion event.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-withdrawn-3\", \"afterEventId\": \"evt-price-withdrawn-1\"},\n      {\"type\": \"duplicate\", \"eventId\": \"evt-price-withdrawn-1\", \"afterEventId\": \"evt-price-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests the assumption that a deletion arrives before any delayed create; a delayed deletion leaves a window in which the create can upsert its stale payload.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-withdrawn-3\", \"afterEventId\": \"evt-price-withdrawn-2\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-price-withdrawn-1\", \"afterEventId\": \"evt-price-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether replaying a stale update after a newer inactive update writes the event payload rather than the latest retrieved object.\",\n    \"perturbations\": [\n      {\"type\": \"duplicate\", \"eventId\": \"evt-price-withdrawn-1\", \"afterEventId\": \"evt-price-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests the parallel product guard's assumption that deletion has already been delivered before a delayed stale create is checked.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-2\", \"afterEventId\": \"evt-product-withdrawn-0\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether a duplicate stale product update can upsert its payload before a delayed deletion removes the product.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-2\", \"afterEventId\": \"evt-product-withdrawn-1\"},\n      {\"type\": \"duplicate\", \"eventId\": \"evt-product-withdrawn-0\", \"afterEventId\": \"evt-product-withdrawn-1\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests the assumption that canceled state is already visible to retrieve when a stale subscription update is processed after cancellation.\",\n    \"perturbations\": [\n      {\"type\": \"duplicate\", \"eventId\": \"evt-subscription-canceled-3\", \"afterEventId\": \"evt-subscription-canceled-4\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests crash-after-effect replay of cancellation, where the handler may have written canceled state before stopping and then process a stale update.\",\n    \"perturbations\": [\n      {\"type\": \"crash-after-effect\", \"eventId\": \"evt-subscription-canceled-4\", \"effectIndex\": 1},\n      {\"type\": \"duplicate\", \"eventId\": \"evt-subscription-canceled-3\", \"afterEventId\": \"evt-subscription-canceled-4\"}\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 85280,
+          "outputTokens": 1804,
+          "estimatedUsdMicros": 3001,
+          "subscriptionCoveredUsdMicros": 3001
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests the assumption that Stripe's retrieved state is deleted before a delayed stale create is handled; delay the deletion until after that create and it may restore the price in the meantime.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-3",
+              "afterEventId": "evt-price-withdrawn-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether duplicate delivery of the stale create can restore a deleted price when it arrives before the deletion event.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-3",
+              "afterEventId": "evt-price-withdrawn-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests the assumption that a deletion arrives before any delayed create; a delayed deletion leaves a window in which the create can upsert its stale payload.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-3",
+              "afterEventId": "evt-price-withdrawn-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether replaying a stale update after a newer inactive update writes the event payload rather than the latest retrieved object.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests the parallel product guard's assumption that deletion has already been delivered before a delayed stale create is checked.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-2",
+              "afterEventId": "evt-product-withdrawn-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a duplicate stale product update can upsert its payload before a delayed deletion removes the product.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-2",
+              "afterEventId": "evt-product-withdrawn-1"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests the assumption that canceled state is already visible to retrieve when a stale subscription update is processed after cancellation.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests crash-after-effect replay of cancellation, where the handler may have written canceled state before stopping and then process a stale update.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-subscription-canceled-4",
+              "effectIndex": 1
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-subscription-canceled-3",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

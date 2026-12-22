@@ -138,3 +138,17 @@ test("the morning summary says a repair SonarQube never saw is not verified", ()
   assert.match(summary, /Needs you: 1 repair branch to review \(nothing was merged\)/);
   assert.doesNotMatch(summary, /critic could not break/);
 });
+
+test("a repair that a check turned down is reported under what went wrong", () => {
+  const report = withCopy((dir) => {
+    const run = readRun(dir);
+    const inv = Object.values(run.state?.investigations ?? {})[0];
+    assert.ok(inv !== undefined);
+    const last = run.records.at(-1);
+    assert.ok(last !== undefined);
+    const record = { ...last, seq: last.seq + 1, investigationId: inv.id, kind: "fact", message: "replay failed for 151c0ccbb6cc", prev: last.hash };
+    writeFileSync(path.join(dir, "ledger.jsonl"), `${readFileSync(path.join(dir, "ledger.jsonl"), "utf8")}${JSON.stringify(record)}\n`);
+  });
+  const turnedDown = report.wentWrong.filter((item) => /at 151c0ccbb6cc failed its held-out replay/.test(item.text));
+  assert.equal(turnedDown.length, 1);
+});

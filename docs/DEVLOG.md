@@ -123,3 +123,13 @@ In the Vercel runs, four findings got four repairs, though they come from two ca
 ## 22 Dec — a morning report you can read in ten seconds
 
 The report for the marketplace run was 108 lines. It was honest, but nobody reads 108 lines over breakfast. `report.md` and the UI's report page now open with "Good morning", five plain lines that sum up the sections below: bugs found and how many repairs were verified, repairs that SonarQube never checked (called "not verified", never "passed"), what needs a person, what went wrong and which checks never ran. Every number is counted from the claims below it, and those claims carry ledger hashes. The published Dec 22 reports were left as they were, because committed runs are not regenerated.
+
+## 22 Dec — the final runs, after SonarQube came back
+
+At 14:35 UTC Sonar wrote that newly opened pull requests should be analysed again. Both targets went again at 16:38:53 UTC on main at 4279b36, for six hours. The marketplace run was killed at 16:39:07 with `taskkill /F /T` while Tirion was repairing, and resumed from checkpoint 2 at 16:39:17. The first gate answered 54 seconds after its pull request opened, and the first repair was verified at 16:41:51.
+
+Marketplace: 12 of 12 repairs verified, then combined and verified again together. Vercel's webhook: 4 findings, 2 repairs verified and 2 findings covered by them. The critic reviewed all 14 repairs (102 histories proposed, 99 run) and confirmed no objection.
+
+The most useful moment came from the price repair on Vercel's code. Its first attempt passed its tests and SonarQube's gate, and the held-out replay then found 21 histories it still broke. The verifier sent it back, Tirion continued the same session, and attempt 2 held. The run's `report.md` says nothing went wrong, because that attempt is still recorded as committed. The report now lists any repair a check turned down, from the ledger record that says so. The published `report.md` was written by the run and is left as it was; the interface builds the report fresh and shows it.
+
+Two things the runs do not hide. The two Vercel repairs change the same lines, so only one went onto the combined branch. And three of the five Tirion transcripts on Vercel's code show the local Windows user name in paths, so they were left out of the published copy; `OMISSIONS.md` names them.

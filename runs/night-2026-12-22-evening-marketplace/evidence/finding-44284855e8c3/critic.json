@@ -1,0 +1,129 @@
+{
+  "reviews": [
+    {
+      "commit": "aee45b9fb10c15fc277bc83c0e06034440ec9118",
+      "at": "2026-12-22T16:51:57.181Z",
+      "status": "passed",
+      "summary": "7 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_39e147c014f7ea90",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"auction-sold\",\n    \"reason\": \"Tests the assumption that the close event is processed after both bids; delaying it until after the sale is created may expose whether the sale charges using stale auction state.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"auction-sold-3\",\n        \"afterEventId\": \"auction-sold-3:sale.created\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"auction-sold\",\n    \"reason\": \"Tests the assumption that a close is processed only once; redelivering it may reveal whether publishing the sale is idempotent.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"auction-sold-3\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"auction-sold\",\n    \"reason\": \"Tests the assumption that state is saved before the sale effect; a crash after the sale charge but before the handled marker could charge the winner twice.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"auction-sold-3:sale.created\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"booking-paid\",\n    \"reason\": \"Tests the assumption that payment arrives before expiry; delaying payment until after expiry may leave the booking expired instead of paid.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"booking-paid-1\",\n        \"afterEventId\": \"booking-paid-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"invoice-reminded\",\n    \"reason\": \"Tests the assumption that reminders cannot arrive after payment; delaying the reminder until after payment may move a paid invoice back to overdue.\",\n    \"perturbations\": [\n      {\n        \"type\": \"delay\",\n        \"eventId\": \"invoice-reminded-1\",\n        \"afterEventId\": \"invoice-reminded-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"payout-settled\",\n    \"reason\": \"Tests the assumption that settlement follows approval only once; redelivering approval may transfer the payout twice.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"payout-settled-1\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests the assumption that return state is saved before the refund effect; crashing after refund could repeat it on redelivery.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"return-refunded-1\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"reward-unlocked\",\n    \"reason\": \"Tests the assumption that a reward event is processed only once; redelivery may issue a second voucher because no handled marker is saved.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"reward-unlocked-1\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 93682,
+          "outputTokens": 1246,
+          "estimatedUsdMicros": 2377,
+          "subscriptionCoveredUsdMicros": 2377
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that the close event is processed after both bids; delaying it until after the sale is created may expose whether the sale charges using stale auction state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "auction-sold-3",
+              "afterEventId": "auction-sold-3:sale.created"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that a close is processed only once; redelivering it may reveal whether publishing the sale is idempotent.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "auction-sold-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that state is saved before the sale effect; a crash after the sale charge but before the handled marker could charge the winner twice.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "auction-sold-3:sale.created",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the assumption that payment arrives before expiry; delaying payment until after expiry may leave the booking expired instead of paid.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-1",
+              "afterEventId": "booking-paid-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that reminders cannot arrive after payment; delaying the reminder until after payment may move a paid invoice back to overdue.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that settlement follows approval only once; redelivering approval may transfer the payout twice.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that return state is saved before the refund effect; crashing after refund could repeat it on redelivery.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that a reward event is processed only once; redelivery may issue a second voucher because no handled marker is saved.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

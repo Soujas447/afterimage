@@ -1,0 +1,66 @@
+== commit 813c6ff15e2071fdf5732d974aaa34b2186c6e2d, exit code 0 ==
+TAP version 13
+# Subtest: a paid booking is confirmed and an unpaid one expires
+ok 1 - a paid booking is confirmed and an unpaid one expires
+  ---
+  duration_ms: 6.4688
+  type: 'test'
+  ...
+# Subtest: a paid invoice cannot be voided
+ok 2 - a paid invoice cannot be voided
+  ---
+  duration_ms: 0.6477
+  type: 'test'
+  ...
+# Subtest: an approved payout is transferred once and settles
+ok 3 - an approved payout is transferred once and settles
+  ---
+  duration_ms: 0.4702
+  type: 'test'
+  ...
+# Subtest: the highest bidder wins the auction and is charged
+ok 4 - the highest bidder wins the auction and is charged
+  ---
+  duration_ms: 0.5769
+  type: 'test'
+  ...
+# Subtest: a purchase earns points and unlocks a voucher
+ok 5 - a purchase earns points and unlocks a voucher
+  ---
+  duration_ms: 0.4711
+  type: 'test'
+  ...
+# Subtest: a returned item is refunded once it is received
+ok 6 - a returned item is refunded once it is received
+  ---
+  duration_ms: 0.3967
+  type: 'test'
+  ...
+# Subtest: a dispute, a verification, a gift card and a parcel reach their last state
+ok 7 - a dispute, a verification, a gift card and a parcel reach their last state
+  ---
+  duration_ms: 0.8369
+  type: 'test'
+  ...
+# Subtest: every scenario runs in order and its events are the ones the handlers emit
+ok 8 - every scenario runs in order and its events are the ones the handlers emit
+  ---
+  duration_ms: 3.5231
+  type: 'test'
+  ...
+# Subtest: a redelivered return request does not buy a second shipping label after a crash
+ok 9 - a redelivered return request does not buy a second shipping label after a crash
+  ---
+  duration_ms: 5.5213
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 288.895
+

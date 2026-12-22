@@ -1,0 +1,30 @@
+diff --git a/targets/marketplace/src/handlers/verifications.test.ts b/targets/marketplace/src/handlers/verifications.test.ts
+new file mode 100644
+index 0000000..9b8f329
+--- /dev/null
++++ b/targets/marketplace/src/handlers/verifications.test.ts
+@@ -0,0 +1,11 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a timed-out verification cannot leave an approved terminal state", () => {
++  const app = startApp();
++  send(app, "verification.started", { verificationId: "v-1" });
++  send(app, "verification.approved", { verificationId: "v-1" });
++  send(app, "verification.timed-out", { verificationId: "v-1" });
++  assert.equal(app.store.verifications.get("v-1")?.status, "approved");
++});
+diff --git a/targets/marketplace/src/handlers/verifications.ts b/targets/marketplace/src/handlers/verifications.ts
+index 8e579dc..75db9af 100644
+--- a/targets/marketplace/src/handlers/verifications.ts
++++ b/targets/marketplace/src/handlers/verifications.ts
+@@ -16,7 +16,7 @@ export function registerVerifications({ bus, store }: Market): void {
+ 
+   bus.on("verification.timed-out", ({ payload }) => {
+     const verification = store.verifications.get(payload.verificationId);
+-    if (!verification || verification.status === "expired") return;
++    if (!verification || TERMINAL_VERIFICATION_STATES.includes(verification.status)) return;
+     verification.status = "expired";
+     store.verifications.save(verification);
+   });

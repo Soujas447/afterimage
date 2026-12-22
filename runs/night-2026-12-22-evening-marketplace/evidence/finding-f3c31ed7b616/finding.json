@@ -1,0 +1,208 @@
+{
+  "id": "finding-f3c31ed7b616",
+  "verdict": "confirmed",
+  "title": "Once a giftCard reaches \"redeemed\" it never changes state. Broken on giftCard while handling gift-card.activated.",
+  "invariantId": "terminal-state:giftCard:redeemed",
+  "minimal": {
+    "id": "exp-2bd4289bccde",
+    "scenarioId": "gift-card-redeemed",
+    "hypothesis": "If gift-card.activated is delayed until after gift-card.redeemed, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "gift-card-redeemed-1",
+        "afterEventId": "gift-card-redeemed-2"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "giftCard",
+          "id": "g-1",
+          "state": "redeemed",
+          "fields": {
+            "amount": 2500
+          }
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "giftCard",
+          "id": "g-1",
+          "state": "active",
+          "fields": {
+            "amount": 2500
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:giftCard:redeemed",
+        "deliverySeq": 2,
+        "explanation": "giftCard g-1 left terminal state redeemed for active on event gift-card-redeemed-1"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "670d3f73781148aaed84ba240fb70002556b1eb465f69d33b6d50db59001bdf2"
+  },
+  "history": {
+    "scenarioId": "gift-card-redeemed",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "gift-card-redeemed-1",
+        "afterEventId": "gift-card-redeemed-2"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "gift-card-redeemed-0",
+          "type": "gift-card.purchased",
+          "source": "outside",
+          "correlationId": "gift-card-redeemed",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "giftCardId": "g-1",
+            "amount": 2500
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "giftCard",
+            "entityId": "g-1",
+            "from": null,
+            "to": "inactive",
+            "eventId": "gift-card-redeemed-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "gift-card-redeemed-2",
+          "type": "gift-card.redeemed",
+          "source": "outside",
+          "correlationId": "gift-card-redeemed",
+          "causationIds": [
+            "gift-card-redeemed-1"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "giftCardId": "g-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "giftCard",
+            "entityId": "g-1",
+            "from": "inactive",
+            "to": "redeemed",
+            "eventId": "gift-card-redeemed-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "gift-card-redeemed-1",
+          "type": "gift-card.activated",
+          "source": "outside",
+          "correlationId": "gift-card-redeemed",
+          "causationIds": [
+            "gift-card-redeemed-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "giftCardId": "g-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "delay",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "giftCard",
+            "entityId": "g-1",
+            "from": "redeemed",
+            "to": "active",
+            "eventId": "gift-card-redeemed-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "giftCard",
+          "id": "g-1",
+          "state": "active",
+          "fields": {
+            "amount": 2500
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-f1d8f010b292",
+    "exp-822cdfa7be12",
+    "exp-51abe19c63cb",
+    "exp-bd73be0ae66e",
+    "exp-3a1057771d5b",
+    "exp-bbf9953caf50",
+    "exp-cec7ec82150a",
+    "exp-21b1dd499eff",
+    "exp-26d0604209e0",
+    "exp-0584d35a009d",
+    "exp-111414e603b9",
+    "exp-d8865eb0c9f3",
+    "exp-72aa4d99698f",
+    "exp-93cca4c9c0c1",
+    "exp-02d3a3e8c829",
+    "exp-89962fc1941f",
+    "exp-6cd327898d58",
+    "exp-b443420b7879"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 18,
+      "endLine": 18,
+      "excerpt": "export const TERMINAL_GIFT_CARD_STATES: readonly string[] = [\"redeemed\"];"
+    },
+    {
+      "file": "src/handlers/giftCards.ts",
+      "line": 19,
+      "endLine": 19,
+      "excerpt": "    if (!giftCard || TERMINAL_GIFT_CARD_STATES.includes(giftCard.status)) return;"
+    }
+  ]
+}

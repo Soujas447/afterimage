@@ -1,0 +1,131 @@
+{
+  "reviews": [
+    {
+      "commit": "45be90740ba338c574da3e982161321d8e0540e1",
+      "at": "2026-12-22T17:15:04.875Z",
+      "status": "passed",
+      "summary": "8 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_47ae991cf7a06532",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"payout-settled\",\"reason\":\"Tests the assumption that an outside transfer is followed by a saved status: crashing after the transfer and redelivering approval may transfer the payout twice.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"payout-settled-1\",\"effectIndex\":1}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that the saved received status prevents a repeated refund: crashing after the refund and redelivering receipt may refund twice.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"return-refunded-1\",\"effectIndex\":1}]},{\"scenarioId\":\"return-refunded\",\"reason\":\"Tests the assumption that buying a label is followed by a saved return: crashing after the label purchase and redelivering the request may buy another label.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"return-refunded-0\",\"effectIndex\":1}]},{\"scenarioId\":\"auction-sold\",\"reason\":\"Tests the assumption that recording a handled sale follows the charge: crashing after the charge and redelivering the sale may charge the winner twice.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"auction-sold-3:sale.created\",\"effectIndex\":1}]},{\"scenarioId\":\"reward-unlocked\",\"reason\":\"Tests the assumption that voucher issuance is remembered: duplicating the unlock after the first event may issue a second voucher.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"reward-unlocked-1\",\"afterEventId\":\"reward-unlocked-1\"}]},{\"scenarioId\":\"parcel-delivered\",\"reason\":\"Tests the repair's assumption that dispatch establishes the parcel before delivery and scan: delaying dispatch until after both later events may leave the parcel dispatched despite a delivery event.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"parcel-delivered-0\",\"afterEventId\":\"parcel-delivered-2\"}]},{\"scenarioId\":\"booking-paid\",\"reason\":\"Tests whether paid and expired events remain safe when their normal order is reversed: delaying payment until after expiry may leave a booking confirmed after it expired.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"booking-paid-1\",\"afterEventId\":\"booking-paid-2\"}]},{\"scenarioId\":\"invoice-reminded\",\"reason\":\"Tests the assumption that a reminder cannot overwrite a terminal paid state: delaying the reminder until after payment may move the invoice from paid to overdue.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"invoice-reminded-1\",\"afterEventId\":\"invoice-reminded-2\"}]}]",
+        "usage": {
+          "inputTokens": 61189,
+          "outputTokens": 1505,
+          "estimatedUsdMicros": 2229,
+          "subscriptionCoveredUsdMicros": 2229
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that an outside transfer is followed by a saved status: crashing after the transfer and redelivering approval may transfer the payout twice.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that the saved received status prevents a repeated refund: crashing after the refund and redelivering receipt may refund twice.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that buying a label is followed by a saved return: crashing after the label purchase and redelivering the request may buy another label.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-0",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that recording a handled sale follows the charge: crashing after the charge and redelivering the sale may charge the winner twice.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "auction-sold-3:sale.created",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that voucher issuance is remembered: duplicating the unlock after the first event may issue a second voucher.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "reward-unlocked-1",
+              "afterEventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "parcel-delivered",
+          "reason": "Tests the repair's assumption that dispatch establishes the parcel before delivery and scan: delaying dispatch until after both later events may leave the parcel dispatched despite a delivery event.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "parcel-delivered-0",
+              "afterEventId": "parcel-delivered-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests whether paid and expired events remain safe when their normal order is reversed: delaying payment until after expiry may leave a booking confirmed after it expired.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "booking-paid-1",
+              "afterEventId": "booking-paid-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that a reminder cannot overwrite a terminal paid state: delaying the reminder until after payment may move the invoice from paid to overdue.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "invoice-reminded-1",
+              "afterEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

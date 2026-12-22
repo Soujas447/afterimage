@@ -1,0 +1,66 @@
+== commit d36f18bdf6b9fba3f4c3bc3237a5ffdbcc43d49e, exit code 0 ==
+TAP version 13
+# Subtest: a paid booking is confirmed and an unpaid one expires
+ok 1 - a paid booking is confirmed and an unpaid one expires
+  ---
+  duration_ms: 4.4726
+  type: 'test'
+  ...
+# Subtest: a paid invoice cannot be voided
+ok 2 - a paid invoice cannot be voided
+  ---
+  duration_ms: 0.4228
+  type: 'test'
+  ...
+# Subtest: an approved payout is transferred once and settles
+ok 3 - an approved payout is transferred once and settles
+  ---
+  duration_ms: 0.2622
+  type: 'test'
+  ...
+# Subtest: the highest bidder wins the auction and is charged
+ok 4 - the highest bidder wins the auction and is charged
+  ---
+  duration_ms: 0.2722
+  type: 'test'
+  ...
+# Subtest: a purchase earns points and unlocks a voucher
+ok 5 - a purchase earns points and unlocks a voucher
+  ---
+  duration_ms: 0.2109
+  type: 'test'
+  ...
+# Subtest: a returned item is refunded once it is received
+ok 6 - a returned item is refunded once it is received
+  ---
+  duration_ms: 0.1732
+  type: 'test'
+  ...
+# Subtest: a dispute, a verification, a gift card and a parcel reach their last state
+ok 7 - a dispute, a verification, a gift card and a parcel reach their last state
+  ---
+  duration_ms: 0.454
+  type: 'test'
+  ...
+# Subtest: every scenario runs in order and its events are the ones the handlers emit
+ok 8 - every scenario runs in order and its events are the ones the handlers emit
+  ---
+  duration_ms: 2.0475
+  type: 'test'
+  ...
+# Subtest: a timed-out verification cannot leave an approved terminal state
+ok 9 - a timed-out verification cannot leave an approved terminal state
+  ---
+  duration_ms: 4.7782
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 288.4924
+

@@ -1,0 +1,36 @@
+diff --git a/targets/marketplace/src/handlers/parcels.test.ts b/targets/marketplace/src/handlers/parcels.test.ts
+new file mode 100644
+index 0000000..feb63c6
+--- /dev/null
++++ b/targets/marketplace/src/handlers/parcels.test.ts
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { send, startApp } from "../testing.ts";
++
++test("a scan cannot move a delivered parcel back into transit", () => {
++  const app = startApp();
++  send(app, "parcel.dispatched", { parcelId: "x-1" });
++  send(app, "parcel.delivered", { parcelId: "x-1" });
++
++  send(app, "parcel.scanned", { parcelId: "x-1", depot: "north" });
++
++  assert.deepEqual(app.store.parcels.get("x-1"), {
++    id: "x-1",
++    depot: "origin",
++    status: "delivered",
++  });
++});
+diff --git a/targets/marketplace/src/handlers/parcels.ts b/targets/marketplace/src/handlers/parcels.ts
+index 114f858..5e7f90b 100644
+--- a/targets/marketplace/src/handlers/parcels.ts
++++ b/targets/marketplace/src/handlers/parcels.ts
+@@ -9,7 +9,7 @@ export function registerParcels({ bus, store }: Market): void {
+ 
+   bus.on("parcel.scanned", ({ payload }) => {
+     const parcel = store.parcels.get(payload.parcelId);
+-    if (!parcel) return;
++    if (!parcel || TERMINAL_PARCEL_STATES.includes(parcel.status)) return;
+     parcel.status = "in-transit";
+     parcel.depot = payload.depot;
+     store.parcels.save(parcel);

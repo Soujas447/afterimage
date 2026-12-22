@@ -1,0 +1,555 @@
+2026-12-22T16:38:53.983Z [system] boot (start) at revision 4279b367828c
+2026-12-22T16:38:54.119Z [fact] cartographer map mapped 17 files: 32 handlers, 14 candidate invariants
+2026-12-22T16:38:55.065Z [fact] experimenter explore round 1 at budget 100: 3421 histories run, 9 impossible and 8 unsupported ones skipped, 796 new experiments, 25 findings
+2026-12-22T16:38:55.068Z [system] invariants never exercised, so their silence proves nothing: terminal-state:booking:cancelled, terminal-state:invoice:void
+2026-12-22T16:38:55.073Z [verdict] analyst finding-2e0333d33125 suspicious, left for a person: booking b-1 ends "expired"; every valid ordering ends "confirmed"
+2026-12-22T16:38:55.076Z [verdict] analyst finding-09bdddb94577 suspicious, left for a person: booking b-1 ends "held"; every valid ordering ends "confirmed"
+2026-12-22T16:38:55.079Z [verdict] analyst finding-7a3b0c786f92 confirmed: Once a booking reaches "expired" it never changes state. Broken on booking while handling booking.paid.
+2026-12-22T16:38:55.082Z [verdict] analyst finding-03e3fb38f3fe needs-review, left for a person: invoice i-1 ends "issued"; the nominal ordering ends "paid"
+2026-12-22T16:38:55.086Z [verdict] analyst finding-b0dd28966bc9 confirmed: Once an invoice reaches "paid" it never changes state. Broken on invoice while handling invoice.reminder-due.
+2026-12-22T16:38:55.091Z [verdict] analyst finding-368953365095 suspicious, left for a person: payout p-1 ends "requested"; every valid ordering ends "settled"
+2026-12-22T16:38:55.094Z [verdict] analyst finding-376bc670c8cf confirmed: A payout is transferred to the seller's bank only once. Broken on bank.transfer while handling payout.approved.
+2026-12-22T16:38:55.097Z [verdict] analyst finding-da4c9d7b93e2 needs-review, left for a person: auction a-1 ends with highest 50; the nominal ordering ends with highest 95
+2026-12-22T16:38:55.100Z [verdict] analyst finding-4b62169fc489 confirmed: The winner of an auction is charged only once. Broken on card.charge while handling sale.created.
+2026-12-22T16:38:55.105Z [verdict] analyst finding-44284855e8c3 confirmed: Once an auction reaches "closed" it never changes state. Broken on auction while handling bid.placed.
+2026-12-22T16:38:55.108Z [verdict] analyst finding-6cee783d1a82 suspicious, left for a person: account c-1 ends with points 200; every valid ordering ends with points 100
+2026-12-22T16:38:55.111Z [verdict] analyst finding-62ea79e865fd confirmed: A reward issues only one voucher. Broken on voucher.issue while handling reward.unlocked.
+2026-12-22T16:38:55.114Z [verdict] analyst finding-3b0e851bd52c needs-review, left for a person: dispute d-1 ends "open"; the nominal ordering ends "resolved"
+2026-12-22T16:38:55.117Z [verdict] analyst finding-d30fedcb7ddc confirmed: Once a dispute reaches "resolved" it never changes state. Broken on dispute while handling dispute.evidence-added.
+2026-12-22T16:38:55.122Z [verdict] analyst finding-4c31c8b89628 needs-review, left for a person: itemReturn r-1 ends "waived"; the nominal ordering ends "received"
+2026-12-22T16:38:55.126Z [verdict] analyst finding-7a7e29b49f93 confirmed: Only one shipping label is bought for a return. Broken on carrier.buyLabel while handling return.requested.
+2026-12-22T16:38:55.132Z [verdict] analyst finding-a91314df287a confirmed: A return is refunded only once. Broken on card.refund while handling return.received.
+2026-12-22T16:38:55.137Z [verdict] analyst finding-25d7972325c0 suspicious, left for a person: verification v-1 ends "approved"; every valid ordering ends "expired"
+2026-12-22T16:38:55.146Z [verdict] analyst finding-5564ae4d69b2 suspicious, left for a person: verification v-1 ends "pending"; every valid ordering ends "expired"
+2026-12-22T16:38:55.153Z [verdict] analyst finding-0a85c3f36cbc confirmed: Once a verification reaches "approved" it never changes state. Broken on verification while handling verification.timed-out.
+2026-12-22T16:38:55.162Z [verdict] analyst finding-428f83d0c928 suspicious, left for a person: giftCard g-1 ends "inactive"; every valid ordering ends "redeemed"
+2026-12-22T16:38:55.169Z [verdict] analyst finding-f3c31ed7b616 confirmed: Once a giftCard reaches "redeemed" it never changes state. Broken on giftCard while handling gift-card.activated.
+2026-12-22T16:38:55.183Z [verdict] analyst finding-530fd6ab021e needs-review, left for a person: parcel x-1 ends with depot "origin"; the nominal ordering ends with depot "north"
+2026-12-22T16:38:55.190Z [verdict] analyst finding-4d445b826eac needs-review, left for a person: parcel x-1 ends "dispatched"; the nominal ordering ends "delivered"
+2026-12-22T16:38:55.196Z [verdict] analyst finding-1f5b32ed86dd confirmed: Once a parcel reaches "delivered" it never changes state. Broken on parcel while handling parcel.scanned.
+2026-12-22T16:38:56.359Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T16:38:57.417Z [system] investigator finding-7a3b0c786f92/reproduce step started
+2026-12-22T16:38:57.680Z [fact] investigator finding-7a3b0c786f92/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:38:57.729Z [system] investigator finding-7a3b0c786f92/reproduce step finished: reproduced 3/3
+2026-12-22T16:38:57.885Z [system] analyst finding-7a3b0c786f92/diagnose step started
+2026-12-22T16:38:57.897Z [inference] analyst finding-7a3b0c786f92/diagnose the violation happens while handling booking.paid
+2026-12-22T16:38:57.898Z [hypothesis] analyst finding-7a3b0c786f92/diagnose the cause lies in the handler of booking.paid; a repair must hold in other histories too
+2026-12-22T16:38:57.899Z [system] analyst finding-7a3b0c786f92/diagnose step finished: responsible event type booking.paid; brief of 2982 characters
+2026-12-22T16:38:58.070Z [system] repairer finding-7a3b0c786f92/delegate step started
+2026-12-22T16:38:58.112Z [system] repairer finding-7a3b0c786f92/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:39:16.752Z [system] took over a stale lock left by process 40248
+2026-12-22T16:39:16.904Z [system] boot (resume) at revision 4279b367828c
+2026-12-22T16:39:17.004Z [fact] cartographer map mapped 17 files: 32 handlers, 14 candidate invariants
+2026-12-22T16:39:17.021Z [system] finding-7a3b0c786f92 resuming from checkpoint 2 (after_superstep)
+2026-12-22T16:39:17.098Z [system] repairer finding-7a3b0c786f92/delegate step started
+2026-12-22T16:39:17.270Z [system] repairer finding-7a3b0c786f92/delegate attempt 1 restarted in a reset worktree
+2026-12-22T16:39:17.270Z [system] repairer finding-7a3b0c786f92/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:39:59.586Z [fact] repairer finding-7a3b0c786f92/delegate repairer completed: completed
+2026-12-22T16:39:59.587Z [hypothesis] repairer finding-7a3b0c786f92/delegate the repairer reports: Updated `booking.paid` to confirm only held bookings, preserving expired and cancelled as terminal states. Added a regression test that checks an expired booking stays expired and triggers no mail.
+
+Both requested checks passed: the marketplace tests and `tsc --noEmit`.
+2026-12-22T16:40:01.752Z [fact] repairer finding-7a3b0c786f92/delegate Tirion's transcript of session sess_448b5427800a6e4e saved as tirion-session-1.html
+2026-12-22T16:40:02.536Z [fact] repairer finding-7a3b0c786f92/delegate committed 51b2542162b97e352dd2d918494a9a18a887c6e8 on afterimage/night-2026-12-22-evening-marketplace/finding-7a3b0c786f92
+2026-12-22T16:40:02.536Z [system] repairer finding-7a3b0c786f92/delegate step finished: attempt 1: committed
+2026-12-22T16:40:02.627Z [system] verifier finding-7a3b0c786f92/test step started
+2026-12-22T16:40:03.071Z [fact] verifier finding-7a3b0c786f92/test test passed for 51b2542162b9
+2026-12-22T16:40:03.072Z [system] verifier finding-7a3b0c786f92/test step finished: all tests passed
+2026-12-22T16:40:03.188Z [system] auditor finding-7a3b0c786f92/gate step started
+2026-12-22T16:40:04.207Z [fact] auditor finding-7a3b0c786f92/gate secret scan clean for 51b2542162b9: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:40:58.180Z [fact] auditor finding-7a3b0c786f92/gate gate passed for 51b2542162b9
+2026-12-22T16:40:58.181Z [system] auditor finding-7a3b0c786f92/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/82)
+2026-12-22T16:40:58.258Z [system] verifier finding-7a3b0c786f92/replay step started
+2026-12-22T16:40:59.011Z [fact] verifier finding-7a3b0c786f92/replay held-out replay ran 831 histories and found no problem
+2026-12-22T16:40:59.022Z [fact] verifier finding-7a3b0c786f92/replay replay passed for 51b2542162b9
+2026-12-22T16:40:59.022Z [system] verifier finding-7a3b0c786f92/replay step finished: 831 held-out histories held
+2026-12-22T16:40:59.105Z [system] critic finding-7a3b0c786f92/challenge step started
+2026-12-22T16:41:49.416Z [fact] critic finding-7a3b0c786f92/challenge the critic proposed 7 histories; the lab ran 7 and confirmed 0 objections
+2026-12-22T16:41:50.852Z [fact] critic finding-7a3b0c786f92/challenge Tirion's transcript of session sess_34a601f3bd0f6ce0 saved as critic-session-51b2542162b9.html
+2026-12-22T16:41:50.857Z [fact] critic finding-7a3b0c786f92/challenge challenge passed for 51b2542162b9
+2026-12-22T16:41:50.857Z [system] critic finding-7a3b0c786f92/challenge step finished: 7 histories proposed by the critic held
+2026-12-22T16:41:50.933Z [system] auditor finding-7a3b0c786f92/settle step started
+2026-12-22T16:41:51.093Z [verdict] auditor finding-7a3b0c786f92/settle repair verified
+2026-12-22T16:41:51.106Z [fact] auditor finding-7a3b0c786f92/settle Omega proof receipt afterimage-finding-7a3b0c786f92-51b2542162b9 filed: passed, every check passed
+2026-12-22T16:41:51.155Z [fact] auditor finding-7a3b0c786f92/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-7a3b0c786f92 stays for a person to review
+2026-12-22T16:41:51.156Z [system] auditor finding-7a3b0c786f92/settle step finished: repair verified
+2026-12-22T16:41:51.243Z [system] investigation finding-7a3b0c786f92 ended: verified
+2026-12-22T16:41:51.792Z [system] investigator finding-b0dd28966bc9/reproduce step started
+2026-12-22T16:41:52.003Z [fact] investigator finding-b0dd28966bc9/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:41:52.255Z [system] investigator finding-b0dd28966bc9/reproduce step finished: reproduced 3/3
+2026-12-22T16:41:52.337Z [system] analyst finding-b0dd28966bc9/diagnose step started
+2026-12-22T16:41:52.342Z [inference] analyst finding-b0dd28966bc9/diagnose the violation happens while handling invoice.reminder-due
+2026-12-22T16:41:52.343Z [hypothesis] analyst finding-b0dd28966bc9/diagnose the cause lies in the handler of invoice.reminder-due; a repair must hold in other histories too
+2026-12-22T16:41:52.344Z [system] analyst finding-b0dd28966bc9/diagnose step finished: responsible event type invoice.reminder-due; brief of 3399 characters
+2026-12-22T16:41:52.406Z [system] repairer finding-b0dd28966bc9/delegate step started
+2026-12-22T16:41:52.410Z [system] repairer finding-b0dd28966bc9/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:42:29.531Z [fact] repairer finding-b0dd28966bc9/delegate repairer completed: completed
+2026-12-22T16:42:29.531Z [hypothesis] repairer finding-b0dd28966bc9/delegate the repairer reports: Updated the reminder handler to ignore invoices in terminal states, preventing `paid` or `void` invoices from becoming overdue. Added a regression test covering both states.
+
+Verification passed: all 9 marketplace tests and `tsc --noEmit`.
+2026-12-22T16:42:31.577Z [fact] repairer finding-b0dd28966bc9/delegate Tirion's transcript of session sess_dffd3e0180ceb657 saved as tirion-session-1.html
+2026-12-22T16:42:32.251Z [fact] repairer finding-b0dd28966bc9/delegate committed 4293e55c2526bc5108c13732fe5029ac94f222b2 on afterimage/night-2026-12-22-evening-marketplace/finding-b0dd28966bc9
+2026-12-22T16:42:32.251Z [system] repairer finding-b0dd28966bc9/delegate step finished: attempt 1: committed
+2026-12-22T16:42:32.425Z [system] verifier finding-b0dd28966bc9/test step started
+2026-12-22T16:42:32.931Z [fact] verifier finding-b0dd28966bc9/test test passed for 4293e55c2526
+2026-12-22T16:42:32.931Z [system] verifier finding-b0dd28966bc9/test step finished: all tests passed
+2026-12-22T16:42:33.027Z [system] auditor finding-b0dd28966bc9/gate step started
+2026-12-22T16:42:34.049Z [fact] auditor finding-b0dd28966bc9/gate secret scan clean for 4293e55c2526: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:43:27.746Z [fact] auditor finding-b0dd28966bc9/gate gate passed for 4293e55c2526
+2026-12-22T16:43:27.747Z [system] auditor finding-b0dd28966bc9/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/84)
+2026-12-22T16:43:27.832Z [system] verifier finding-b0dd28966bc9/replay step started
+2026-12-22T16:43:28.558Z [fact] verifier finding-b0dd28966bc9/replay held-out replay ran 832 histories and found no problem
+2026-12-22T16:43:28.562Z [fact] verifier finding-b0dd28966bc9/replay replay passed for 4293e55c2526
+2026-12-22T16:43:28.562Z [system] verifier finding-b0dd28966bc9/replay step finished: 832 held-out histories held
+2026-12-22T16:43:28.625Z [system] critic finding-b0dd28966bc9/challenge step started
+2026-12-22T16:44:02.162Z [fact] critic finding-b0dd28966bc9/challenge the critic proposed 6 histories; the lab ran 6 and confirmed 0 objections
+2026-12-22T16:44:03.629Z [fact] critic finding-b0dd28966bc9/challenge Tirion's transcript of session sess_da219fac53300b2d saved as critic-session-4293e55c2526.html
+2026-12-22T16:44:03.643Z [fact] critic finding-b0dd28966bc9/challenge challenge passed for 4293e55c2526
+2026-12-22T16:44:03.643Z [system] critic finding-b0dd28966bc9/challenge step finished: 6 histories proposed by the critic held
+2026-12-22T16:44:03.724Z [system] auditor finding-b0dd28966bc9/settle step started
+2026-12-22T16:44:03.889Z [verdict] auditor finding-b0dd28966bc9/settle repair verified
+2026-12-22T16:44:03.905Z [fact] auditor finding-b0dd28966bc9/settle Omega proof receipt afterimage-finding-b0dd28966bc9-4293e55c2526 filed: passed, every check passed
+2026-12-22T16:44:03.957Z [fact] auditor finding-b0dd28966bc9/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-b0dd28966bc9 stays for a person to review
+2026-12-22T16:44:03.958Z [system] auditor finding-b0dd28966bc9/settle step finished: repair verified
+2026-12-22T16:44:04.057Z [system] investigation finding-b0dd28966bc9 ended: verified
+2026-12-22T16:44:04.628Z [system] investigator finding-376bc670c8cf/reproduce step started
+2026-12-22T16:44:04.836Z [fact] investigator finding-376bc670c8cf/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:44:05.347Z [system] investigator finding-376bc670c8cf/reproduce step finished: reproduced 3/3
+2026-12-22T16:44:05.453Z [system] analyst finding-376bc670c8cf/diagnose step started
+2026-12-22T16:44:05.459Z [inference] analyst finding-376bc670c8cf/diagnose the violation happens while handling payout.approved
+2026-12-22T16:44:05.460Z [hypothesis] analyst finding-376bc670c8cf/diagnose the cause lies in the handler of payout.approved; a repair must hold in other histories too
+2026-12-22T16:44:05.460Z [system] analyst finding-376bc670c8cf/diagnose step finished: responsible event type payout.approved; brief of 2973 characters
+2026-12-22T16:44:05.523Z [system] repairer finding-376bc670c8cf/delegate step started
+2026-12-22T16:44:05.528Z [system] repairer finding-376bc670c8cf/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:44:59.041Z [fact] repairer finding-376bc670c8cf/delegate repairer completed: completed
+2026-12-22T16:44:59.043Z [hypothesis] repairer finding-376bc670c8cf/delegate the repairer reports: Fixed payout approval retries by saving the payout as `sent` before calling the bank gateway, so a redelivery after the transfer does not transfer it again.
+
+Added a regression test in `targets/marketplace/src/handlers/payouts.test.ts` that simulates a crash after the outside effect and retries the same event. The requested test command and TypeScript check both passed.
+2026-12-22T16:45:00.823Z [fact] repairer finding-376bc670c8cf/delegate Tirion's transcript of session sess_77ef1b1518931ae8 saved as tirion-session-1.html
+2026-12-22T16:45:01.538Z [fact] repairer finding-376bc670c8cf/delegate committed 35a3072583cc9d6fc3f26caa35c58da8e5c9a91d on afterimage/night-2026-12-22-evening-marketplace/finding-376bc670c8cf
+2026-12-22T16:45:01.539Z [system] repairer finding-376bc670c8cf/delegate step finished: attempt 1: committed
+2026-12-22T16:45:01.668Z [system] verifier finding-376bc670c8cf/test step started
+2026-12-22T16:45:02.214Z [fact] verifier finding-376bc670c8cf/test test passed for 35a3072583cc
+2026-12-22T16:45:02.215Z [system] verifier finding-376bc670c8cf/test step finished: all tests passed
+2026-12-22T16:45:02.348Z [system] auditor finding-376bc670c8cf/gate step started
+2026-12-22T16:45:03.362Z [fact] auditor finding-376bc670c8cf/gate secret scan clean for 35a3072583cc: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:46:00.622Z [fact] auditor finding-376bc670c8cf/gate gate passed for 35a3072583cc
+2026-12-22T16:46:00.631Z [system] auditor finding-376bc670c8cf/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/86)
+2026-12-22T16:46:01.894Z [system] verifier finding-376bc670c8cf/replay step started
+2026-12-22T16:46:05.291Z [fact] verifier finding-376bc670c8cf/replay held-out replay ran 832 histories and found no problem
+2026-12-22T16:46:05.428Z [fact] verifier finding-376bc670c8cf/replay replay passed for 35a3072583cc
+2026-12-22T16:46:05.429Z [system] verifier finding-376bc670c8cf/replay step finished: 832 held-out histories held
+2026-12-22T16:46:05.819Z [system] critic finding-376bc670c8cf/challenge step started
+2026-12-22T16:46:39.038Z [fact] critic finding-376bc670c8cf/challenge the critic proposed 6 histories; the lab ran 6 and confirmed 0 objections
+2026-12-22T16:46:41.828Z [fact] critic finding-376bc670c8cf/challenge Tirion's transcript of session sess_3d55e1f50b61e9af saved as critic-session-35a3072583cc.html
+2026-12-22T16:46:41.845Z [fact] critic finding-376bc670c8cf/challenge challenge passed for 35a3072583cc
+2026-12-22T16:46:41.847Z [system] critic finding-376bc670c8cf/challenge step finished: 6 histories proposed by the critic held
+2026-12-22T16:46:42.044Z [system] auditor finding-376bc670c8cf/settle step started
+2026-12-22T16:46:42.238Z [verdict] auditor finding-376bc670c8cf/settle repair verified
+2026-12-22T16:46:42.276Z [fact] auditor finding-376bc670c8cf/settle Omega proof receipt afterimage-finding-376bc670c8cf-35a3072583cc filed: passed, every check passed
+2026-12-22T16:46:42.343Z [fact] auditor finding-376bc670c8cf/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-376bc670c8cf stays for a person to review
+2026-12-22T16:46:42.344Z [system] auditor finding-376bc670c8cf/settle step finished: repair verified
+2026-12-22T16:46:42.494Z [system] investigation finding-376bc670c8cf ended: verified
+2026-12-22T16:46:43.226Z [system] investigator finding-4b62169fc489/reproduce step started
+2026-12-22T16:46:43.449Z [fact] investigator finding-4b62169fc489/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:46:44.780Z [system] investigator finding-4b62169fc489/reproduce step finished: reproduced 3/3
+2026-12-22T16:46:44.919Z [system] analyst finding-4b62169fc489/diagnose step started
+2026-12-22T16:46:44.942Z [inference] analyst finding-4b62169fc489/diagnose the violation happens while handling sale.created
+2026-12-22T16:46:44.943Z [hypothesis] analyst finding-4b62169fc489/diagnose the cause lies in the handler of sale.created; a repair must hold in other histories too
+2026-12-22T16:46:44.943Z [system] analyst finding-4b62169fc489/diagnose step finished: responsible event type sale.created; brief of 3551 characters
+2026-12-22T16:46:45.082Z [system] repairer finding-4b62169fc489/delegate step started
+2026-12-22T16:46:45.115Z [system] repairer finding-4b62169fc489/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:47:39.256Z [fact] repairer finding-4b62169fc489/delegate repairer completed: completed
+2026-12-22T16:47:39.258Z [hypothesis] repairer finding-4b62169fc489/delegate the repairer reports: Moved the handled-event marker before the charge, so a redelivery after a successful charge skips the outside effect. Added a regression test for a crash after the charge.
+
+Both requested checks passed: marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-22T16:47:41.605Z [fact] repairer finding-4b62169fc489/delegate Tirion's transcript of session sess_1f80892d61bf81c8 saved as tirion-session-1.html
+2026-12-22T16:47:42.634Z [fact] repairer finding-4b62169fc489/delegate committed 16d0abc7c7658b6a459262daf8123645f17c9dfe on afterimage/night-2026-12-22-evening-marketplace/finding-4b62169fc489
+2026-12-22T16:47:42.636Z [system] repairer finding-4b62169fc489/delegate step finished: attempt 1: committed
+2026-12-22T16:47:42.756Z [system] verifier finding-4b62169fc489/test step started
+2026-12-22T16:47:43.409Z [fact] verifier finding-4b62169fc489/test test passed for 16d0abc7c765
+2026-12-22T16:47:43.411Z [system] verifier finding-4b62169fc489/test step finished: all tests passed
+2026-12-22T16:47:43.682Z [system] auditor finding-4b62169fc489/gate step started
+2026-12-22T16:47:45.780Z [fact] auditor finding-4b62169fc489/gate secret scan clean for 16d0abc7c765: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:48:27.831Z [fact] auditor finding-4b62169fc489/gate gate passed for 16d0abc7c765
+2026-12-22T16:48:27.833Z [system] auditor finding-4b62169fc489/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/87)
+2026-12-22T16:48:27.967Z [system] verifier finding-4b62169fc489/replay step started
+2026-12-22T16:48:28.758Z [fact] verifier finding-4b62169fc489/replay held-out replay ran 832 histories and found no problem
+2026-12-22T16:48:28.763Z [fact] verifier finding-4b62169fc489/replay replay passed for 16d0abc7c765
+2026-12-22T16:48:28.764Z [system] verifier finding-4b62169fc489/replay step finished: 832 held-out histories held
+2026-12-22T16:48:28.902Z [system] critic finding-4b62169fc489/challenge step started
+2026-12-22T16:49:26.727Z [fact] critic finding-4b62169fc489/challenge the critic proposed 8 histories; the lab ran 8 and confirmed 0 objections
+2026-12-22T16:49:30.112Z [fact] critic finding-4b62169fc489/challenge Tirion's transcript of session sess_30b345c8e00bdbcc saved as critic-session-16d0abc7c765.html
+2026-12-22T16:49:30.123Z [fact] critic finding-4b62169fc489/challenge challenge passed for 16d0abc7c765
+2026-12-22T16:49:30.124Z [system] critic finding-4b62169fc489/challenge step finished: 8 histories proposed by the critic held
+2026-12-22T16:49:30.274Z [system] auditor finding-4b62169fc489/settle step started
+2026-12-22T16:49:30.478Z [verdict] auditor finding-4b62169fc489/settle repair verified
+2026-12-22T16:49:30.504Z [fact] auditor finding-4b62169fc489/settle Omega proof receipt afterimage-finding-4b62169fc489-16d0abc7c765 filed: passed, every check passed
+2026-12-22T16:49:30.576Z [fact] auditor finding-4b62169fc489/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-4b62169fc489 stays for a person to review
+2026-12-22T16:49:30.577Z [system] auditor finding-4b62169fc489/settle step finished: repair verified
+2026-12-22T16:49:30.793Z [system] investigation finding-4b62169fc489 ended: verified
+2026-12-22T16:49:31.562Z [system] investigator finding-44284855e8c3/reproduce step started
+2026-12-22T16:49:31.808Z [fact] investigator finding-44284855e8c3/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:49:32.983Z [system] investigator finding-44284855e8c3/reproduce step finished: reproduced 3/3
+2026-12-22T16:49:33.178Z [system] analyst finding-44284855e8c3/diagnose step started
+2026-12-22T16:49:33.210Z [inference] analyst finding-44284855e8c3/diagnose the violation happens while handling bid.placed
+2026-12-22T16:49:33.211Z [hypothesis] analyst finding-44284855e8c3/diagnose the cause lies in the handler of bid.placed; a repair must hold in other histories too
+2026-12-22T16:49:33.212Z [system] analyst finding-44284855e8c3/diagnose step finished: responsible event type bid.placed; brief of 3592 characters
+2026-12-22T16:49:33.361Z [system] repairer finding-44284855e8c3/delegate step started
+2026-12-22T16:49:33.402Z [system] repairer finding-44284855e8c3/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:50:21.127Z [fact] repairer finding-44284855e8c3/delegate repairer completed: completed
+2026-12-22T16:50:21.129Z [hypothesis] repairer finding-44284855e8c3/delegate the repairer reports: Updated `bid.placed` to ignore bids for auctions in terminal states, preserving the closed auction’s state and winning bid. Added a regression test using the target’s shared helpers.
+
+Both checks passed: the marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-22T16:50:22.780Z [fact] repairer finding-44284855e8c3/delegate Tirion's transcript of session sess_36905efeaec5cd1e saved as tirion-session-1.html
+2026-12-22T16:50:23.488Z [fact] repairer finding-44284855e8c3/delegate committed aee45b9fb10c15fc277bc83c0e06034440ec9118 on afterimage/night-2026-12-22-evening-marketplace/finding-44284855e8c3
+2026-12-22T16:50:23.489Z [system] repairer finding-44284855e8c3/delegate step finished: attempt 1: committed
+2026-12-22T16:50:23.631Z [system] verifier finding-44284855e8c3/test step started
+2026-12-22T16:50:24.037Z [fact] verifier finding-44284855e8c3/test test passed for aee45b9fb10c
+2026-12-22T16:50:24.037Z [system] verifier finding-44284855e8c3/test step finished: all tests passed
+2026-12-22T16:50:24.142Z [system] auditor finding-44284855e8c3/gate step started
+2026-12-22T16:50:25.127Z [fact] auditor finding-44284855e8c3/gate secret scan clean for aee45b9fb10c: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:51:19.192Z [fact] auditor finding-44284855e8c3/gate gate passed for aee45b9fb10c
+2026-12-22T16:51:19.194Z [system] auditor finding-44284855e8c3/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/88)
+2026-12-22T16:51:19.312Z [system] verifier finding-44284855e8c3/replay step started
+2026-12-22T16:51:20.470Z [fact] verifier finding-44284855e8c3/replay held-out replay ran 832 histories and found no problem
+2026-12-22T16:51:20.477Z [fact] verifier finding-44284855e8c3/replay replay passed for aee45b9fb10c
+2026-12-22T16:51:20.478Z [system] verifier finding-44284855e8c3/replay step finished: 832 held-out histories held
+2026-12-22T16:51:20.612Z [system] critic finding-44284855e8c3/challenge step started
+2026-12-22T16:51:57.183Z [fact] critic finding-44284855e8c3/challenge the critic proposed 8 histories; the lab ran 7 and confirmed 0 objections
+2026-12-22T16:51:58.727Z [fact] critic finding-44284855e8c3/challenge Tirion's transcript of session sess_39e147c014f7ea90 saved as critic-session-aee45b9fb10c.html
+2026-12-22T16:51:58.731Z [fact] critic finding-44284855e8c3/challenge challenge passed for aee45b9fb10c
+2026-12-22T16:51:58.732Z [system] critic finding-44284855e8c3/challenge step finished: 7 histories proposed by the critic held
+2026-12-22T16:51:58.797Z [system] auditor finding-44284855e8c3/settle step started
+2026-12-22T16:51:58.966Z [verdict] auditor finding-44284855e8c3/settle repair verified
+2026-12-22T16:51:58.983Z [fact] auditor finding-44284855e8c3/settle Omega proof receipt afterimage-finding-44284855e8c3-aee45b9fb10c filed: passed, every check passed
+2026-12-22T16:51:59.036Z [fact] auditor finding-44284855e8c3/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-44284855e8c3 stays for a person to review
+2026-12-22T16:51:59.036Z [system] auditor finding-44284855e8c3/settle step finished: repair verified
+2026-12-22T16:51:59.119Z [system] investigation finding-44284855e8c3 ended: verified
+2026-12-22T16:51:59.686Z [system] investigator finding-62ea79e865fd/reproduce step started
+2026-12-22T16:51:59.886Z [fact] investigator finding-62ea79e865fd/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:52:01.171Z [system] investigator finding-62ea79e865fd/reproduce step finished: reproduced 3/3
+2026-12-22T16:52:01.272Z [system] analyst finding-62ea79e865fd/diagnose step started
+2026-12-22T16:52:01.281Z [inference] analyst finding-62ea79e865fd/diagnose the violation happens while handling reward.unlocked
+2026-12-22T16:52:01.282Z [hypothesis] analyst finding-62ea79e865fd/diagnose the cause lies in the handler of reward.unlocked; a repair must hold in other histories too
+2026-12-22T16:52:01.282Z [system] analyst finding-62ea79e865fd/diagnose step finished: responsible event type reward.unlocked; brief of 2360 characters
+2026-12-22T16:52:01.362Z [system] repairer finding-62ea79e865fd/delegate step started
+2026-12-22T16:52:01.366Z [system] repairer finding-62ea79e865fd/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:52:58.789Z [fact] repairer finding-62ea79e865fd/delegate repairer completed: completed
+2026-12-22T16:52:58.790Z [hypothesis] repairer finding-62ea79e865fd/delegate the repairer reports: Updated `reward.unlocked` to record a reward-specific idempotency key before issuing the voucher. This prevents both redelivery of the same event and distinct unlock events from issuing the same reward twice.
+
+Added regression tests for both cases. The marketplace test suite passed (10 tests), and `tsc --noEmit` passed.
+2026-12-22T16:53:00.352Z [fact] repairer finding-62ea79e865fd/delegate Tirion's transcript of session sess_ea64e5a4a7c841fe saved as tirion-session-1.html
+2026-12-22T16:53:01.032Z [fact] repairer finding-62ea79e865fd/delegate committed b9b5f9d0b5b7e650ccf43d8f42658b491f6be4d8 on afterimage/night-2026-12-22-evening-marketplace/finding-62ea79e865fd
+2026-12-22T16:53:01.032Z [system] repairer finding-62ea79e865fd/delegate step finished: attempt 1: committed
+2026-12-22T16:53:01.112Z [system] verifier finding-62ea79e865fd/test step started
+2026-12-22T16:53:01.500Z [fact] verifier finding-62ea79e865fd/test test passed for b9b5f9d0b5b7
+2026-12-22T16:53:01.501Z [system] verifier finding-62ea79e865fd/test step finished: all tests passed
+2026-12-22T16:53:01.575Z [system] auditor finding-62ea79e865fd/gate step started
+2026-12-22T16:53:02.475Z [fact] auditor finding-62ea79e865fd/gate secret scan clean for b9b5f9d0b5b7: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:53:53.646Z [fact] auditor finding-62ea79e865fd/gate gate passed for b9b5f9d0b5b7
+2026-12-22T16:53:53.647Z [system] auditor finding-62ea79e865fd/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/90)
+2026-12-22T16:53:53.708Z [system] verifier finding-62ea79e865fd/replay step started
+2026-12-22T16:53:54.443Z [fact] verifier finding-62ea79e865fd/replay held-out replay ran 832 histories and found no problem
+2026-12-22T16:53:54.448Z [fact] verifier finding-62ea79e865fd/replay replay passed for b9b5f9d0b5b7
+2026-12-22T16:53:54.448Z [system] verifier finding-62ea79e865fd/replay step finished: 832 held-out histories held
+2026-12-22T16:53:54.506Z [system] critic finding-62ea79e865fd/challenge step started
+2026-12-22T16:54:24.698Z [fact] critic finding-62ea79e865fd/challenge the critic proposed 7 histories; the lab ran 7 and confirmed 0 objections
+2026-12-22T16:54:26.064Z [fact] critic finding-62ea79e865fd/challenge Tirion's transcript of session sess_11302c9c9945f429 saved as critic-session-b9b5f9d0b5b7.html
+2026-12-22T16:54:26.068Z [fact] critic finding-62ea79e865fd/challenge challenge passed for b9b5f9d0b5b7
+2026-12-22T16:54:26.069Z [system] critic finding-62ea79e865fd/challenge step finished: 7 histories proposed by the critic held
+2026-12-22T16:54:26.127Z [system] auditor finding-62ea79e865fd/settle step started
+2026-12-22T16:54:26.295Z [verdict] auditor finding-62ea79e865fd/settle repair verified
+2026-12-22T16:54:26.312Z [fact] auditor finding-62ea79e865fd/settle Omega proof receipt afterimage-finding-62ea79e865fd-b9b5f9d0b5b7 filed: passed, every check passed
+2026-12-22T16:54:26.365Z [fact] auditor finding-62ea79e865fd/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-62ea79e865fd stays for a person to review
+2026-12-22T16:54:26.366Z [system] auditor finding-62ea79e865fd/settle step finished: repair verified
+2026-12-22T16:54:26.443Z [system] investigation finding-62ea79e865fd ended: verified
+2026-12-22T16:54:27.044Z [system] investigator finding-d30fedcb7ddc/reproduce step started
+2026-12-22T16:54:27.237Z [fact] investigator finding-d30fedcb7ddc/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:54:28.771Z [system] investigator finding-d30fedcb7ddc/reproduce step finished: reproduced 3/3
+2026-12-22T16:54:28.845Z [system] analyst finding-d30fedcb7ddc/diagnose step started
+2026-12-22T16:54:28.850Z [inference] analyst finding-d30fedcb7ddc/diagnose the violation happens while handling dispute.evidence-added
+2026-12-22T16:54:28.850Z [hypothesis] analyst finding-d30fedcb7ddc/diagnose the cause lies in the handler of dispute.evidence-added; a repair must hold in other histories too
+2026-12-22T16:54:28.851Z [system] analyst finding-d30fedcb7ddc/diagnose step finished: responsible event type dispute.evidence-added; brief of 2999 characters
+2026-12-22T16:54:28.906Z [system] repairer finding-d30fedcb7ddc/delegate step started
+2026-12-22T16:54:28.910Z [system] repairer finding-d30fedcb7ddc/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:55:21.344Z [fact] repairer finding-d30fedcb7ddc/delegate repairer completed: completed
+2026-12-22T16:55:21.346Z [hypothesis] repairer finding-d30fedcb7ddc/delegate the repairer reports: Updated the evidence-added handler to ignore events for terminal disputes, and added a regression test confirming a resolved dispute stays resolved with its outcome intact.
+
+Both requested checks passed: the marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-22T16:55:22.730Z [fact] repairer finding-d30fedcb7ddc/delegate Tirion's transcript of session sess_21dd4a978d0e932a saved as tirion-session-1.html
+2026-12-22T16:55:23.459Z [fact] repairer finding-d30fedcb7ddc/delegate committed 565ed23f244f6611710ed6a9792af22d5f473e89 on afterimage/night-2026-12-22-evening-marketplace/finding-d30fedcb7ddc
+2026-12-22T16:55:23.459Z [system] repairer finding-d30fedcb7ddc/delegate step finished: attempt 1: committed
+2026-12-22T16:55:23.520Z [system] verifier finding-d30fedcb7ddc/test step started
+2026-12-22T16:55:23.896Z [fact] verifier finding-d30fedcb7ddc/test test passed for 565ed23f244f
+2026-12-22T16:55:23.897Z [system] verifier finding-d30fedcb7ddc/test step finished: all tests passed
+2026-12-22T16:55:23.958Z [system] auditor finding-d30fedcb7ddc/gate step started
+2026-12-22T16:55:24.866Z [fact] auditor finding-d30fedcb7ddc/gate secret scan clean for 565ed23f244f: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T16:56:11.246Z [fact] auditor finding-d30fedcb7ddc/gate gate passed for 565ed23f244f
+2026-12-22T16:56:11.246Z [system] auditor finding-d30fedcb7ddc/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/91)
+2026-12-22T16:56:11.306Z [system] verifier finding-d30fedcb7ddc/replay step started
+2026-12-22T16:56:12.044Z [fact] verifier finding-d30fedcb7ddc/replay held-out replay ran 832 histories and found no problem
+2026-12-22T16:56:12.048Z [fact] verifier finding-d30fedcb7ddc/replay replay passed for 565ed23f244f
+2026-12-22T16:56:12.049Z [system] verifier finding-d30fedcb7ddc/replay step finished: 832 held-out histories held
+2026-12-22T16:56:12.105Z [system] critic finding-d30fedcb7ddc/challenge step started
+2026-12-22T16:57:10.803Z [fact] critic finding-d30fedcb7ddc/challenge the critic proposed 8 histories; the lab ran 8 and confirmed 0 objections
+2026-12-22T16:57:12.342Z [fact] critic finding-d30fedcb7ddc/challenge Tirion's transcript of session sess_88c1ddd971c20dbe saved as critic-session-565ed23f244f.html
+2026-12-22T16:57:12.353Z [fact] critic finding-d30fedcb7ddc/challenge challenge passed for 565ed23f244f
+2026-12-22T16:57:12.353Z [system] critic finding-d30fedcb7ddc/challenge step finished: 8 histories proposed by the critic held
+2026-12-22T16:57:12.457Z [system] auditor finding-d30fedcb7ddc/settle step started
+2026-12-22T16:57:12.630Z [verdict] auditor finding-d30fedcb7ddc/settle repair verified
+2026-12-22T16:57:12.651Z [fact] auditor finding-d30fedcb7ddc/settle Omega proof receipt afterimage-finding-d30fedcb7ddc-565ed23f244f filed: passed, every check passed
+2026-12-22T16:57:12.699Z [fact] auditor finding-d30fedcb7ddc/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-d30fedcb7ddc stays for a person to review
+2026-12-22T16:57:12.699Z [system] auditor finding-d30fedcb7ddc/settle step finished: repair verified
+2026-12-22T16:57:12.799Z [system] investigation finding-d30fedcb7ddc ended: verified
+2026-12-22T16:57:13.507Z [system] investigator finding-7a7e29b49f93/reproduce step started
+2026-12-22T16:57:13.734Z [fact] investigator finding-7a7e29b49f93/reproduce the minimal history reproduced 3/3 times
+2026-12-22T16:57:15.730Z [system] investigator finding-7a7e29b49f93/reproduce step finished: reproduced 3/3
+2026-12-22T16:57:15.876Z [system] analyst finding-7a7e29b49f93/diagnose step started
+2026-12-22T16:57:15.892Z [inference] analyst finding-7a7e29b49f93/diagnose the violation happens while handling return.requested
+2026-12-22T16:57:15.893Z [hypothesis] analyst finding-7a7e29b49f93/diagnose the cause lies in the handler of return.requested; a repair must hold in other histories too
+2026-12-22T16:57:15.894Z [system] analyst finding-7a7e29b49f93/diagnose step finished: responsible event type return.requested; brief of 3050 characters
+2026-12-22T16:57:16.012Z [system] repairer finding-7a7e29b49f93/delegate step started
+2026-12-22T16:57:16.032Z [system] repairer finding-7a7e29b49f93/delegate attempt 1: handing the task to the repairer
+2026-12-22T16:59:08.362Z [fact] repairer finding-7a7e29b49f93/delegate repairer completed: completed
+2026-12-22T16:59:08.364Z [hypothesis] repairer finding-7a7e29b49f93/delegate the repairer reports: Moved the return-request state save before `carrier.buyLabel`, so redelivery sees the return as already requested and does not buy another label. Added a regression test that simulates a crash after the label purchase.
+
+Verification passed: all 9 marketplace tests and `tsc --noEmit`.
+2026-12-22T16:59:12.173Z [fact] repairer finding-7a7e29b49f93/delegate Tirion's transcript of session sess_1f2daabdedbbbf58 saved as tirion-session-1.html
+2026-12-22T16:59:14.970Z [fact] repairer finding-7a7e29b49f93/delegate committed 813c6ff15e2071fdf5732d974aaa34b2186c6e2d on afterimage/night-2026-12-22-evening-marketplace/finding-7a7e29b49f93
+2026-12-22T16:59:14.971Z [system] repairer finding-7a7e29b49f93/delegate step finished: attempt 1: committed
+2026-12-22T16:59:15.155Z [system] verifier finding-7a7e29b49f93/test step started
+2026-12-22T16:59:16.088Z [fact] verifier finding-7a7e29b49f93/test test passed for 813c6ff15e20
+2026-12-22T16:59:16.089Z [system] verifier finding-7a7e29b49f93/test step finished: all tests passed
+2026-12-22T16:59:16.237Z [system] auditor finding-7a7e29b49f93/gate step started
+2026-12-22T16:59:19.179Z [fact] auditor finding-7a7e29b49f93/gate secret scan clean for 813c6ff15e20: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T17:00:08.077Z [fact] auditor finding-7a7e29b49f93/gate gate passed for 813c6ff15e20
+2026-12-22T17:00:08.094Z [system] auditor finding-7a7e29b49f93/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/92)
+2026-12-22T17:00:08.777Z [system] verifier finding-7a7e29b49f93/replay step started
+2026-12-22T17:00:14.126Z [fact] verifier finding-7a7e29b49f93/replay held-out replay ran 832 histories and found no problem
+2026-12-22T17:00:14.138Z [fact] verifier finding-7a7e29b49f93/replay replay passed for 813c6ff15e20
+2026-12-22T17:00:14.139Z [system] verifier finding-7a7e29b49f93/replay step finished: 832 held-out histories held
+2026-12-22T17:00:14.519Z [system] critic finding-7a7e29b49f93/challenge step started
+2026-12-22T17:01:47.640Z [fact] critic finding-7a7e29b49f93/challenge the critic proposed 8 histories; the lab ran 8 and confirmed 0 objections
+2026-12-22T17:01:52.435Z [fact] critic finding-7a7e29b49f93/challenge Tirion's transcript of session sess_65f6be38c8781ba7 saved as critic-session-813c6ff15e20.html
+2026-12-22T17:01:52.472Z [fact] critic finding-7a7e29b49f93/challenge challenge passed for 813c6ff15e20
+2026-12-22T17:01:52.477Z [system] critic finding-7a7e29b49f93/challenge step finished: 8 histories proposed by the critic held
+2026-12-22T17:01:52.697Z [system] auditor finding-7a7e29b49f93/settle step started
+2026-12-22T17:01:53.264Z [verdict] auditor finding-7a7e29b49f93/settle repair verified
+2026-12-22T17:01:53.923Z [fact] auditor finding-7a7e29b49f93/settle Omega proof receipt afterimage-finding-7a7e29b49f93-813c6ff15e20 filed: passed, every check passed
+2026-12-22T17:01:53.989Z [fact] auditor finding-7a7e29b49f93/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-7a7e29b49f93 stays for a person to review
+2026-12-22T17:01:53.991Z [system] auditor finding-7a7e29b49f93/settle step finished: repair verified
+2026-12-22T17:01:54.299Z [system] investigation finding-7a7e29b49f93 ended: verified
+2026-12-22T17:01:56.787Z [system] investigator finding-a91314df287a/reproduce step started
+2026-12-22T17:01:57.108Z [fact] investigator finding-a91314df287a/reproduce the minimal history reproduced 3/3 times
+2026-12-22T17:02:01.746Z [system] investigator finding-a91314df287a/reproduce step finished: reproduced 3/3
+2026-12-22T17:02:01.959Z [system] analyst finding-a91314df287a/diagnose step started
+2026-12-22T17:02:02.024Z [inference] analyst finding-a91314df287a/diagnose the violation happens while handling return.received
+2026-12-22T17:02:02.025Z [hypothesis] analyst finding-a91314df287a/diagnose the cause lies in the handler of return.received; a repair must hold in other histories too
+2026-12-22T17:02:02.026Z [system] analyst finding-a91314df287a/diagnose step finished: responsible event type return.received; brief of 3152 characters
+2026-12-22T17:02:02.174Z [system] repairer finding-a91314df287a/delegate step started
+2026-12-22T17:02:02.190Z [system] repairer finding-a91314df287a/delegate attempt 1: handing the task to the repairer
+2026-12-22T17:03:43.085Z [fact] repairer finding-a91314df287a/delegate repairer completed: completed
+2026-12-22T17:03:43.087Z [hypothesis] repairer finding-a91314df287a/delegate the repairer reports: Updated the return handler to record a received return without refunding again when it was already waived. Added a regression test using the target’s shared helpers.
+
+Both requested checks passed: marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-22T17:03:44.857Z [fact] repairer finding-a91314df287a/delegate Tirion's transcript of session sess_0f6c87763786c9c0 saved as tirion-session-1.html
+2026-12-22T17:03:45.595Z [fact] repairer finding-a91314df287a/delegate committed 2d4a31e849c521f551559cdcfc2bf01e404179ff on afterimage/night-2026-12-22-evening-marketplace/finding-a91314df287a
+2026-12-22T17:03:45.596Z [system] repairer finding-a91314df287a/delegate step finished: attempt 1: committed
+2026-12-22T17:03:45.698Z [system] verifier finding-a91314df287a/test step started
+2026-12-22T17:03:46.105Z [fact] verifier finding-a91314df287a/test test passed for 2d4a31e849c5
+2026-12-22T17:03:46.106Z [system] verifier finding-a91314df287a/test step finished: all tests passed
+2026-12-22T17:03:46.213Z [system] auditor finding-a91314df287a/gate step started
+2026-12-22T17:03:47.251Z [fact] auditor finding-a91314df287a/gate secret scan clean for 2d4a31e849c5: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T17:04:44.926Z [fact] auditor finding-a91314df287a/gate gate passed for 2d4a31e849c5
+2026-12-22T17:04:44.960Z [system] auditor finding-a91314df287a/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/93)
+2026-12-22T17:04:45.910Z [system] verifier finding-a91314df287a/replay step started
+2026-12-22T17:04:54.616Z [fact] verifier finding-a91314df287a/replay held-out replay ran 831 histories and found no problem
+2026-12-22T17:04:54.633Z [fact] verifier finding-a91314df287a/replay replay passed for 2d4a31e849c5
+2026-12-22T17:04:54.635Z [system] verifier finding-a91314df287a/replay step finished: 831 held-out histories held
+2026-12-22T17:04:54.767Z [system] critic finding-a91314df287a/challenge step started
+2026-12-22T17:06:08.398Z [fact] critic finding-a91314df287a/challenge the critic proposed 6 histories; the lab ran 6 and confirmed 0 objections
+2026-12-22T17:06:17.938Z [fact] critic finding-a91314df287a/challenge Tirion's transcript of session sess_126ca5a4c04550f4 saved as critic-session-2d4a31e849c5.html
+2026-12-22T17:06:17.952Z [fact] critic finding-a91314df287a/challenge challenge passed for 2d4a31e849c5
+2026-12-22T17:06:17.954Z [system] critic finding-a91314df287a/challenge step finished: 6 histories proposed by the critic held
+2026-12-22T17:06:18.160Z [system] auditor finding-a91314df287a/settle step started
+2026-12-22T17:06:18.517Z [verdict] auditor finding-a91314df287a/settle repair verified
+2026-12-22T17:06:18.565Z [fact] auditor finding-a91314df287a/settle Omega proof receipt afterimage-finding-a91314df287a-2d4a31e849c5 filed: passed, every check passed
+2026-12-22T17:06:18.640Z [fact] auditor finding-a91314df287a/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-a91314df287a stays for a person to review
+2026-12-22T17:06:18.641Z [system] auditor finding-a91314df287a/settle step finished: repair verified
+2026-12-22T17:06:18.903Z [system] investigation finding-a91314df287a ended: verified
+2026-12-22T17:06:20.983Z [system] investigator finding-0a85c3f36cbc/reproduce step started
+2026-12-22T17:06:21.334Z [fact] investigator finding-0a85c3f36cbc/reproduce the minimal history reproduced 3/3 times
+2026-12-22T17:06:24.039Z [system] investigator finding-0a85c3f36cbc/reproduce step finished: reproduced 3/3
+2026-12-22T17:06:24.315Z [system] analyst finding-0a85c3f36cbc/diagnose step started
+2026-12-22T17:06:24.366Z [inference] analyst finding-0a85c3f36cbc/diagnose the violation happens while handling verification.timed-out
+2026-12-22T17:06:24.367Z [hypothesis] analyst finding-0a85c3f36cbc/diagnose the cause lies in the handler of verification.timed-out; a repair must hold in other histories too
+2026-12-22T17:06:24.371Z [system] analyst finding-0a85c3f36cbc/diagnose step finished: responsible event type verification.timed-out; brief of 3222 characters
+2026-12-22T17:06:24.585Z [system] repairer finding-0a85c3f36cbc/delegate step started
+2026-12-22T17:06:24.633Z [system] repairer finding-0a85c3f36cbc/delegate attempt 1: handing the task to the repairer
+2026-12-22T17:08:03.942Z [fact] repairer finding-0a85c3f36cbc/delegate repairer completed: completed
+2026-12-22T17:08:03.951Z [hypothesis] repairer finding-0a85c3f36cbc/delegate the repairer reports: Fixed: the timeout handler now ignores every terminal verification state, so an approved verification stays approved. Added a regression test using the marketplace test helpers.
+
+Both requested checks passed: marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-22T17:08:07.774Z [fact] repairer finding-0a85c3f36cbc/delegate Tirion's transcript of session sess_c47b67e63b774d51 saved as tirion-session-1.html
+2026-12-22T17:08:09.089Z [fact] repairer finding-0a85c3f36cbc/delegate committed d36f18bdf6b9fba3f4c3bc3237a5ffdbcc43d49e on afterimage/night-2026-12-22-evening-marketplace/finding-0a85c3f36cbc
+2026-12-22T17:08:09.090Z [system] repairer finding-0a85c3f36cbc/delegate step finished: attempt 1: committed
+2026-12-22T17:08:09.240Z [system] verifier finding-0a85c3f36cbc/test step started
+2026-12-22T17:08:09.907Z [fact] verifier finding-0a85c3f36cbc/test test passed for d36f18bdf6b9
+2026-12-22T17:08:09.908Z [system] verifier finding-0a85c3f36cbc/test step finished: all tests passed
+2026-12-22T17:08:10.120Z [system] auditor finding-0a85c3f36cbc/gate step started
+2026-12-22T17:08:11.279Z [fact] auditor finding-0a85c3f36cbc/gate secret scan clean for d36f18bdf6b9: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T17:08:50.844Z [fact] auditor finding-0a85c3f36cbc/gate gate passed for d36f18bdf6b9
+2026-12-22T17:08:50.846Z [system] auditor finding-0a85c3f36cbc/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/94)
+2026-12-22T17:08:50.963Z [system] verifier finding-0a85c3f36cbc/replay step started
+2026-12-22T17:08:52.824Z [fact] verifier finding-0a85c3f36cbc/replay held-out replay ran 832 histories and found no problem
+2026-12-22T17:08:52.837Z [fact] verifier finding-0a85c3f36cbc/replay replay passed for d36f18bdf6b9
+2026-12-22T17:08:52.839Z [system] verifier finding-0a85c3f36cbc/replay step finished: 832 held-out histories held
+2026-12-22T17:08:52.979Z [system] critic finding-0a85c3f36cbc/challenge step started
+2026-12-22T17:09:33.111Z [fact] critic finding-0a85c3f36cbc/challenge the critic proposed 6 histories; the lab ran 6 and confirmed 0 objections
+2026-12-22T17:09:39.512Z [fact] critic finding-0a85c3f36cbc/challenge Tirion's transcript of session sess_0598c36726ce1a38 saved as critic-session-d36f18bdf6b9.html
+2026-12-22T17:09:39.544Z [fact] critic finding-0a85c3f36cbc/challenge challenge passed for d36f18bdf6b9
+2026-12-22T17:09:39.545Z [system] critic finding-0a85c3f36cbc/challenge step finished: 6 histories proposed by the critic held
+2026-12-22T17:09:39.741Z [system] auditor finding-0a85c3f36cbc/settle step started
+2026-12-22T17:09:39.956Z [verdict] auditor finding-0a85c3f36cbc/settle repair verified
+2026-12-22T17:09:40.000Z [fact] auditor finding-0a85c3f36cbc/settle Omega proof receipt afterimage-finding-0a85c3f36cbc-d36f18bdf6b9 filed: passed, every check passed
+2026-12-22T17:09:40.092Z [fact] auditor finding-0a85c3f36cbc/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-0a85c3f36cbc stays for a person to review
+2026-12-22T17:09:40.093Z [system] auditor finding-0a85c3f36cbc/settle step finished: repair verified
+2026-12-22T17:09:40.314Z [system] investigation finding-0a85c3f36cbc ended: verified
+2026-12-22T17:09:42.166Z [system] investigator finding-f3c31ed7b616/reproduce step started
+2026-12-22T17:09:42.404Z [fact] investigator finding-f3c31ed7b616/reproduce the minimal history reproduced 3/3 times
+2026-12-22T17:09:46.499Z [system] investigator finding-f3c31ed7b616/reproduce step finished: reproduced 3/3
+2026-12-22T17:09:46.872Z [system] analyst finding-f3c31ed7b616/diagnose step started
+2026-12-22T17:09:46.896Z [inference] analyst finding-f3c31ed7b616/diagnose the violation happens while handling gift-card.activated
+2026-12-22T17:09:46.896Z [hypothesis] analyst finding-f3c31ed7b616/diagnose the cause lies in the handler of gift-card.activated; a repair must hold in other histories too
+2026-12-22T17:09:46.897Z [system] analyst finding-f3c31ed7b616/diagnose step finished: responsible event type gift-card.activated; brief of 3022 characters
+2026-12-22T17:09:47.104Z [system] repairer finding-f3c31ed7b616/delegate step started
+2026-12-22T17:09:47.141Z [system] repairer finding-f3c31ed7b616/delegate attempt 1: handing the task to the repairer
+2026-12-22T17:10:43.278Z [fact] repairer finding-f3c31ed7b616/delegate repairer completed: completed
+2026-12-22T17:10:43.279Z [hypothesis] repairer finding-f3c31ed7b616/delegate the repairer reports: Updated gift-card activation to ignore cards in terminal states, preventing a delayed activation from changing `redeemed` back to `active`. Added a regression test in `src/handlers/giftCards.test.ts`.
+
+Both checks passed: the marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-22T17:10:46.673Z [fact] repairer finding-f3c31ed7b616/delegate Tirion's transcript of session sess_4d1d878db31a1ebe saved as tirion-session-1.html
+2026-12-22T17:10:47.879Z [fact] repairer finding-f3c31ed7b616/delegate committed 28056f1d5daa23a0423635dbceeed1c0e374df7d on afterimage/night-2026-12-22-evening-marketplace/finding-f3c31ed7b616
+2026-12-22T17:10:47.880Z [system] repairer finding-f3c31ed7b616/delegate step finished: attempt 1: committed
+2026-12-22T17:10:48.043Z [system] verifier finding-f3c31ed7b616/test step started
+2026-12-22T17:10:48.630Z [fact] verifier finding-f3c31ed7b616/test test passed for 28056f1d5daa
+2026-12-22T17:10:48.631Z [system] verifier finding-f3c31ed7b616/test step finished: all tests passed
+2026-12-22T17:10:48.791Z [system] auditor finding-f3c31ed7b616/gate step started
+2026-12-22T17:10:50.444Z [fact] auditor finding-f3c31ed7b616/gate secret scan clean for 28056f1d5daa: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T17:11:32.678Z [fact] auditor finding-f3c31ed7b616/gate gate passed for 28056f1d5daa
+2026-12-22T17:11:32.683Z [system] auditor finding-f3c31ed7b616/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/95)
+2026-12-22T17:11:32.819Z [system] verifier finding-f3c31ed7b616/replay step started
+2026-12-22T17:11:34.446Z [fact] verifier finding-f3c31ed7b616/replay held-out replay ran 832 histories and found no problem
+2026-12-22T17:11:34.456Z [fact] verifier finding-f3c31ed7b616/replay replay passed for 28056f1d5daa
+2026-12-22T17:11:34.458Z [system] verifier finding-f3c31ed7b616/replay step finished: 832 held-out histories held
+2026-12-22T17:11:34.599Z [system] critic finding-f3c31ed7b616/challenge step started
+2026-12-22T17:12:13.543Z [fact] critic finding-f3c31ed7b616/challenge the critic proposed 6 histories; the lab ran 6 and confirmed 0 objections
+2026-12-22T17:12:16.127Z [fact] critic finding-f3c31ed7b616/challenge Tirion's transcript of session sess_61bd5536b0c7d864 saved as critic-session-28056f1d5daa.html
+2026-12-22T17:12:16.152Z [fact] critic finding-f3c31ed7b616/challenge challenge passed for 28056f1d5daa
+2026-12-22T17:12:16.153Z [system] critic finding-f3c31ed7b616/challenge step finished: 6 histories proposed by the critic held
+2026-12-22T17:12:16.282Z [system] auditor finding-f3c31ed7b616/settle step started
+2026-12-22T17:12:16.479Z [verdict] auditor finding-f3c31ed7b616/settle repair verified
+2026-12-22T17:12:16.521Z [fact] auditor finding-f3c31ed7b616/settle Omega proof receipt afterimage-finding-f3c31ed7b616-28056f1d5daa filed: passed, every check passed
+2026-12-22T17:12:16.584Z [fact] auditor finding-f3c31ed7b616/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-f3c31ed7b616 stays for a person to review
+2026-12-22T17:12:16.585Z [system] auditor finding-f3c31ed7b616/settle step finished: repair verified
+2026-12-22T17:12:16.741Z [system] investigation finding-f3c31ed7b616 ended: verified
+2026-12-22T17:12:17.699Z [system] investigator finding-1f5b32ed86dd/reproduce step started
+2026-12-22T17:12:19.058Z [fact] investigator finding-1f5b32ed86dd/reproduce the minimal history reproduced 3/3 times
+2026-12-22T17:12:23.321Z [system] investigator finding-1f5b32ed86dd/reproduce step finished: reproduced 3/3
+2026-12-22T17:12:23.517Z [system] analyst finding-1f5b32ed86dd/diagnose step started
+2026-12-22T17:12:23.531Z [inference] analyst finding-1f5b32ed86dd/diagnose the violation happens while handling parcel.scanned
+2026-12-22T17:12:23.532Z [hypothesis] analyst finding-1f5b32ed86dd/diagnose the cause lies in the handler of parcel.scanned; a repair must hold in other histories too
+2026-12-22T17:12:23.533Z [system] analyst finding-1f5b32ed86dd/diagnose step finished: responsible event type parcel.scanned; brief of 2968 characters
+2026-12-22T17:12:23.680Z [system] repairer finding-1f5b32ed86dd/delegate step started
+2026-12-22T17:12:23.707Z [system] repairer finding-1f5b32ed86dd/delegate attempt 1: handing the task to the repairer
+2026-12-22T17:13:13.829Z [fact] repairer finding-1f5b32ed86dd/delegate repairer completed: completed
+2026-12-22T17:13:13.830Z [hypothesis] repairer finding-1f5b32ed86dd/delegate the repairer reports: Updated the parcel scan handler to ignore scans for parcels in a terminal state, preventing a delivered parcel from reverting to in-transit. Added a regression test using the existing marketplace test helpers.
+
+Both checks passed: the marketplace test suite (9 tests) and `tsc --noEmit`.
+2026-12-22T17:13:16.616Z [fact] repairer finding-1f5b32ed86dd/delegate Tirion's transcript of session sess_e4ea4f8a01feb872 saved as tirion-session-1.html
+2026-12-22T17:13:17.397Z [fact] repairer finding-1f5b32ed86dd/delegate committed 45be90740ba338c574da3e982161321d8e0540e1 on afterimage/night-2026-12-22-evening-marketplace/finding-1f5b32ed86dd
+2026-12-22T17:13:17.397Z [system] repairer finding-1f5b32ed86dd/delegate step finished: attempt 1: committed
+2026-12-22T17:13:17.629Z [system] verifier finding-1f5b32ed86dd/test step started
+2026-12-22T17:13:18.068Z [fact] verifier finding-1f5b32ed86dd/test test passed for 45be90740ba3
+2026-12-22T17:13:18.068Z [system] verifier finding-1f5b32ed86dd/test step finished: all tests passed
+2026-12-22T17:13:18.149Z [system] auditor finding-1f5b32ed86dd/gate step started
+2026-12-22T17:13:19.304Z [fact] auditor finding-1f5b32ed86dd/gate secret scan clean for 45be90740ba3: 431 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T17:14:03.475Z [fact] auditor finding-1f5b32ed86dd/gate gate passed for 45be90740ba3
+2026-12-22T17:14:03.477Z [system] auditor finding-1f5b32ed86dd/gate step finished: quality gate passed (https://github.com/Soujas447/afterimage/pull/96)
+2026-12-22T17:14:03.562Z [system] verifier finding-1f5b32ed86dd/replay step started
+2026-12-22T17:14:04.758Z [fact] verifier finding-1f5b32ed86dd/replay held-out replay ran 832 histories and found no problem
+2026-12-22T17:14:04.774Z [fact] verifier finding-1f5b32ed86dd/replay replay passed for 45be90740ba3
+2026-12-22T17:14:04.775Z [system] verifier finding-1f5b32ed86dd/replay step finished: 832 held-out histories held
+2026-12-22T17:14:04.923Z [system] critic finding-1f5b32ed86dd/challenge step started
+2026-12-22T17:15:04.882Z [fact] critic finding-1f5b32ed86dd/challenge the critic proposed 8 histories; the lab ran 8 and confirmed 0 objections
+2026-12-22T17:15:15.740Z [fact] critic finding-1f5b32ed86dd/challenge Tirion's transcript of session sess_47ae991cf7a06532 saved as critic-session-45be90740ba3.html
+2026-12-22T17:15:15.807Z [fact] critic finding-1f5b32ed86dd/challenge challenge passed for 45be90740ba3
+2026-12-22T17:15:15.808Z [system] critic finding-1f5b32ed86dd/challenge step finished: 8 histories proposed by the critic held
+2026-12-22T17:15:16.000Z [system] auditor finding-1f5b32ed86dd/settle step started
+2026-12-22T17:15:17.881Z [verdict] auditor finding-1f5b32ed86dd/settle repair verified
+2026-12-22T17:15:18.798Z [fact] auditor finding-1f5b32ed86dd/settle Omega proof receipt afterimage-finding-1f5b32ed86dd-45be90740ba3 filed: passed, every check passed
+2026-12-22T17:15:19.572Z [fact] auditor finding-1f5b32ed86dd/settle the branch afterimage/night-2026-12-22-evening-marketplace/finding-1f5b32ed86dd stays for a person to review
+2026-12-22T17:15:19.573Z [system] auditor finding-1f5b32ed86dd/settle step finished: repair verified
+2026-12-22T17:15:20.244Z [system] investigation finding-1f5b32ed86dd ended: verified
+2026-12-22T17:15:24.976Z [fact] experimenter explore round 2 at budget 200: 3817 histories run, 20 impossible and 8 unsupported ones skipped, 99 new experiments, 25 findings
+2026-12-22T17:15:25.265Z [system] invariants never exercised, so their silence proves nothing: terminal-state:booking:cancelled, terminal-state:invoice:void
+2026-12-22T17:15:26.643Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T17:15:27.726Z [fact] experimenter explore round 3 at budget 400: 4509 histories run, 47 impossible and 8 unsupported ones skipped, 173 new experiments, 25 findings
+2026-12-22T17:15:27.752Z [system] invariants never exercised, so their silence proves nothing: terminal-state:booking:cancelled, terminal-state:invoice:void
+2026-12-22T17:15:28.460Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T17:15:29.661Z [fact] experimenter explore round 4 at budget 800: 5077 histories run, 101 impossible and 8 unsupported ones skipped, 142 new experiments, 25 findings
+2026-12-22T17:15:29.667Z [system] invariants never exercised, so their silence proves nothing: terminal-state:booking:cancelled, terminal-state:invoice:void
+2026-12-22T17:15:31.290Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T17:15:45.775Z [fact] verifier combined/combine combined 12 of 12 verified repairs at 58edc315907a
+2026-12-22T17:16:15.012Z [fact] verifier combined/combine secret scan clean for 58edc315907a: 442 files scanned, no secret found; not readable: targets/stripe-webhooks/types_db.ts
+2026-12-22T17:17:03.776Z [fact] verifier combined/combine test passed for 58edc315907a: all tests passed, every repair's regression test included
+2026-12-22T17:17:03.856Z [fact] verifier combined/combine replay passed for 58edc315907a: 12 replays held over 9960 held-out histories
+2026-12-22T17:17:03.857Z [fact] verifier combined/combine gate passed for 58edc315907a: quality gate passed (https://github.com/Soujas447/afterimage/pull/97)
+2026-12-22T17:17:13.057Z [fact] verifier combined/combine explored the repaired service: 3456 histories, 0 confirmed faults left, 0 of them new
+2026-12-22T17:17:13.484Z [verdict] verifier combined/combine combined repair verified
+2026-12-22T17:17:13.524Z [fact] verifier combined/combine Omega proof receipt afterimage-combined-58edc315907a filed: passed, every check passed
+2026-12-22T17:17:14.461Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T17:17:16.416Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T17:32:25.700Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T17:32:33.970Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T17:47:34.671Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T17:47:37.089Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T18:02:37.339Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T18:02:44.558Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T18:17:44.826Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T18:17:45.472Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T18:32:45.636Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T18:32:46.801Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T18:47:49.454Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T18:47:59.216Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T19:02:59.491Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T19:03:00.493Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T19:18:00.767Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T19:18:05.605Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T19:33:05.870Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T19:33:06.749Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T19:48:07.112Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T19:48:07.853Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T20:03:08.057Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T20:03:08.847Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T20:18:09.056Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T20:18:09.639Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T20:33:09.854Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T20:33:11.034Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T20:48:11.212Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T20:48:12.813Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T21:03:13.004Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T21:03:14.330Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T21:18:14.526Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T21:18:15.972Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T21:33:16.183Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T21:33:16.905Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T21:48:17.078Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T21:48:17.895Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T22:03:18.084Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T22:03:19.322Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T22:18:19.508Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T22:18:20.378Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T22:33:20.570Z [system] heartbeat: waiting for a change at revision 4279b367828c, 0 queued
+2026-12-22T22:33:21.428Z [fact] auditor sonar SonarQube gate on main: OK for 4279b367828c, analysed 2026-12-22T13:55:45+0000
+2026-12-22T22:38:54.059Z [system] closing: the deadline passed

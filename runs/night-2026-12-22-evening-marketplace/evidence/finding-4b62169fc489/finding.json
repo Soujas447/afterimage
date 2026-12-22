@@ -1,0 +1,304 @@
+{
+  "id": "finding-4b62169fc489",
+  "verdict": "confirmed",
+  "title": "The winner of an auction is charged only once. Broken on card.charge while handling sale.created.",
+  "invariantId": "once:card.charge",
+  "minimal": {
+    "id": "exp-85c060187a89",
+    "scenarioId": "auction-sold",
+    "hypothesis": "If the sale.created handler crashes right after outside effect 1, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "auction-sold-3:sale.created",
+        "effectIndex": 1
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "auction",
+          "id": "a-1",
+          "state": "closed",
+          "fields": {
+            "highest": 95,
+            "leader": "bob"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "card.charge",
+          "key": "a-1",
+          "eventId": "auction-sold-3:sale.created"
+        }
+      ]
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "auction",
+          "id": "a-1",
+          "state": "closed",
+          "fields": {
+            "highest": 95,
+            "leader": "bob"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "card.charge",
+          "key": "a-1",
+          "eventId": "auction-sold-3:sale.created"
+        },
+        {
+          "kind": "card.charge",
+          "key": "a-1",
+          "eventId": "auction-sold-3:sale.created"
+        }
+      ]
+    },
+    "violations": [
+      {
+        "invariantId": "once:card.charge",
+        "deliverySeq": 5,
+        "explanation": "effect card.charge with key a-1 happened 2 times, by event auction-sold-3:sale.created"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "f470e977be019ff668f8677c17e13e621832d3b90889825e65433109cfcafb60"
+  },
+  "history": {
+    "scenarioId": "auction-sold",
+    "perturbations": [
+      {
+        "type": "crash-after-effect",
+        "eventId": "auction-sold-3:sale.created",
+        "effectIndex": 1
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "auction-sold-0",
+          "type": "auction.opened",
+          "source": "outside",
+          "correlationId": "auction-sold",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "auctionId": "a-1",
+            "reserve": 50
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "auction",
+            "entityId": "a-1",
+            "from": null,
+            "to": "open",
+            "eventId": "auction-sold-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "auction-sold-1",
+          "type": "bid.placed",
+          "source": "outside",
+          "correlationId": "auction-sold",
+          "causationIds": [
+            "auction-sold-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "auctionId": "a-1",
+            "bidder": "ann",
+            "amount": 80
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "auction",
+            "entityId": "a-1",
+            "from": "open",
+            "to": "bidding",
+            "eventId": "auction-sold-1",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "auction-sold-2",
+          "type": "bid.placed",
+          "source": "outside",
+          "correlationId": "auction-sold",
+          "causationIds": [
+            "auction-sold-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "auctionId": "a-1",
+            "bidder": "bob",
+            "amount": 95
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [],
+        "effects": []
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "auction-sold-3",
+          "type": "auction.closed",
+          "source": "outside",
+          "correlationId": "auction-sold",
+          "causationIds": [
+            "auction-sold-0"
+          ],
+          "occurredAt": 300,
+          "payload": {
+            "auctionId": "a-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [
+          "auction-sold-3:sale.created"
+        ],
+        "transitions": [
+          {
+            "entityKind": "auction",
+            "entityId": "a-1",
+            "from": "bidding",
+            "to": "closed",
+            "eventId": "auction-sold-3",
+            "seq": 3
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 4,
+        "event": {
+          "id": "auction-sold-3:sale.created",
+          "type": "sale.created",
+          "source": "marketplace",
+          "correlationId": "auction-sold",
+          "causationIds": [
+            "auction-sold-3"
+          ],
+          "occurredAt": 301,
+          "payload": {
+            "auctionId": "a-1",
+            "bidder": "bob",
+            "amount": 95
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": false,
+        "error": "simulated crash after an outside effect",
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "card.charge",
+            "key": "a-1",
+            "eventId": "auction-sold-3:sale.created"
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "event": {
+          "id": "auction-sold-3:sale.created",
+          "type": "sale.created",
+          "source": "marketplace",
+          "correlationId": "auction-sold",
+          "causationIds": [
+            "auction-sold-3"
+          ],
+          "occurredAt": 301,
+          "payload": {
+            "auctionId": "a-1",
+            "bidder": "bob",
+            "amount": 95
+          }
+        },
+        "attempt": 2,
+        "cause": "redelivery",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [],
+        "effects": [
+          {
+            "kind": "card.charge",
+            "key": "a-1",
+            "eventId": "auction-sold-3:sale.created"
+          }
+        ]
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "auction",
+          "id": "a-1",
+          "state": "closed",
+          "fields": {
+            "highest": 95,
+            "leader": "bob"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "kind": "card.charge",
+          "key": "a-1",
+          "eventId": "auction-sold-3:sale.created"
+        },
+        {
+          "kind": "card.charge",
+          "key": "a-1",
+          "eventId": "auction-sold-3:sale.created"
+        }
+      ]
+    }
+  },
+  "related": [
+    "exp-ab1bdc4df314"
+  ],
+  "refs": [
+    {
+      "file": "src/handlers/auctions.ts",
+      "line": 30,
+      "endLine": 30,
+      "excerpt": "    gateways.card.charge(event.payload.auctionId, event.payload.amount);"
+    }
+  ]
+}

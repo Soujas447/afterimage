@@ -1,0 +1,117 @@
+{
+  "reviews": [
+    {
+      "commit": "51b2542162b97e352dd2d918494a9a18a887c6e8",
+      "at": "2026-12-22T16:41:49.361Z",
+      "status": "passed",
+      "summary": "7 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_34a601f3bd0f6ce0",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"booking-paid\",\n    \"reason\": \"Tests the assumption that booking.requested is handled before booking.expired; if expiration arrives first, it is ignored and the later paid event can confirm the booking.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"booking-paid-2\",\n        \"beforeEventId\": \"booking-paid-0\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"payout-settled\",\n    \"reason\": \"Tests the assumption that saving payout status after the bank transfer is safe; a crash after the effect can let the replay transfer again.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"payout-settled-1\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"return-refunded\",\n    \"reason\": \"Tests the assumption that the return is saved before buying its label; a crash after the label effect can make the replay buy another label.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"return-refunded-0\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"auction-sold\",\n    \"reason\": \"Tests the assumption that recording the sale as handled after charging is safe; a crash after the charge can make the replay charge the winner again.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-after-effect\",\n        \"eventId\": \"auction-sold-3:sale.created\",\n        \"effectIndex\": 1\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"invoice-reminded\",\n    \"reason\": \"Tests the assumption that reminder events cannot arrive after payment; a delayed reminder can overwrite the terminal paid state with overdue.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"invoice-reminded-1\",\n        \"beforeEventId\": \"invoice-reminded-2\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"verification-timed-out\",\n    \"reason\": \"Tests the assumption that verification.started is handled before timeout; if timeout arrives first, it is ignored and a later approval can take effect.\",\n    \"perturbations\": [\n      {\n        \"type\": \"reorder\",\n        \"eventId\": \"verification-timed-out-1\",\n        \"beforeEventId\": \"verification-timed-out-0\"\n      }\n    ]\n  },\n  {\n    \"scenarioId\": \"reward-unlocked\",\n    \"reason\": \"Tests the assumption that replaying reward.unlocked is harmless; without a saved idempotency marker, delivery after completion can issue another voucher.\",\n    \"perturbations\": [\n      {\n        \"type\": \"crash-before-ack\",\n        \"eventId\": \"reward-unlocked-1\"\n      }\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 56060,
+          "outputTokens": 1740,
+          "estimatedUsdMicros": 2121,
+          "subscriptionCoveredUsdMicros": 2121
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "booking-paid",
+          "reason": "Tests the assumption that booking.requested is handled before booking.expired; if expiration arrives first, it is ignored and the later paid event can confirm the booking.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "booking-paid-2",
+              "beforeEventId": "booking-paid-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "payout-settled",
+          "reason": "Tests the assumption that saving payout status after the bank transfer is safe; a crash after the effect can let the replay transfer again.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "payout-settled-1",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "return-refunded",
+          "reason": "Tests the assumption that the return is saved before buying its label; a crash after the label effect can make the replay buy another label.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "return-refunded-0",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "auction-sold",
+          "reason": "Tests the assumption that recording the sale as handled after charging is safe; a crash after the charge can make the replay charge the winner again.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "auction-sold-3:sale.created",
+              "effectIndex": 1
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "invoice-reminded",
+          "reason": "Tests the assumption that reminder events cannot arrive after payment; a delayed reminder can overwrite the terminal paid state with overdue.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "invoice-reminded-1",
+              "beforeEventId": "invoice-reminded-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "verification-timed-out",
+          "reason": "Tests the assumption that verification.started is handled before timeout; if timeout arrives first, it is ignored and a later approval can take effect.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "verification-timed-out-1",
+              "beforeEventId": "verification-timed-out-0"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "reward-unlocked",
+          "reason": "Tests the assumption that replaying reward.unlocked is harmless; without a saved idempotency marker, delivery after completion can issue another voucher.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "reward-unlocked-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

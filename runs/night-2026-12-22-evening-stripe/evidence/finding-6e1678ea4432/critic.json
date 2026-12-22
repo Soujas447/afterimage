@@ -1,0 +1,170 @@
+{
+  "reviews": [
+    {
+      "commit": "c7b6120a0a419f11c52522f2ce20c87d5044207b",
+      "at": "2026-12-22T16:42:21.983Z",
+      "status": "passed",
+      "summary": "9 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_dfa6fc9f88c7b682",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a delayed price.created bypasses the product-only retrieval guard and restores a deleted price.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-withdrawn-1\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether replaying price.created after deletion restores a price despite the repair guarding only product events.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-price-withdrawn-1\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a reordered price.created arriving after price.deleted resurrects the price.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"evt-price-withdrawn-1\",\"beforeEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests the assumption that the price deletion effect is completed before the event is retried; a retry after deletion may upsert the old price.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"evt-price-withdrawn-3\",\"effectIndex\":1}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether a completed deletion followed by redelivery of the earlier price creation violates the price tombstone invariant.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-price-withdrawn-3\"},{\"type\":\"duplicate\",\"eventId\":\"evt-price-withdrawn-1\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether an old price.updated delivered after deletion can recreate the deleted price because price handlers still upsert event payloads directly.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-withdrawn-2\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"price-withdrawn\",\"reason\":\"Tests whether replaying price.updated after deletion restores the row even though the product-specific repair is in place.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-price-withdrawn-2\",\"afterEventId\":\"evt-price-withdrawn-3\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether a retried old product.updated event remains harmless after deletion when the handler retrieves Stripe's latest state.\",\"perturbations\":[{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-withdrawn-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-withdrawn-1\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"product-withdrawn\",\"reason\":\"Tests whether both product upsert event types remain harmless when delivered after the deletion and retrieval is expected to expose the deleted state.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-product-withdrawn-0\",\"afterEventId\":\"evt-product-withdrawn-2\"},{\"type\":\"delay\",\"eventId\":\"evt-product-withdrawn-1\",\"afterEventId\":\"evt-product-withdrawn-2\"}]},{\"scenarioId\":\"subscription-canceled\",\"reason\":\"Tests whether replaying an earlier subscription-created event after cancellation can overwrite the canceled status, despite subscription handling retrieving Stripe's latest object.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-subscription-canceled-2\",\"afterEventId\":\"evt-subscription-canceled-4\"}]}]",
+        "usage": {
+          "inputTokens": 99826,
+          "outputTokens": 1610,
+          "estimatedUsdMicros": 2628,
+          "subscriptionCoveredUsdMicros": 2628
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a delayed price.created bypasses the product-only retrieval guard and restores a deleted price.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether replaying price.created after deletion restores a price despite the repair guarding only product events.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a reordered price.created arriving after price.deleted resurrects the price.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-withdrawn-1",
+              "beforeEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests the assumption that the price deletion effect is completed before the event is retried; a retry after deletion may upsert the old price.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-price-withdrawn-3",
+              "effectIndex": 1
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether a completed deletion followed by redelivery of the earlier price creation violates the price tombstone invariant.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-price-withdrawn-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether an old price.updated delivered after deletion can recreate the deleted price because price handlers still upsert event payloads directly.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether replaying price.updated after deletion restores the row even though the product-specific repair is in place.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-2",
+              "afterEventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a retried old product.updated event remains harmless after deletion when the handler retrieves Stripe's latest state.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether both product upsert event types remain harmless when delivered after the deletion and retrieval is expected to expose the deleted state.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether replaying an earlier subscription-created event after cancellation can overwrite the canceled status, despite subscription handling retrieving Stripe's latest object.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

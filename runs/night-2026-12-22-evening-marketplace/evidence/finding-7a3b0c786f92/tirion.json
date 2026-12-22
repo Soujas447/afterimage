@@ -1,0 +1,18 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-22T16:39:59.578Z",
+    "status": "completed",
+    "sessionId": "sess_448b5427800a6e4e",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Updated `booking.paid` to confirm only held bookings, preserving expired and cancelled as terminal states. Added a regression test that checks an expired booking stays expired and triggers no mail.\n\nBoth requested checks passed: the marketplace tests and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 85147,
+      "outputTokens": 807,
+      "estimatedUsdMicros": 1866,
+      "subscriptionCoveredUsdMicros": 1866
+    },
+    "exitCode": 0
+  }
+]

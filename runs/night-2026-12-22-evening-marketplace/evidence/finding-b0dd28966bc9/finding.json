@@ -1,0 +1,208 @@
+{
+  "id": "finding-b0dd28966bc9",
+  "verdict": "confirmed",
+  "title": "Once an invoice reaches \"paid\" it never changes state. Broken on invoice while handling invoice.reminder-due.",
+  "invariantId": "terminal-state:invoice:paid",
+  "minimal": {
+    "id": "exp-1d29244f5c42",
+    "scenarioId": "invoice-reminded",
+    "hypothesis": "If events arrive in the legal order invoice.issued, invoice.paid, invoice.reminder-due, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [],
+    "expected": {
+      "entities": [
+        {
+          "kind": "invoice",
+          "id": "i-1",
+          "state": "paid",
+          "fields": {
+            "amount": 1200
+          }
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "invoice",
+          "id": "i-1",
+          "state": "overdue",
+          "fields": {
+            "amount": 1200
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "terminal-state:invoice:paid",
+        "deliverySeq": 2,
+        "explanation": "invoice i-1 left terminal state paid for overdue on event invoice-reminded-1"
+      }
+    ],
+    "diverged": false,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "665529365da5fc254d47515e59ac69fc8d332e92235f52be1572af7d935f80de"
+  },
+  "history": {
+    "scenarioId": "invoice-reminded",
+    "perturbations": [],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "invoice-reminded-0",
+          "type": "invoice.issued",
+          "source": "outside",
+          "correlationId": "invoice-reminded",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "invoiceId": "i-1",
+            "amount": 1200
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "invoice",
+            "entityId": "i-1",
+            "from": null,
+            "to": "issued",
+            "eventId": "invoice-reminded-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "invoice-reminded-2",
+          "type": "invoice.paid",
+          "source": "outside",
+          "correlationId": "invoice-reminded",
+          "causationIds": [
+            "invoice-reminded-0"
+          ],
+          "occurredAt": 200,
+          "payload": {
+            "invoiceId": "i-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "invoice",
+            "entityId": "i-1",
+            "from": "issued",
+            "to": "paid",
+            "eventId": "invoice-reminded-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "invoice-reminded-1",
+          "type": "invoice.reminder-due",
+          "source": "outside",
+          "correlationId": "invoice-reminded",
+          "causationIds": [
+            "invoice-reminded-0"
+          ],
+          "occurredAt": 100,
+          "payload": {
+            "invoiceId": "i-1"
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "invoice",
+            "entityId": "i-1",
+            "from": "paid",
+            "to": "overdue",
+            "eventId": "invoice-reminded-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "invoice",
+          "id": "i-1",
+          "state": "overdue",
+          "fields": {
+            "amount": 1200
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-7a090d48691a",
+    "exp-8d1e1f450453",
+    "exp-c024413a33eb",
+    "exp-736165c8a979",
+    "exp-17600866e54e",
+    "exp-4efbbc688087",
+    "exp-ab05cda0433b",
+    "exp-f5fb41202e7b",
+    "exp-c0145d2b0a67",
+    "exp-d96bb1fc9971",
+    "exp-3a6f445384d9",
+    "exp-689d33dbc32e",
+    "exp-e01ce301b20a",
+    "exp-0dfe8b625d98",
+    "exp-f13bd9910e47",
+    "exp-a808bb0514c3",
+    "exp-e8a524d6168f",
+    "exp-ec6b3dd9ddfc"
+  ],
+  "refs": [
+    {
+      "file": "src/domain.ts",
+      "line": 13,
+      "endLine": 13,
+      "excerpt": "export const TERMINAL_INVOICE_STATES: readonly string[] = [\"paid\", \"void\"];"
+    },
+    {
+      "file": "src/handlers/invoices.ts",
+      "line": 12,
+      "endLine": 12,
+      "excerpt": "    if (!invoice || TERMINAL_INVOICE_STATES.includes(invoice.status)) return;"
+    },
+    {
+      "file": "src/handlers/invoices.ts",
+      "line": 26,
+      "endLine": 26,
+      "excerpt": "    if (!invoice || TERMINAL_INVOICE_STATES.includes(invoice.status)) return;"
+    },
+    {
+      "file": "src/app.test.ts",
+      "line": 14,
+      "endLine": 20,
+      "excerpt": "test(\"a paid invoice cannot be voided\", () => {\n  const app = startApp();\n  send(app, \"invoice.issued\", { invoiceId: \"i-1\", amount: 500 });\n  send(app, \"invoice.paid\", { invoiceId: \"i-1\" });\n  send(app, \"invoice.voided\", { invoiceId: \"i-1\" });\n  assert.equal(app.store.invoices.get(\"i-1\")?.status, \"paid\");\n});"
+    }
+  ]
+}

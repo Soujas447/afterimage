@@ -1,0 +1,34 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-22T16:43:39.270Z",
+    "status": "completed",
+    "sessionId": "sess_65cbc50e72e42d07",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Updated webhook handling so `product.created` and `price.created` check Stripe’s latest state before upserting; delayed create events are skipped if the object has since been deleted. Added a regression test for the delayed price-create history.\n\nVerification: all 5 target tests passed, and `tsc --noEmit` completed successfully.",
+    "usage": {
+      "inputTokens": 122700,
+      "outputTokens": 1652,
+      "estimatedUsdMicros": 3267,
+      "subscriptionCoveredUsdMicros": 3267
+    },
+    "exitCode": 0
+  },
+  {
+    "attempt": 2,
+    "at": "2026-12-22T16:46:10.675Z",
+    "status": "completed",
+    "sessionId": "sess_65cbc50e72e42d07",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Fixed the replay failure by checking Stripe’s latest state for both `*.created` and `*.updated` product and price events before upserting. The earlier change guarded created events only, leaving delayed updates able to restore deleted records.\n\nExtended the regression test to include a delayed `price.updated`. All 5 target tests passed, and `tsc --noEmit` completed successfully.",
+    "usage": {
+      "inputTokens": 103461,
+      "outputTokens": 1135,
+      "estimatedUsdMicros": 2064,
+      "subscriptionCoveredUsdMicros": 2064
+    },
+    "exitCode": 0
+  }
+]
