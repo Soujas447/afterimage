@@ -102,3 +102,10 @@ Two nights started at 17:16 UTC (`night-2026-12-21-critic` and `night-2026-12-21
 - The marketplace run's combined branch was scanned again by hand: 265 files read, no secret found, one file unreadable (`types_db.ts`).
 - The logs of those two runs were not changed.
 - Checks: tsc clean; 239 tests pass.
+
+## 22 Dec — SonarQube Cloud down during the final run
+The final run started at 03:47:57 UTC on f4bb0f0, on both targets. At 03:48:15 its marketplace process tree was killed while Tirion was repairing, and it resumed from checkpoint 2 at 03:48:27.
+- SonarQube Cloud has reported "Automatic Analysis Degraded" since 02:37 UTC (status.sonarqube.com), with pull request analyses failing. It analysed one of the run's first ten pull requests, about 24 minutes after it was opened.
+- So no repair of this run could be verified. Each one passed its tests, secret scan, held-out replay and the critic, and stopped at `replay-passed-gate-unavailable`, as it should.
+- The gate now waits 30 minutes for an analysis instead of 10, because analyses can lag well behind a push.
+- The run continues as a record. A new final run starts once SonarQube reports the incident resolved.

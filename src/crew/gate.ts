@@ -105,8 +105,8 @@ export interface PullRequest {
   readonly url: string;
 }
 
-/** Ten minutes of polling, in `POLL_MS` steps. */
-export const POLL_MS = 5000;
+/** Thirty minutes of polling, in `POLL_MS` steps. Analysis can lag well behind the push when SonarQube is busy. */
+export const POLL_MS = 15_000;
 export const MAX_POLLS = 120;
 
 /** The side effects of the gate, injected so the protocol can be tested without GitHub. */
