@@ -228,6 +228,7 @@ export async function* processStripeEvent(
   // 6. Yield main record
   const recordData: Record<string, unknown> = {
     ...data,
+    _stripe_sync_event_type: event.type,
     [newerThanField(resourceConfig.tableName)]: _updated_at,
     ...(accountId ? { _account_id: accountId } : {}),
   }

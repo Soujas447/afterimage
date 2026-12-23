@@ -90,8 +90,33 @@ export async function writeMany(
 ): Promise<WriteManyResult> {
   const tombstones = entries.filter((e) => e.recordDeleted === true).map((r) => r.data)
   const liveRecords = entries.filter((e) => e.recordDeleted !== true).map((r) => r.data)
-
-  const u = await upsertMany(pool, schema, table, liveRecords, primaryKeyColumns, newerThanField)
+  let eligibleRecords = liveRecords
+  if (table === 'product') {
+    const tombstoneTable = qualifiedTable(schema, '__stripe_sync_tombstones')
+    await pool.query(`CREATE TABLE IF NOT EXISTS ${tombstoneTable} (stream text NOT NULL, record_key jsonb NOT NULL, PRIMARY KEY (stream, record_key))`)
+    const tombstoneParams: unknown[] = []
+    const tombstoneValues = tombstones.map((record) => {
+      const key = Object.fromEntries(primaryKeyColumns.map((column) => [column, record[column]]))
+      tombstoneParams.push(table, JSON.stringify(key))
+      return `($${tombstoneParams.length - 1}, $${tombstoneParams.length}::jsonb)`
+    })
+    if (tombstoneValues.length) {
+      await pool.query(`INSERT INTO ${tombstoneTable} (stream, record_key) VALUES ${tombstoneValues.join(', ')} ON CONFLICT DO NOTHING`, tombstoneParams)
+    }
+    eligibleRecords = []
+    for (const record of liveRecords) {
+      const key = Object.fromEntries(primaryKeyColumns.map((column) => [column, record[column]]))
+      const result = await pool.query(`SELECT 1 FROM ${tombstoneTable} WHERE stream = $1 AND record_key = $2::jsonb`, [table, JSON.stringify(key)])
+      if (!result.rows.length || record._stripe_sync_event_type === 'product.created') eligibleRecords.push(record)
+    }
+  }
+  const recordsToWrite = eligibleRecords.map((record) => {
+    if (!('_stripe_sync_event_type' in record)) return record
+    const { _stripe_sync_event_type: ignored, ...data } = record
+    void ignored
+    return data
+  })
+  const u = await upsertMany(pool, schema, table, recordsToWrite, primaryKeyColumns, newerThanField)
   const d = await deleteMany(pool, schema, table, tombstones, primaryKeyColumns)
 
   return { ...u, deleted_count: d.deleted_count }
