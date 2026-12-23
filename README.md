@@ -4,13 +4,57 @@
 
 Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AFTERIMAGE looks for event histories that leave a service in a state that should never have existed, hands the repair to Tirion, and checks the result through SonarQube and an independent replay. An Omega workflow runs the loop overnight.
 
-**Status: built for WeMakeDevs Night Shift, 20–23 December 2026.** The analyser, lab, crew, report and interface work end to end. The first six-hour night is in [`runs/night-2026-12-21`](runs/night-2026-12-21): killed on purpose in its first minute, resumed from a checkpoint, three faults found and all three repairs verified by tests, a secret scan, the SonarQube gate and a held-out replay. The first verified repair came from an earlier pass, [`runs/2026-12-21T02-41-09-947Z`](runs/2026-12-21T02-41-09-947Z). On 22 December two more six-hour runs, with the critic, ran on the marketplace ([`runs/night-2026-12-22-final-marketplace`](runs/night-2026-12-22-final-marketplace), killed and resumed in its first minute) and on Vercel's webhook ([`runs/night-2026-12-22-final-stripe`](runs/night-2026-12-22-final-stripe)). All 16 repairs passed their tests, secret scan, held-out replay and the critic. None is verified: SonarQube Cloud's pull request analysis was down all day (status.sonarqube.com, "Automatic Analysis Degraded"), so the gate never answered, and the crew refused to verify without it. When it recovered that evening, the final runs went again: [`runs/night-2026-12-22-evening-marketplace`](runs/night-2026-12-22-evening-marketplace) verified 12 of 12 repairs, SonarQube gate included, then all 12 together on one branch, and was killed and resumed in its first minute; [`runs/night-2026-12-22-evening-stripe`](runs/night-2026-12-22-evening-stripe) verified both causes of the 4 findings in Vercel's webhook.
+Built for WeMakeDevs Night Shift, 20–23 December 2026.
 
+## Results, from the published runs
+Every number below is counted from a run folder in [`runs/`](runs) and can be checked against GitHub and SonarQube Cloud.
+
+| Run (six hours each, 22 Dec, 16:38–22:38 UTC) | Confirmed bugs | Repairs verified | Held-out histories the repairs survived | Critic's attack histories | Pull-the-plug |
+|---|---|---|---|---|---|
+| [Marketplace](runs/night-2026-12-22-evening-marketplace) (our sample, 12 seeded faults) | 12 | 12 of 12, plus all 12 together on one branch ([PR #97](https://github.com/Soujas447/afterimage/pull/97)) | 9,960 | 83 run, 0 broke a repair | killed in minute 1, resumed from checkpoint 2 |
+| [Vercel's Stripe webhook](runs/night-2026-12-22-evening-stripe) (real code, nothing planted) | 4, from 2 causes | 2 verified; the other 2 were fixed by those repairs | 640 | 16 run, 0 broke a repair | — |
+
+"Verified" means all of these passed for the same commit: the target's tests plus a new regression test, Tirion's secret scan, the SonarQube Cloud quality gate on a real pull request, a replay of histories the repairer never saw, and a second Tirion session trying to break the fix. All 16 pull requests from those runs (#82–#97) have a passing SonarQube gate. Nothing was merged: a person decides.
+
+Earlier runs are kept as they happened, including the ones on 22 December where SonarQube Cloud's pull request analysis was down all day ("Automatic Analysis Degraded" on status.sonarqube.com): every repair there passed tests, replay and the critic, and none is marked verified, because the gate never answered.
+
+![The interface's front page for the marketplace run: 12 verified, 0 rejected, 25 for a person, 1 restart, and each repair's checks](docs/img/front-page.png)
+
+## A real bug in real code
+[`targets/stripe-webhooks`](targets/stripe-webhooks) is the Stripe webhook from Vercel's [`nextjs-subscription-payments`](https://github.com/vercel/nextjs-subscription-payments) starter, copied unmodified under its MIT license. Stripe's own documentation says, under "Event ordering": "Stripe doesn't guarantee the delivery of events in the order that they're generated." It also warns that an endpoint may receive the same event more than once.
+
+In plain words: you delete a price in Stripe. Stripe sends `price.deleted`, and the webhook removes the price. A `price.updated` sent earlier arrives late, and the webhook writes the price back. Every request is answered 200, nothing is logged as an error, and customers can pick a price that no longer exists. Products behave the same way. AFTERIMAGE found both, reduced each to the shortest history that shows it, and Tirion repaired both causes.
+
+![The minimal history on Vercel's webhook: a late price.created processed after price.deleted brings the price back](docs/img/stripe-history.png)
+
+## False alarms, and how they are kept out
+A tool that cries wolf costs more than it saves, so a finding has to earn a repair:
+
+- **Only confirmed findings are repaired.** A finding is confirmed when a history breaks a rule stated in the target, and the lab reproduces it from a seed. When the end state is just different from what the usual order gives, with no rule broken, it is marked "suspicious" or "needs review" and handed to a person. The marketplace run left 13 of those for a person and repaired none of them.
+- **One cause, one repair.** On Vercel's code, 4 findings came from 2 causes. Before repairing a finding, the crew checks whether an earlier repair already removes it; 2 of the 4 were closed that way, not repaired twice.
+- **A repair that only fixes the example is turned down.** The held-out replay runs histories the repairer never saw. In the Stripe run, the first price repair passed its tests and SonarQube, then the held-out replay found 21 problems in 320 histories: it guarded `price.created` but not a late `price.updated`. It went back to Tirion with that evidence, and the second attempt held.
+- **The critic attacks, the lab decides.** A second Tirion session proposes histories meant to break each repair. Only an objection the lab confirms counts.
+
+## Limits
+- Two of the three targets are our own samples with seeded faults, and they are labelled as such. Only the Stripe target is code we did not write, and there the rule "deleted stays deleted" is ours, not Vercel's.
+- Stripe and the database are in-memory stand-ins. The bugs are found in Vercel's handler logic, not against live Stripe.
+- AFTERIMAGE explores event orders, duplicates, delays and crashes between an outside effect and its save. It does not find bugs that need concurrency inside one handler, or real network timing.
+- One SonarQube issue remains open on `main`: a regular expression in Vercel's vendored `utils/helpers.ts`. We keep their code as they wrote it.
+- Tirion ran on a ChatGPT plan. If a session hits a usage limit, the repair is recorded as deferred and taken up later, not counted as failed; none of the published six-hour runs hit one.
+
+## How to check our claims
+- **Pull requests and their SonarQube gates:** [PRs #82–#97](https://github.com/Soujas447/afterimage/pulls), and the [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=Soujas447_afterimage). Each repair's `evidence/<finding>/gate.json` names the exact commit SonarQube analysed.
+- **The ledger:** `node src/cli.ts verify-ledger --run runs/night-2026-12-22-evening-marketplace` checks the hash chain of every record.
+- **Omega proof receipts:** `runs/<run>/proof-receipts.json` ties each repair's checks to one commit and to ledger hashes.
+- **Tirion's own transcripts:** zipped in each run folder. Where one is missing, the run's `OMISSIONS.md` says which and why.
+- **The interface:** `node src/cli.ts ui --run runs/night-2026-12-22-evening-marketplace`, then open http://127.0.0.1:4173.
+
+## Documents
 - [Architecture](docs/ARCHITECTURE.md)
 - [Research and prior art](docs/RESEARCH.md)
 - [Development log](docs/DEVLOG.md)
 - [Judging criteria, with where to check each claim](docs/SCORECARD.md)
-- [Demo script](docs/DEMO.md)
+- [Demo script and transcript](docs/DEMO.md)
 
 ## What it investigates
 Two sample services with seeded ordering faults, both labelled as such: [`targets/storefront`](targets/storefront), and the larger [`targets/marketplace`](targets/marketplace) with ten domains, 32 handlers and twelve faults. Some faults show only when a handler crashes between an outside effect and its save, and one is a race between two handlers.
@@ -42,6 +86,7 @@ Needs Node.js 22.18 or later, git, and for repairs Tirion signed in to a model p
 | `AFTERIMAGE_PUBLISH=1` | Push repair branches and open pull requests (never merged) so SonarQube Cloud judges them. Without it the gate is recorded as not run, and no repair can be `verified`. |
 | `AFTERIMAGE_TIRION_PROFILE` | Tirion provider profile for repairs, such as `chatgpt`. |
 | `AFTERIMAGE_TIRION`, `AFTERIMAGE_TIRION_PATH` | Where Tirion is, when it is not on `PATH`. |
+| `AFTERIMAGE_LESSONS` | Where Omega memory keeps lessons between nights. Default `.afterimage/lessons.json` in the checkout. |
 | `SONAR_PROJECT_KEY`, `SONAR_HOST_URL` | The SonarQube Cloud project. Its results are read from the public API, with no token. |
 
 Each run is a folder under `runs/`: `ledger.jsonl` (hash-chained), `state.json`, `mailbox.json` (Omega mailbox), `proof-receipts.json` (Omega receipts), `traces/` (Omega traces), `evidence/<finding>/` (brief, diff, test output, gate result, replay, secret scan, Tirion transcripts) and `report.md`.
@@ -51,8 +96,9 @@ Each of these is part of how the system runs, not just a tool used to build it.
 
 - **Tirion repairs.** Every repair is a headless Tirion session in its own git worktree: workspace access only, network closed, any permission prompt fails, and nine environment variables passed through. A retry resumes the previous session (`--resume`), so Tirion keeps what it learned, and the retry brief says which check failed and why. Each session's tokens and estimated cost go into the ledger, and Tirion's own transcript of it (`sessions export --html`) is saved as evidence and linked from the interface.
 - **A second Tirion session attacks each repair.** The critic reads the finished repair and proposes event histories that should break it. The lab runs each one before and after the repair. Only an objection the lab confirms counts, and it goes back to the repairer. The critic can stop a repair but never approve one, and its own edits are thrown away.
-- **SonarQube guards and judges.** Before anything is pushed, `tirion secrets scan` checks the worktree with SonarQube's secret rules. A secret in a file the repair touched fails the gate, and the branch is not published. The repair then goes up as a pull request, and the SonarQube Cloud quality gate on it decides. A failing condition goes back to Tirion as advice, and for duplication the advice names the files, read from SonarQube's measures API. Open issues the change introduced count as a failure even when the gate passes.
-- **Omega runs the night.** Every investigation is an Omega workflow with eight tool steps. A checkpoint is saved before each step, so a killed process resumes where it stopped. Agents hand work over through Omega's file mailbox, and Tirion is launched through Omega's `CommandSubagentRunner` in a `LocalSandbox` that inherits no environment. Omega writes a trace of every tool call (`runs/<run>/traces/`). Every settled repair gets an Omega evidence proof receipt, with its checks (tests, secret scan, SonarQube gate, held-out replay, and the critic's review) tied to one commit and backed by ledger hashes (`runs/<run>/proof-receipts.json`).
+- **A third Tirion session merges.** At the end of the night all verified repairs go onto one branch. When git cannot apply one because two repairs changed the same lines, as the product and price repairs in Vercel's webhook did, a Tirion merger session gets both patches and reapplies the repair. The whole branch is then checked again: tests, gate and replay. If the merger changes nothing, the repair is left out and named.
+- **SonarQube guards and judges.** Before anything is pushed, `tirion secrets scan` checks the worktree with SonarQube's secret rules. A secret in a file the repair touched fails the gate, and the branch is not published. The repair then goes up as a pull request, and the SonarQube Cloud quality gate on it decides. A failing condition goes back to Tirion as advice, and for duplication the advice names the files, read from SonarQube's measures API. Open issues and security hotspots still to review count as a failure even when the gate passes. For every passing pull request the crew also records SonarQube's measures of the new code (lines, bugs, vulnerabilities, code smells, hotspots, duplication and the three ratings), and the report sums them. At each round the auditor reads `main`'s own gate.
+- **Omega runs the night.** Every investigation is an Omega workflow with eight tool steps. A checkpoint is saved before each step, so a killed process resumes where it stopped. Agents hand work over through Omega's file mailbox, and Tirion is launched through Omega's `CommandSubagentRunner` in a `LocalSandbox` that inherits no environment. Omega writes a trace of every tool call (`runs/<run>/traces/`). **Omega memory** keeps lessons across nights: what a check said when it sent an attempt back, and which files a repair that held changed. Before the next repair of the same target, Omega ranks the stored lessons and the three most relevant go into Tirion's brief, marked as earlier evidence, not instructions. Every recall and every new lesson is written to the ledger. Every settled repair gets an Omega evidence proof receipt, with its checks (tests, secret scan, SonarQube gate, held-out replay, and the critic's review) tied to one commit and backed by ledger hashes (`runs/<run>/proof-receipts.json`).
 
 The morning report counts all of this from the run's files: Tirion sessions, tokens and cost, secret scans, gate results, receipts.
 

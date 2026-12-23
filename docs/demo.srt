@@ -1,0 +1,155 @@
+1
+00:00:00,000 --> 00:00:04,565
+Stripe says webhook events can arrive out of order.
+
+2
+00:00:04,615 --> 00:00:08,668
+Here is what that does to real code.
+
+3
+00:00:08,718 --> 00:00:10,719
+You delete a price.
+
+4
+00:00:10,769 --> 00:00:16,360
+A late update arrives, and the webhook writes the price back.
+
+5
+00:00:16,410 --> 00:00:18,412
+Every request returns 200.
+
+6
+00:00:18,462 --> 00:00:19,950
+No error anywhere.
+
+7
+00:00:20,000 --> 00:00:22,835
+AFTERIMAGE finds bugs like this.
+
+8
+00:00:22,885 --> 00:00:34,950
+It replays thousands of event orders, duplicates and crashes against a service, and keeps the shortest history that breaks a rule.
+
+9
+00:00:35,000 --> 00:00:37,950
+This is that history.
+
+10
+00:00:38,000 --> 00:00:43,200
+The red delivery is the late update.
+
+11
+00:00:43,250 --> 00:00:49,950
+Beside it, the order the events should have had.
+
+12
+00:00:50,000 --> 00:00:54,117
+Tirion, Sonar's coding agent, writes the fix.
+
+13
+00:00:54,167 --> 00:00:58,879
+The first fix passed its tests and SonarQube.
+
+14
+00:00:58,929 --> 00:01:07,212
+Then the replay ran 320 histories Tirion had never seen, and 21 still broke.
+
+15
+00:01:07,262 --> 00:01:12,569
+The fix went back to Tirion with that evidence.
+
+16
+00:01:12,619 --> 00:01:14,950
+The second attempt held.
+
+17
+00:01:15,000 --> 00:01:20,244
+Every fix goes up as a real pull request.
+
+18
+00:01:20,294 --> 00:01:26,126
+SonarQube Cloud's quality gate must pass for that exact commit.
+
+19
+00:01:26,176 --> 00:01:30,832
+Tirion's secret scan runs before anything is pushed.
+
+20
+00:01:30,882 --> 00:01:33,185
+Nothing is ever merged:
+
+21
+00:01:33,235 --> 00:01:34,950
+a person decides.
+
+22
+00:01:35,000 --> 00:01:38,821
+Then a second Tirion session attacks the fix.
+
+23
+00:01:38,871 --> 00:01:44,627
+It proposes histories meant to break it, and the lab runs them.
+
+24
+00:01:44,677 --> 00:01:48,015
+Across both runs, 99 attack histories ran.
+
+25
+00:01:48,065 --> 00:01:49,950
+None broke a repair.
+
+26
+00:01:50,000 --> 00:01:53,176
+The night runs on Omega.
+
+27
+00:01:53,226 --> 00:02:00,273
+Here I kill the process in the middle of a repair.
+
+28
+00:02:00,323 --> 00:02:09,950
+Resume picks up from the last checkpoint, and the ledger's hash chain is still intact.
+
+29
+00:02:10,000 --> 00:02:18,450
+At the end, every verified fix goes onto one branch and is checked again as a whole.
+
+30
+00:02:18,500 --> 00:02:24,950
+When two fixes touch the same lines, a third Tirion session merges them.
+
+31
+00:02:25,000 --> 00:02:28,586
+In the morning there is a short report.
+
+32
+00:02:28,636 --> 00:02:30,405
+On our marketplace sample:
+
+33
+00:02:30,455 --> 00:02:32,223
+12 bugs, 12 verified.
+
+34
+00:02:32,273 --> 00:02:33,586
+On Vercel's code:
+
+35
+00:02:33,636 --> 00:02:36,768
+4 findings from 2 causes, both fixed.
+
+36
+00:02:36,818 --> 00:02:44,950
+It also lists what went wrong, and the 13 odd results it would not repair without a person.
+
+37
+00:02:45,000 --> 00:02:50,950
+Every claim links to its evidence.
+
+38
+00:02:51,000 --> 00:02:51,950
+AFTERIMAGE.
+
+39
+00:02:52,000 --> 00:02:57,950
+Find the bugs that rewrite history.
