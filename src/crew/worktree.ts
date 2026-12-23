@@ -223,6 +223,11 @@ export async function diff(worktree: Worktree): Promise<string> {
   return git(worktree.path, ["diff", "--cached", "--no-renames", worktree.base]);
 }
 
+/** What a commit changes relative to the worktree's base revision. */
+export function changeOf(worktree: Worktree, revision: string): Promise<string> {
+  return git(worktree.path, ["diff", "--no-renames", worktree.base, revision]);
+}
+
 /** Unlinks node_modules first, so removing the worktree can never reach the real dependencies. */
 export async function removeWorktree(root: string, worktree: Worktree): Promise<void> {
   unlinkNodeModules(worktree.path);

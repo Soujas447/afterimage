@@ -183,6 +183,31 @@ const CONDITION_NAMES = {
   new_coverage: "Coverage of new code, %",
 };
 
+const MEASURE_NAMES = {
+  new_lines: "New lines",
+  new_bugs: "Bugs",
+  new_vulnerabilities: "Vulnerabilities",
+  new_code_smells: "Code smells",
+  new_security_hotspots: "Security hotspots",
+  new_duplicated_lines_density: "Duplicated, %",
+  new_reliability_rating: "Reliability rating",
+  new_security_rating: "Security rating",
+  new_maintainability_rating: "Maintainability rating",
+};
+
+function measureValue(measure) {
+  if (measure.metric.endsWith("_rating")) return "ABCDE"[Math.round(Number(measure.value)) - 1] ?? measure.value;
+  if (measure.metric.endsWith("_density")) return Number(measure.value).toFixed(1);
+  return measure.value;
+}
+
+function measureFacts(gate) {
+  const measures = gate.measures ?? [];
+  if (measures.length === 0) return [];
+  const rows = measures.map((m) => h("div", null, `${MEASURE_NAMES[m.metric] ?? m.metric}: `, h("strong", null, measureValue(m))));
+  return [h("dt", null, "New code, measured"), h("dd", null, rows)];
+}
+
 function sonarSection(sonar) {
   const gate = sonar.gate;
   if (gate === null) return [stageResult(sonar, "SonarQube")];
@@ -193,7 +218,7 @@ function sonarSection(sonar) {
   const issues = gate.issues.length === 0 ? "none open" : gate.issues.map((issue) => h("div", { class: "mono" }, `${issue.component.replace(/^[^:]*:/, "")}${issue.line === null ? "" : `:${issue.line}`}  ${issue.message}`));
   return [
     stageResult(sonar, "SonarQube"),
-    h("dl", { class: "facts" }, ...gateLinks(gate.evidence), h("dt", null, "Conditions"), h("dd", null, conditions), h("dt", null, "Issues"), h("dd", null, issues)),
+    h("dl", { class: "facts" }, ...gateLinks(gate.evidence), h("dt", null, "Conditions"), h("dd", null, conditions), h("dt", null, "Issues"), h("dd", null, issues), ...measureFacts(gate)),
   ];
 }
 

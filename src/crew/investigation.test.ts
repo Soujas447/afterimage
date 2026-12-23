@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -261,4 +261,44 @@ test("a repair that failed its checks does not count as removing another finding
   const twin = { ...loadFinding(root), id: "finding-twin" };
   await runInvestigation(deps, twin);
   assert.notEqual(deps.store.state.investigations[twin.id]?.repair, "covered");
+});
+
+/** A repairer that remembers every task it was handed, and on a retry tidies the regression test it added. */
+function recording(tasks: string[]): Repairer {
+  const double = new TestDoubleRepairer("fixes-the-cause");
+  return {
+    repair: async (request) => {
+      tasks.push(request.task);
+      const result = await double.repair(request);
+      if (tasks.length > 1) appendFileSync(path.join(request.worktree, "targets", "storefront", "src", "refund-once.test.ts"), "// the useless assignment is gone\n");
+      return result;
+    },
+  };
+}
+
+test("Omega memory keeps what a check said and gives it to the next night's repairer of the same target", async () => {
+  const book = path.join(mkdtempSync(path.join(os.tmpdir(), "crew-lessons-")), "lessons.json");
+  const sentBack: GateResult = { ...PASSED_GATE, status: "failed", issues: [{ key: "i", rule: "typescript:S1854", severity: "MAJOR", message: "Remove this useless assignment", component: "proj:src/a.ts", line: 4 }] };
+  const answers: GateResult[] = [sentBack, PASSED_GATE];
+  const gate: QualityGate = { check: () => Promise.resolve(answers.shift() ?? PASSED_GATE) };
+
+  const first = await setup();
+  const firstTasks: string[] = [];
+  const firstDeps = { ...(await fixtureDeps(first, recording(firstTasks), await headRevision(path.join(first, "repo")))), gate, tools: new FakeTools(CLEAN), lessons: book };
+  assert.equal((await runInvestigation(firstDeps, loadFinding(first))).repair, "verified");
+  assert.doesNotMatch(firstTasks[0] ?? "", /Omega memory/);
+  const firstLedger = readFileSync(path.join(first, "run", "ledger.jsonl"), "utf8");
+  assert.match(firstLedger, /Omega memory recalled 0 lesson\(s\)/);
+  assert.match(firstLedger, /Omega memory kept lesson [0-9a-f]{12}: gate sent attempt 1 back: quality gate failed/);
+  assert.match(firstLedger, /Omega memory kept lesson [0-9a-f]{12}: the repair was verified after 2 attempt\(s\); it changed /);
+
+  const second = await setup();
+  const secondTasks: string[] = [];
+  const secondDeps = { ...(await fixtureDeps(second, recording(secondTasks), await headRevision(path.join(second, "repo")))), gate, tools: new FakeTools(CLEAN), lessons: book };
+  assert.equal((await runInvestigation(secondDeps, loadFinding(second))).repair, "verified");
+  const task = secondTasks[0] ?? "";
+  assert.match(task, /## Lessons from earlier repairs of this system \(Omega memory\)/);
+  assert.match(task, /gate sent attempt 1 back: quality gate failed, with 1 open issues to fix/);
+  assert.match(task, /Remove this useless assignment/);
+  assert.match(readFileSync(path.join(second, "run", "ledger.jsonl"), "utf8"), /Omega memory recalled 2 lesson\(s\) from earlier repairs of /);
 });

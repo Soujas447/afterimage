@@ -12,9 +12,12 @@ import {
 import type { AgentWorkflowRunOutput, AgentWorkflowStreamEvent, ToolDefinition } from "@future-agi/omega-core";
 import type { Finding, Invariant, RepoModel, SourceRef } from "../model/types.ts";
 import { buildBrief, buildRetryBrief, testArguments } from "./brief.ts";
+import { describeMeasures } from "./gate.ts";
 import type { GateCondition, GateResult, QualityGate } from "./gate.ts";
 import { reviewRepair } from "./critic.ts";
 import { runLab } from "./lab.ts";
+import { heldLesson, keepLesson, lessonsSection, recallLessons, sentBackLesson } from "./lessons.ts";
+import type { LessonSource, NewLesson, Recalled } from "./lessons.ts";
 import type { Ledger } from "./ledger.ts";
 import type { Crew } from "./mailbox.ts";
 import { safeIdentifier } from "./paths.ts";
@@ -89,6 +92,8 @@ export interface InvestigationDeps {
   readonly repairer: Repairer;
   /** Tries to break each repair that passed the replay. Without one the record says that nobody did. */
   readonly critic?: Repairer;
+  /** Applies a verified repair that git could not merge onto the combined branch. Without one it is left out. */
+  readonly merger?: Repairer;
   readonly gate: QualityGate;
   readonly clock: Clock;
   readonly model: RepoModel;
@@ -105,7 +110,11 @@ export interface InvestigationDeps {
   readonly repairTimeoutSeconds: number;
   /** Tirion's secret scanner and session export. Without them neither runs, and the record says so. */
   readonly tools?: TirionTools;
+  /** The book of lessons kept across nights in Omega memory. Without one nothing is recalled or kept. */
+  readonly lessons?: string;
 }
+
+const RECALLED_LESSONS = 3;
 
 export interface InvestigationResult {
   readonly id: string;
@@ -198,7 +207,7 @@ const GATE_ADVICE: Readonly<Record<string, string>> = {
   new_reliability_rating: "the change adds a bug Sonar can see. Fix the issues listed below.",
   new_security_rating: "the change adds a vulnerability. Fix the issues listed below.",
   new_maintainability_rating: "the change adds code smells. Fix the issues listed below.",
-  new_security_hotspots_reviewed: "the change adds a security hotspot. Avoid the flagged construct.",
+  new_security_hotspots_reviewed: "the change adds a security hotspot. Avoid the flagged construct; the hotspots are listed below.",
   new_coverage: "the new code is not covered by tests.",
 };
 
@@ -214,7 +223,10 @@ export function describeGate(result: GateResult): string {
   const conditions = failing.map(describeCondition);
   const issues = result.issues.map((i) => `- ${i.severity} ${i.rule} ${i.component}:${i.line ?? "?"} ${i.message}`);
   const open = result.issues.length > 0 ? `, with ${result.issues.length} open issues to fix` : "";
-  return [`quality gate ${result.status}${open} (${result.evidence.pullRequestUrl})`, ...conditions, ...issues].join("\n");
+  const measured = result.status === "passed" && result.measures !== undefined && result.measures.length > 0
+    ? [`- new code as SonarQube measured it: ${describeMeasures(result.measures)}`]
+    : [];
+  return [`quality gate ${result.status}${open} (${result.evidence.pullRequestUrl})`, ...conditions, ...issues, ...measured].join("\n");
 }
 
 /** One investigation: the eight steps of the Omega workflow and the state each leaves behind. */
@@ -297,12 +309,44 @@ export class InvestigationRun {
   }
 
   #brief(): string {
-    return buildBrief({
+    const brief = buildBrief({
       finding: this.#finding,
       invariant: this.#invariant(),
       sourceRefs: sourceRefsFor(this.#finding, this.#deps.model),
       targetDir: this.#deps.targetDir,
     });
+    const lessons = this.#evidence("lessons.md");
+    return existsSync(lessons) ? `${brief}\n${readFileSync(lessons, "utf8")}` : brief;
+  }
+
+  #lessonSource(): LessonSource {
+    return {
+      target: this.#deps.targetDir,
+      run: path.basename(this.#deps.runDir),
+      finding: this.#finding.id,
+      title: this.#finding.title,
+      eventType: responsibleEventType(this.#finding),
+      learnedAt: this.#now(),
+    };
+  }
+
+  /** Recalls what earlier repairs of this target learned, once, and keeps it beside the brief. */
+  async #recallLessons(): Promise<void> {
+    const book = this.#deps.lessons;
+    if (book === undefined || existsSync(this.#evidence("lessons.md"))) return;
+    const query = [this.#finding.title, this.#invariant()?.statement ?? "", responsibleEventType(this.#finding)].join(" ");
+    const recalled: Recalled[] = await recallLessons(book, this.#deps.targetDir, query, RECALLED_LESSONS);
+    writeFileAtomic(this.#evidence("lessons.md"), lessonsSection(recalled));
+    const ids = recalled.map(({ lesson }) => lesson.id);
+    const scores = recalled.map(({ score }) => Number(score.toFixed(3)));
+    this.#log("fact", `Omega memory recalled ${recalled.length} lesson(s) from earlier repairs of ${this.#deps.targetDir}`, { lessons: ids, scores });
+  }
+
+  #keepLesson(lesson: NewLesson): void {
+    const book = this.#deps.lessons;
+    if (book === undefined) return;
+    const kept = keepLesson(book, lesson);
+    if (kept.added) this.#log("fact", `Omega memory kept lesson ${kept.lesson.id}: ${kept.lesson.text}`, { lesson: kept.lesson.id, tags: [...kept.lesson.tags] });
   }
 
   #halt(reason: Halt): void {
@@ -494,6 +538,7 @@ export class InvestigationRun {
   }
 
   async #diagnose(): Promise<string> {
+    await this.#recallLessons();
     const brief = this.#brief();
     const type = responsibleEventType(this.#finding);
     writeJsonAtomic(this.#evidence("finding.json"), this.#finding);
@@ -651,6 +696,7 @@ export class InvestigationRun {
     for (;;) {
       const failure = await this.#firstFailure(upTo);
       if (failure === null) return this.#summaryOf(upTo);
+      this.#keepLesson(sentBackLesson(this.#lessonSource(), failure.stage, this.#inv.attempts.length, failure.result.summary));
       if (!this.#canRetry()) {
         this.#halt(HALT_FOR[failure.stage]);
         return `${failure.stage} failed after ${this.#inv.attempts.length} attempts`;
@@ -834,6 +880,10 @@ export class InvestigationRun {
     if (this.#inv.head !== null) writeFileAtomic(this.#evidence("diff.patch"), await diff(this.#worktree));
     this.#log("verdict", `repair ${status}`, { status, attempts: this.#inv.attempts.length });
     await this.#fileReceipt(status);
+    if (COVERING.has(status) && this.#inv.head !== null) {
+      const files = (await changedFiles(this.#worktree)).map((change) => change.file);
+      this.#keepLesson(heldLesson(this.#lessonSource(), status, this.#inv.attempts.length, files));
+    }
     const deferred = status === "deferred";
     this.#save((inv) => {
       inv.repair = status;

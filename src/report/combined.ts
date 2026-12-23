@@ -10,6 +10,8 @@ export interface CombinedView {
   readonly repairWords: string;
   readonly included: number;
   readonly leftOut: readonly { readonly title: string; readonly conflicts: readonly string[] }[];
+  /** Repairs git could not merge that Tirion applied on top. */
+  readonly reapplied: readonly string[];
   readonly surfaced: readonly string[];
   readonly checks: Readonly<Record<"test" | "gate" | "replay", StageResult["status"] | "not run">>;
   readonly replay: string | null;
@@ -35,6 +37,7 @@ export function combinedView(state: RunState): CombinedView | null {
     repairWords: repairWords(combined.repair),
     included: combined.included.length,
     leftOut: combined.leftOut.map((item) => ({ title: titleIn(state, item.id), conflicts: item.conflicts })),
+    reapplied: (combined.reapplied ?? []).map((id) => titleIn(state, id)),
     surfaced: combined.surfaced.map((id) => titleIn(state, id)),
     checks: { test: results.test?.status ?? "not run", gate: results.gate?.status ?? "not run", replay: results.replay?.status ?? "not run" },
     replay: results.replay?.summary ?? null,
@@ -59,5 +62,6 @@ export function combinedClaims(state: RunState, records: readonly LedgerRecord[]
     claim(`${view.included} verified repairs on one branch: ${view.repairWords} (tests ${test}, SonarQube ${gate}, held-out replay ${replay}). A person reviews and merges it: ${where}`, "combined repair "),
     claim(`After the repairs: ${view.surfaced.length} new confirmed fault(s) surfaced.`, "explored the repaired service"),
     ...state.combined?.leftOut.map((item) => claim(`Left out because it conflicts in ${item.conflicts.join(", ")}: ${titleIn(state, item.id)}`, `left out ${item.id}`)) ?? [],
+    ...(state.combined?.reapplied ?? []).map((id) => claim(`Merged by Tirion because git could not: ${titleIn(state, id)}`, `the merger reapplied ${id}`)),
   ];
 }

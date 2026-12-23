@@ -42,6 +42,10 @@ export interface NightOptions {
   readonly repairer: Repairer;
   /** Tries to break each repair. It proposes histories; the lab decides. */
   readonly critic?: Repairer;
+  /** Applies a verified repair that git could not merge onto the combined branch. */
+  readonly merger?: Repairer;
+  /** The book of lessons Omega memory keeps across nights. Without one nothing is recalled or kept. */
+  readonly lessons?: string;
   readonly gate: QualityGate;
   /** Tirion's secret scanner and session export, handed to every investigation. */
   readonly tools?: TirionTools;
@@ -180,6 +184,8 @@ class Night {
       replayBudget: options.replayBudget ?? 120,
       repairTimeoutSeconds: options.repairTimeoutSeconds ?? 1800,
       ...(options.critic === undefined ? {} : { critic: options.critic }),
+      ...(options.merger === undefined ? {} : { merger: options.merger }),
+      ...(options.lessons === undefined ? {} : { lessons: options.lessons }),
       ...(options.tools === undefined ? {} : { tools: options.tools }),
     };
   }

@@ -5,13 +5,14 @@ import type { GateResult } from "./gate.ts";
 import { describeGate, gateStageStatus, runNodeTests } from "./investigation.ts";
 import type { InvestigationDeps } from "./investigation.ts";
 import { runLab } from "./lab.ts";
+import { reapply } from "./merger.ts";
 import { describeReceipt, fileReceipt } from "./receipt.ts";
 import type { SecretsVerdict } from "./receipt.ts";
 import { repairStatus } from "./status.ts";
 import { writeFileAtomic, writeJsonAtomic } from "./store.ts";
 import type { CombinedRepair, LeftOut } from "./store.ts";
 import { findingsIn, scanOfChange } from "./tirionTools.ts";
-import type { InvestigationState, RecordKind, StageResult } from "./types.ts";
+import type { InvestigationState, JsonValue, RecordKind, StageResult } from "./types.ts";
 import { replayHeldOut } from "./verify.ts";
 import type { ReplayReport } from "./verify.ts";
 import { changedFiles, diff, ensureWorktree, headRevision, mergeCommit, resetToBase } from "./worktree.ts";
@@ -55,8 +56,47 @@ class Combination {
     this.#worktree = worktree;
   }
 
-  #log(kind: RecordKind, message: string, investigationId: string = COMBINED): void {
-    this.#refs.push(this.#deps.ledger.append({ kind, message, investigationId, stage: "combine", role: "verifier" }).hash);
+  #log(kind: RecordKind, message: string, investigationId: string = COMBINED, data?: Record<string, JsonValue>): void {
+    this.#refs.push(this.#deps.ledger.append({ kind, message, investigationId, stage: "combine", role: "verifier", ...(data === undefined ? {} : { data }) }).hash);
+  }
+
+  #title(repair: Repair): string {
+    return this.#deps.store.state.findings[repair.findingId]?.title ?? repair.id;
+  }
+
+  /**
+   * Git could not merge this repair. The merger, a Tirion session, applies it on top of the branch;
+   * the checks below judge the result as they judge any change. Without a merger it stays left out.
+   */
+  async #reapply(repair: Repair, conflicts: readonly string[], included: readonly Repair[]): Promise<boolean> {
+    const { merger } = this.#deps;
+    if (merger === undefined) return false;
+    this.#log("system", `${repair.id} conflicts in ${conflicts.join(", ")}; handing both repairs to the merger`);
+    const done = await reapply({
+      merger,
+      worktree: this.#worktree,
+      revision: repair.head,
+      brief: { targetDir: this.#deps.targetDir, holds: included.map((item) => this.#title(item)), title: this.#title(repair), conflicts },
+      message: `Reapply the repair of ${repair.id} onto the combined branch`,
+      timeoutSeconds: this.#deps.repairTimeoutSeconds,
+    });
+    const { result } = done;
+    this.#log("fact", `merger ${result.status}: ${result.outcome}`, COMBINED, { sessionId: result.sessionId, exitCode: result.exitCode, usage: result.usage });
+    await this.#exportTranscript(`merge-session-${repair.id}.html`, result.sessionId);
+    if (done.restored.length > 0) this.#log("fact", `restored files the brief forbids touching: ${done.restored.join(", ")}`);
+    if (done.commit === null) {
+      this.#log("fact", `the merger could not reapply ${repair.id}: nothing usable changed`);
+      return false;
+    }
+    this.#log("fact", `the merger reapplied ${repair.id} onto the combined branch at ${done.commit.slice(0, 12)}`);
+    return true;
+  }
+
+  async #exportTranscript(name: string, sessionId: string | null): Promise<void> {
+    const { tools } = this.#deps;
+    if (tools === undefined || sessionId === null) return;
+    const saved = await tools.exportSession(this.#worktree.path, sessionId, this.#evidence(name));
+    this.#log("fact", saved ? `Tirion's transcript of session ${sessionId} saved as ${name}` : `Tirion could not export session ${sessionId}`);
   }
 
   #evidence(name: string): string {
@@ -67,21 +107,26 @@ class Combination {
     return path.join(root, this.#deps.targetDir, "afterimage.target.ts");
   }
 
-  /** Merges the repairs one by one. A repair that conflicts with those before it is left out, and named. */
-  async #merge(repairs: readonly Repair[]): Promise<{ included: Repair[]; leftOut: LeftOut[] }> {
+  /**
+   * Merges the repairs one by one. A repair that conflicts with those before it goes to the merger;
+   * if there is none, or it cannot reapply it, the repair is left out, and named.
+   */
+  async #merge(repairs: readonly Repair[]): Promise<{ included: Repair[]; leftOut: LeftOut[]; reapplied: string[] }> {
     await resetToBase(this.#worktree);
     const included: Repair[] = [];
     const leftOut: LeftOut[] = [];
+    const reapplied: string[] = [];
     for (const repair of repairs) {
       const conflicts = await mergeCommit(this.#worktree, { revision: repair.head, message: `Merge the repair of ${repair.id}`, label: repair.id });
-      if (conflicts.length === 0) {
-        included.push(repair);
+      if (conflicts.length > 0 && (await this.#reapply(repair, conflicts, included))) reapplied.push(repair.id);
+      else if (conflicts.length > 0) {
+        leftOut.push({ id: repair.id, conflicts });
+        this.#log("fact", `left out ${repair.id}: it conflicts in ${conflicts.join(", ")}`);
         continue;
       }
-      leftOut.push({ id: repair.id, conflicts });
-      this.#log("fact", `left out ${repair.id}: it conflicts in ${conflicts.join(", ")}`);
+      included.push(repair);
     }
-    return { included, leftOut };
+    return { included, leftOut, reapplied };
   }
 
   /** Findings that a repair here was said to remove too: their replays must hold on this branch as well. */
@@ -171,7 +216,7 @@ class Combination {
 
   async run(repairs: readonly Repair[]): Promise<CombinedRepair> {
     mkdirSync(path.dirname(this.#evidence("tests.txt")), { recursive: true });
-    const { included, leftOut } = await this.#merge(repairs);
+    const { included, leftOut, reapplied } = await this.#merge(repairs);
     const head = await headRevision(this.#worktree.path);
     this.#log("fact", `combined ${included.length} of ${repairs.length} verified repairs at ${head.slice(0, 12)}`);
     writeFileAtomic(this.#evidence("diff.patch"), await diff(this.#worktree));
@@ -194,6 +239,7 @@ class Combination {
       branch: this.#worktree.branch,
       included: included.map((item) => item.id),
       leftOut,
+      reapplied,
       results,
       repair,
       surfaced: surfaced.map((finding) => finding.id),

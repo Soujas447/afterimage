@@ -10,6 +10,7 @@ import type { InvestigationDeps } from "./investigation.ts";
 import { verifyLedger } from "./ledger.ts";
 import { buildReport } from "../report/report.ts";
 import { readRun } from "../report/run.ts";
+import type { Repairer, RepairRequest, RepairResult } from "./tirion.ts";
 import { TestDoubleRepairer, createFixture, fixtureDeps, loadFinding } from "./testdouble.ts";
 import { commit, ensureWorktree, headRevision } from "./worktree.ts";
 
@@ -47,6 +48,25 @@ async function alsoVerified(deps: InvestigationDeps, id: string, file: string, c
     const [first] = Object.values(state.investigations);
     if (first !== undefined) state.investigations[id] = { ...structuredClone(first), id, head };
   });
+}
+
+/** A merger that appends a line to one file, or changes nothing. TEST DOUBLE. */
+class LineMerger implements Repairer {
+  readonly tasks: string[] = [];
+  readonly #line: string | null;
+
+  constructor(line: string | null) {
+    this.#line = line;
+  }
+
+  async repair(request: RepairRequest): Promise<RepairResult> {
+    this.tasks.push(request.task);
+    if (this.#line !== null) {
+      const file = path.join(request.worktree, HANDLERS, "refunds.ts");
+      writeFileSync(file, `${readFileSync(file, "utf8")}${this.#line}\n`);
+    }
+    return { status: "completed", sessionId: null, outcome: "completed", exitClassification: "", finalText: "", usage: null, exitCode: 0 };
+  }
 }
 
 function ledgerText(deps: InvestigationDeps): string {
@@ -111,4 +131,30 @@ test("a combination that breaks the tests is not published", async () => {
   assert.equal(combined.results.gate, undefined);
   assert.equal(combined.pullRequestUrl, null);
   assert.equal(gate.titles.length, published);
+});
+
+test("a repair git cannot merge goes to the merger, and the branch is checked with it", async () => {
+  const { deps } = await oneVerified();
+  await alsoVerified(deps, "finding-c", `${HANDLERS}/refunds.ts`, (text) => text.replace("    gateways.payments.refund(orderId, amount);", "    // changed elsewhere"));
+  const merger = new LineMerger("// both repairs hold");
+  const combined = await combineRepairs({ ...deps, merger });
+  assert.deepEqual(combined.leftOut, []);
+  assert.deepEqual(combined.reapplied, ["finding-c"]);
+  assert.equal(combined.included.length, 2);
+  assert.equal(combined.repair, "verified");
+  assert.match(merger.tasks[0] ?? "", /changes the same lines/);
+  assert.match(merger.tasks[0] ?? "", /\/\/ changed elsewhere/, "the brief carries the other repair's change");
+  assert.match(ledgerText(deps), /the merger reapplied finding-c onto the combined branch at [0-9a-f]{12}/);
+  assert.match(readFileSync(path.join(deps.runDir, "evidence", "combined", "diff.patch"), "utf8"), /both repairs hold/);
+  const { together } = buildReport(readRun(deps.runDir));
+  assert.ok(together.some((claim) => /^Merged by Tirion because git could not: /.test(claim.text) && claim.refs.length === 1));
+});
+
+test("a merger that changes nothing leaves the repair out, named", async () => {
+  const { deps } = await oneVerified();
+  await alsoVerified(deps, "finding-c", `${HANDLERS}/refunds.ts`, (text) => text.replace("    gateways.payments.refund(orderId, amount);", "    // changed elsewhere"));
+  const combined = await combineRepairs({ ...deps, merger: new LineMerger(null) });
+  assert.deepEqual(combined.reapplied, []);
+  assert.deepEqual(combined.leftOut, [{ id: "finding-c", conflicts: [`${HANDLERS}/refunds.ts`] }]);
+  assert.match(ledgerText(deps), /the merger could not reapply finding-c: nothing usable changed/);
 });

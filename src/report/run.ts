@@ -29,6 +29,7 @@ export const EVIDENCE_FILES = [
   "critic.json",
   "tirion.json",
   "secrets.json",
+  "lessons.md",
 ] as const;
 /** Tirion's own HTML export of one repair session, one per attempt. */
 export type TranscriptName = `tirion-session-${number}.html`;

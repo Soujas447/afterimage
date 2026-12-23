@@ -128,7 +128,8 @@ const CHECK_NAMES = [["test", "Tests"], ["replay", "Replay"], ["gate", "SonarQub
 function combinedNotes(combined) {
   const left = combined.leftOut.map((item) => h("li", null, h("span", { class: "chip warn" }, "left out"), ` ${shortTitle(item.title)}`));
   const surfaced = combined.surfaced.map((title) => h("li", null, h("span", { class: "chip bad" }, "surfaced"), ` ${shortTitle(title)}`));
-  return left.length + surfaced.length === 0 ? "" : h("ul", { class: "combined-notes" }, left, surfaced);
+  const merged = combined.reapplied.map((title) => h("li", null, h("span", { class: "chip ok" }, "merged by Tirion"), ` ${shortTitle(title)}`));
+  return left.length + surfaced.length + merged.length === 0 ? "" : h("ul", { class: "combined-notes" }, merged, left, surfaced);
 }
 
 /** Every verified repair on one branch: how many, how the branch was judged, and the one pull request to review. */

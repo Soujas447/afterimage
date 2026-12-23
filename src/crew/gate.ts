@@ -20,6 +20,53 @@ export interface GateIssue {
   readonly line: number | null;
 }
 
+/** One measure of the pull request's new code, as SonarQube Cloud reported it. */
+export interface GateMeasure {
+  readonly metric: string;
+  readonly value: string;
+}
+
+/** The new-code measures recorded for a passing gate, so a clean bill names what was measured. */
+export const NEW_CODE_METRICS = [
+  "new_lines",
+  "new_bugs",
+  "new_vulnerabilities",
+  "new_code_smells",
+  "new_security_hotspots",
+  "new_duplicated_lines_density",
+  "new_reliability_rating",
+  "new_security_rating",
+  "new_maintainability_rating",
+] as const;
+
+const COUNTED: ReadonlyArray<readonly [string, string]> = [
+  ["new_lines", "lines"],
+  ["new_bugs", "bugs"],
+  ["new_vulnerabilities", "vulnerabilities"],
+  ["new_code_smells", "code smells"],
+  ["new_security_hotspots", "security hotspots"],
+];
+const RATED: ReadonlyArray<readonly [string, string]> = [
+  ["new_reliability_rating", "reliability"],
+  ["new_security_rating", "security"],
+  ["new_maintainability_rating", "maintainability"],
+];
+
+function ratingLetter(value: string): string {
+  return "ABCDE"[Math.round(Number(value)) - 1] ?? value;
+}
+
+/** The measures in words, for example "217 lines, 0 bugs, … 0.5% duplicated, rated A for reliability, …". */
+export function describeMeasures(measures: readonly GateMeasure[]): string {
+  const value = (metric: string): string | undefined => measures.find((measure) => measure.metric === metric)?.value;
+  const counted = COUNTED.flatMap(([metric, noun]) => (value(metric) === undefined ? [] : [`${value(metric)} ${noun}`]));
+  const density = value("new_duplicated_lines_density");
+  const duplicated = density === undefined ? [] : [`${Number(density).toFixed(1)}% duplicated`];
+  const rated = RATED.flatMap(([metric, noun]) => (value(metric) === undefined ? [] : [`${ratingLetter(value(metric) ?? "")} for ${noun}`]));
+  const ratings = rated.length === 0 ? [] : [`rated ${rated.join(", ")}`];
+  return [...counted, ...duplicated, ...ratings].join(", ");
+}
+
 /** What a person needs to check the gate's answer: where it was given, for which commit and when. */
 export interface GateEvidence {
   readonly pullRequestUrl: string;
@@ -30,10 +77,17 @@ export interface GateEvidence {
 
 /**
  * `passed` needs status `OK` for the exact commit that was pushed. Anything else that is not an
- * `ERROR` answer is `unavailable`. Open issues are returned in both answers.
+ * `ERROR` answer is `unavailable`. Open issues and security hotspots still to review are returned in
+ * both answers. A passing answer also carries the new code's measures, when SonarQube gave them.
  */
 export type GateResult =
-  | { readonly status: "passed"; readonly conditions: readonly GateCondition[]; readonly issues: readonly GateIssue[]; readonly evidence: GateEvidence }
+  | {
+      readonly status: "passed";
+      readonly conditions: readonly GateCondition[];
+      readonly issues: readonly GateIssue[];
+      readonly evidence: GateEvidence;
+      readonly measures?: readonly GateMeasure[];
+    }
   | { readonly status: "failed"; readonly conditions: readonly GateCondition[]; readonly issues: readonly GateIssue[]; readonly evidence: GateEvidence }
   | { readonly status: "unavailable"; readonly reason: string };
 
@@ -188,11 +242,29 @@ function toIssue(entry: unknown): GateIssue {
   };
 }
 
+/** A security hotspot still to review, as an issue the repairer can act on. */
+function toHotspot(entry: unknown): GateIssue {
+  const item = asRecord(entry);
+  return {
+    key: `hotspot:${asText(item["key"])}`,
+    rule: asText(item["ruleKey"]) || "security-hotspot",
+    severity: `HOTSPOT ${asText(item["vulnerabilityProbability"]) || "UNKNOWN"}`,
+    message: `security hotspot to review: ${asText(item["message"])}`,
+    component: asText(item["component"]),
+    line: asNumber(item["line"]),
+  };
+}
+
 const DUPLICATED = "new_duplicated_lines";
 
 function newValue(measure: Record<string, unknown>): number {
   const period = asRecord(asList(measure["periods"])[0] ?? measure["period"]);
   return Number(asText(period["value"]) || asText(measure["value"]) || "0");
+}
+
+function toMeasure(entry: unknown): GateMeasure {
+  const measure = asRecord(entry);
+  return { metric: asText(measure["metric"]), value: String(newValue(measure)) };
 }
 
 function toDuplication(entry: unknown): GateIssue[] {
@@ -274,6 +346,23 @@ class SonarClient {
     const query = { componentKeys: this.#config.projectKey, pullRequest: String(pullRequest.number), resolved: "false", ps: "500" };
     return asList((await this.#get("/api/issues/search", query))["issues"]).map(toIssue);
   }
+
+  /** Security hotspots the pull request added that nobody has reviewed yet. */
+  async hotspots(pullRequest: PullRequest): Promise<GateIssue[]> {
+    const query = { projectKey: this.#config.projectKey, pullRequest: String(pullRequest.number), status: "TO_REVIEW", ps: "500" };
+    return asList((await this.#get("/api/hotspots/search", query))["hotspots"]).map(toHotspot);
+  }
+
+  /** The new code's measures. Advisory: if the lookup fails, the gate's answer stands without them. */
+  async newCodeMeasures(pullRequest: PullRequest): Promise<GateMeasure[]> {
+    const query = { component: this.#config.projectKey, pullRequest: String(pullRequest.number), metricKeys: NEW_CODE_METRICS.join(",") };
+    try {
+      const measures = asList(asRecord((await this.#get("/api/measures/component", query))["component"])["measures"]).map(toMeasure);
+      return NEW_CODE_METRICS.flatMap((metric) => measures.filter((measure) => measure.metric === metric));
+    } catch {
+      return [];
+    }
+  }
 }
 
 function dashboardUrl(config: SonarConfig, pullRequest: PullRequest): string {
@@ -288,9 +377,13 @@ async function analyse(config: SonarConfig, ports: SonarPorts, input: GateInput)
   const analysisDate = await client.analysisOf(pullRequest, commit);
   const verdict = await client.status(pullRequest);
   const duplicationFailed = verdict.conditions.some((c) => c.metric === "new_duplicated_lines_density" && c.status === "ERROR");
-  const issues = [...(await client.issues(pullRequest)), ...(duplicationFailed ? await client.duplicatedFiles(pullRequest) : [])];
+  const issues = [
+    ...(await client.issues(pullRequest)),
+    ...(await client.hotspots(pullRequest)),
+    ...(duplicationFailed ? await client.duplicatedFiles(pullRequest) : []),
+  ];
   const evidence: GateEvidence = { pullRequestUrl: pullRequest.url, commit, analysisDate, dashboardUrl: dashboardUrl(config, pullRequest) };
-  if (verdict.status === "OK") return { status: "passed", conditions: verdict.conditions, issues, evidence };
+  if (verdict.status === "OK") return { status: "passed", conditions: verdict.conditions, issues, evidence, measures: await client.newCodeMeasures(pullRequest) };
   if (verdict.status === "ERROR") return { status: "failed", conditions: verdict.conditions, issues, evidence };
   throw new Unavailable(`the quality gate status for ${pullRequest.url} was "${verdict.status}", not OK or ERROR`);
 }

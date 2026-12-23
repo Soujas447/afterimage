@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import type { IncomingMessage, Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { sonarCloudGate, sonarConfigFromEnv, withoutTrailingSlashes } from "./gate.ts";
+import { describeMeasures, sonarCloudGate, sonarConfigFromEnv, withoutTrailingSlashes } from "./gate.ts";
 import type { GateResult, SonarPorts } from "./gate.ts";
 
 const COMMIT = "c0ffee";
@@ -18,6 +18,10 @@ interface FakeSonar {
   issues: unknown[];
   /** Files with measures, as /api/measures/component_tree returns them. */
   measures?: unknown[];
+  /** Security hotspots, as /api/hotspots/search returns them. */
+  hotspots?: unknown[];
+  /** The pull request's own measures, as /api/measures/component returns them. */
+  newCode?: unknown[];
   /** The path whose answer is an HTTP error. */
   failing?: string;
 }
@@ -36,6 +40,8 @@ function answer(state: FakeSonar, path: string): unknown {
   }
   if (path === "/api/qualitygates/project_status") return { projectStatus: state.gate };
   if (path === "/api/measures/component_tree") return { components: state.measures ?? [] };
+  if (path === "/api/measures/component") return { component: { key: "proj", measures: state.newCode ?? [] } };
+  if (path === "/api/hotspots/search") return { hotspots: state.hotspots ?? [] };
   if (path === "/api/project_analyses/search") return { analyses: [{ revision: COMMIT, date: "2026-12-21T05:00:00+0000" }] };
   return { issues: state.issues };
 }
@@ -228,4 +234,43 @@ test("an unreadable base branch gate is unavailable, with the reason", async () 
   } finally {
     await sonar.close();
   }
+});
+
+/** The shape SonarQube Cloud returned for pull request 97 on 23 Dec 2026, trimmed to five measures. */
+const PR_97_MEASURES = [
+  { metric: "new_security_hotspots", periods: [{ index: 1, value: "0", bestValue: true }] },
+  { metric: "new_lines", periods: [{ index: 1, value: "217" }] },
+  { metric: "new_bugs", periods: [{ index: 1, value: "0", bestValue: true }] },
+  { metric: "new_reliability_rating", periods: [{ index: 1, value: "1.0", bestValue: true }] },
+  { metric: "new_duplicated_lines_density", periods: [{ index: 1, value: "0.4608294930875576", bestValue: false }] },
+];
+
+test("a passing gate records the new code's measures, in a fixed order", async () => {
+  const { result, sonar } = await check({ analysed: COMMIT, gate: { status: "OK", conditions: [] }, issues: [], newCode: PR_97_MEASURES });
+  assert.ok(result.status === "passed");
+  assert.deepEqual(result.measures?.map((m) => m.metric), ["new_lines", "new_bugs", "new_security_hotspots", "new_duplicated_lines_density", "new_reliability_rating"]);
+  assert.equal(describeMeasures(result.measures ?? []), "217 lines, 0 bugs, 0 security hotspots, 0.5% duplicated, rated A for reliability");
+  assert.ok(sonar.requests.some((r) => r.startsWith("/api/measures/component?component=proj&pullRequest=7&metricKeys=new_lines%2Cnew_bugs")));
+});
+
+test("measures that cannot be read leave the passing answer as it was", async () => {
+  const { result } = await check({ analysed: COMMIT, gate: { status: "OK", conditions: [] }, issues: [], failing: "/api/measures/component" });
+  assert.ok(result.status === "passed");
+  assert.deepEqual(result.measures, []);
+});
+
+test("a security hotspot still to review is returned with the issues, and an unreadable list is unavailable", async () => {
+  const hotspot = { key: "h1", component: "proj:src/a.ts", line: 9, message: "Make sure this regex is safe", ruleKey: "typescript:S5852", vulnerabilityProbability: "MEDIUM" };
+  const { result, sonar } = await check({ analysed: COMMIT, gate: { status: "OK", conditions: [] }, issues: [ISSUE], hotspots: [hotspot] });
+  assert.ok(result.status === "passed");
+  assert.deepEqual(result.issues.map((issue) => [issue.key, issue.severity, issue.line]), [["i1", "MAJOR", 3], ["hotspot:h1", "HOTSPOT MEDIUM", 9]]);
+  assert.equal(result.issues[1]?.message, "security hotspot to review: Make sure this regex is safe");
+  assert.ok(sonar.requests.includes("/api/hotspots/search?projectKey=proj&pullRequest=7&status=TO_REVIEW&ps=500"));
+  const broken = await check({ analysed: COMMIT, gate: { status: "OK", conditions: [] }, issues: [], failing: "/api/hotspots/search" });
+  assert.equal(broken.result.status, "unavailable");
+});
+
+test("measures in words name only what SonarQube gave", () => {
+  assert.equal(describeMeasures([]), "");
+  assert.equal(describeMeasures([{ metric: "new_security_rating", value: "2" }, { metric: "new_maintainability_rating", value: "1" }]), "rated B for security, A for maintainability");
 });

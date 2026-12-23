@@ -67,6 +67,8 @@ export interface CombinedRepair {
   readonly branch: string;
   readonly included: readonly string[];
   readonly leftOut: readonly LeftOut[];
+  /** Repairs git could not merge that the merger, a Tirion session, applied on top. Absent in older runs. */
+  readonly reapplied?: readonly string[];
   readonly results: InvestigationState["results"];
   readonly repair: RepairStatus;
   /** Confirmed findings that showed only once the other faults were repaired. */

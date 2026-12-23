@@ -48,6 +48,12 @@ function print(summary: NightSummary): void {
   console.log(`  morning report ${writeReport(summary.runDir)}`);
 }
 
+/** Omega memory's book of lessons: AFTERIMAGE_LESSONS, or one kept in this checkout's `.afterimage/`. */
+function lessonBook(env: Readonly<Record<string, string | undefined>>): string {
+  const given = env["AFTERIMAGE_LESSONS"];
+  return given === undefined || given === "" ? path.join(PROJECT, ".afterimage", "lessons.json") : path.resolve(given);
+}
+
 function start(target: string, runDir: string, hours: number | undefined, once: boolean): Promise<NightSummary> {
   return runNight({
     target: recordedTarget(process.cwd(), target),
@@ -55,6 +61,8 @@ function start(target: string, runDir: string, hours: number | undefined, once: 
     clock: () => new Date(),
     repairer: new TirionRepairer(tirionOptionsFromEnv(process.env)),
     critic: new TirionRepairer(tirionOptionsFromEnv(process.env)),
+    merger: new TirionRepairer(tirionOptionsFromEnv(process.env)),
+    lessons: lessonBook(process.env),
     tools: new TirionCli(tirionOptionsFromEnv(process.env)),
     gate: sonarCloudGate(process.env),
     once,
