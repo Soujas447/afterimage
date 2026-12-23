@@ -20,6 +20,11 @@
     "targets/stripe-webhooks/types_db.ts",
     "targets/stripe-webhooks/utils/helpers.ts",
     "targets/stripe-webhooks/utils/stripe/config.ts",
-    "targets/stripe-webhooks/utils/supabase/admin.ts"
+    "targets/stripe-webhooks/utils/supabase/admin.ts",
+    "targets/stripe-sync-engine/packages/destination-postgres/src/index.ts",
+    "targets/stripe-sync-engine/packages/destination-postgres/src/schemaProjection.ts",
+    "targets/stripe-sync-engine/packages/source-stripe/src/process-event.ts",
+    "targets/stripe-sync-engine/packages/util-postgres/src/sql.ts",
+    "targets/stripe-sync-engine/packages/util-postgres/src/upsert.ts"
   ]
 }
