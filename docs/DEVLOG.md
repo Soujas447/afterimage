@@ -143,3 +143,14 @@ Three gaps the final runs showed, closed in 6f770f8:
 - **More of SonarQube.** Security hotspots still to review now go back to Tirion with the issues; `/api/hotspots/search` works without a token on a public project. A passing gate also records the new code's measures from `/api/measures/component`, and the report sums them. On PR #97 that read 217 new lines, 0 bugs, 0 vulnerabilities, 0 code smells, 0 hotspots and 0.5% duplication.
 
 Checks: tsc clean; 260 tests pass, including one that runs two nights in a row and finds the first night's SonarQube finding in the second night's brief. SonarQube's gate on main at 6f770f8: OK, with 0 new issues. The one open issue on main is still the regular expression in Vercel's `utils/helpers.ts`, kept as Vercel wrote it.
+
+## 23 Dec — the merger and the memory, on Vercel's code
+
+A one-hour run on 6f770f8, [`runs/night-2026-12-23-merge-stripe`](../runs/night-2026-12-23-merge-stripe), 02:57:42 to 03:57:42 UTC. The work was done in the first 15 minutes; the rest of the hour was heartbeats and reads of main's gate (8, all OK).
+
+- The product repair was verified on attempt 1 (PR #98). Omega memory had no lessons yet (`recalled 0`) and kept one: the repair held and changed `route.ts` and a new test.
+- The price repair's brief carried that lesson (`recalled 1`). It was verified on attempt 1 (PR #99). On 22 December the price repair needed two attempts. One run cannot show that the lesson caused the difference, so we do not claim it.
+- Both repairs again changed the same lines of `route.ts`. The merger, a Tirion session given both patches, reapplied the price repair. The combined branch passed every repair's regression test, 4 replays over 1,280 held-out histories, the secret scan and the gate (PR #100), and a fresh exploration of 1,290 histories found no fault left.
+- SonarQube measured the two repairs' new code at 54 lines, with 0 bugs, 0 vulnerabilities, 0 code smells and 0 hotspots.
+
+Two of the five transcripts show the Windows user name in a file notice, and they were left out; `OMISSIONS.md` names them. The merger's transcript is in the zip.

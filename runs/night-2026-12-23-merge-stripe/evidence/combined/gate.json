@@ -1,0 +1,80 @@
+{
+  "status": "passed",
+  "conditions": [
+    {
+      "metric": "new_reliability_rating",
+      "status": "OK",
+      "actual": "1",
+      "threshold": "1"
+    },
+    {
+      "metric": "new_security_rating",
+      "status": "OK",
+      "actual": "1",
+      "threshold": "1"
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "status": "OK",
+      "actual": "1",
+      "threshold": "1"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "status": "OK",
+      "actual": "0.0",
+      "threshold": "3"
+    },
+    {
+      "metric": "new_security_hotspots_reviewed",
+      "status": "OK",
+      "actual": "100.0",
+      "threshold": "100"
+    }
+  ],
+  "issues": [],
+  "evidence": {
+    "pullRequestUrl": "https://github.com/Soujas447/afterimage/pull/100",
+    "commit": "277f037dc550554b30f79f06423ad6390cee3da5",
+    "analysisDate": "2026-12-23T03:07:29+0000",
+    "dashboardUrl": "https://sonarcloud.io/dashboard?id=Soujas447_afterimage&pullRequest=100"
+  },
+  "measures": [
+    {
+      "metric": "new_lines",
+      "value": "49"
+    },
+    {
+      "metric": "new_bugs",
+      "value": "0"
+    },
+    {
+      "metric": "new_vulnerabilities",
+      "value": "0"
+    },
+    {
+      "metric": "new_code_smells",
+      "value": "0"
+    },
+    {
+      "metric": "new_security_hotspots",
+      "value": "0"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "value": "0"
+    },
+    {
+      "metric": "new_reliability_rating",
+      "value": "1"
+    },
+    {
+      "metric": "new_security_rating",
+      "value": "1"
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "value": "1"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "reviews": [
+    {
+      "commit": "d4ec6a30bb092326ca925cb5d4d8a913c1f09220",
+      "at": "2026-12-23T03:04:13.961Z",
+      "status": "passed",
+      "summary": "7 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_f004f195e26d896c",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests the assumption that subscription event handling needs no latest-state check: a delayed create may restore a canceled subscription.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-subscription-canceled-2\", \"afterEventId\": \"evt-subscription-canceled-4\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests whether replaying a canceled event before an older create still leaves cancellation terminal.\",\n    \"perturbations\": [\n      {\"type\": \"reorder\", \"eventId\": \"evt-subscription-canceled-4\", \"beforeEventId\": \"evt-subscription-canceled-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests whether a lost acknowledgment after cancellation lets redelivery of the earlier create restore the subscription.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-subscription-canceled-2\", \"afterEventId\": \"evt-subscription-canceled-4\"},\n      {\"type\": \"crash-before-ack\", \"eventId\": \"evt-subscription-canceled-4\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"subscription-canceled\",\n    \"reason\": \"Tests whether the cancellation handler's outside effect and subsequent retry can be followed by an older create that resurrects the subscription.\",\n    \"perturbations\": [\n      {\"type\": \"crash-after-effect\", \"eventId\": \"evt-subscription-canceled-4\", \"effectIndex\": 1},\n      {\"type\": \"delay\", \"eventId\": \"evt-subscription-canceled-2\", \"afterEventId\": \"evt-subscription-canceled-4\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether the repair's latest-Stripe-state check suppresses the delayed creation after deletion, even when deletion is redelivered.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-withdrawn-1\", \"afterEventId\": \"evt-price-withdrawn-3\"},\n      {\"type\": \"crash-before-ack\", \"eventId\": \"evt-price-withdrawn-3\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether replaying an older price update after deletion can recreate the price despite the latest-state check.\",\n    \"perturbations\": [\n      {\"type\": \"reorder\", \"eventId\": \"evt-price-withdrawn-3\", \"beforeEventId\": \"evt-price-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether the repaired product handler suppresses stale create and update deliveries after Stripe reports deletion.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-0\", \"afterEventId\": \"evt-product-withdrawn-2\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-1\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price-withdrawn\",\n    \"reason\": \"Tests whether replaying the deletion after an older creation is delayed still leaves the price absent.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-withdrawn-1\", \"afterEventId\": \"evt-price-withdrawn-3\"},\n      {\"type\": \"duplicate\", \"eventId\": \"evt-price-withdrawn-3\", \"afterEventId\": \"evt-price-withdrawn-1\"}\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 67285,
+          "outputTokens": 1480,
+          "estimatedUsdMicros": 2394,
+          "subscriptionCoveredUsdMicros": 2394
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests the assumption that subscription event handling needs no latest-state check: a delayed create may restore a canceled subscription.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether replaying a canceled event before an older create still leaves cancellation terminal.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-subscription-canceled-4",
+              "beforeEventId": "evt-subscription-canceled-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether a lost acknowledgment after cancellation lets redelivery of the earlier create restore the subscription.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            },
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription-canceled",
+          "reason": "Tests whether the cancellation handler's outside effect and subsequent retry can be followed by an older create that resurrects the subscription.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-subscription-canceled-4",
+              "effectIndex": 1
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-canceled-2",
+              "afterEventId": "evt-subscription-canceled-4"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether the repair's latest-Stripe-state check suppresses the delayed creation after deletion, even when deletion is redelivered.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            },
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-price-withdrawn-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether replaying an older price update after deletion can recreate the price despite the latest-state check.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-withdrawn-3",
+              "beforeEventId": "evt-price-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether the repaired product handler suppresses stale create and update deliveries after Stripe reports deletion.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price-withdrawn",
+          "reason": "Tests whether replaying the deletion after an older creation is delayed still leaves the price absent.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-withdrawn-1",
+              "afterEventId": "evt-price-withdrawn-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-withdrawn-3",
+              "afterEventId": "evt-price-withdrawn-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

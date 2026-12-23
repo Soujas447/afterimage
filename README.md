@@ -13,8 +13,9 @@ Every number below is counted from a run folder in [`runs/`](runs) and can be ch
 |---|---|---|---|---|---|
 | [Marketplace](runs/night-2026-12-22-evening-marketplace) (our sample, 12 seeded faults) | 12 | 12 of 12, plus all 12 together on one branch ([PR #97](https://github.com/Soujas447/afterimage/pull/97)) | 9,960 | 83 run, 0 broke a repair | killed in minute 1, resumed from checkpoint 2 |
 | [Vercel's Stripe webhook](runs/night-2026-12-22-evening-stripe) (real code, nothing planted) | 4, from 2 causes | 2 verified; the other 2 were fixed by those repairs | 640 | 16 run, 0 broke a repair | — |
+| [Vercel's Stripe webhook, again](runs/night-2026-12-23-merge-stripe) (one hour, 23 Dec, with the merger and Omega memory) | 4, from 2 causes | 2 verified, then both together on one branch after a Tirion merger resolved their conflict ([PR #100](https://github.com/Soujas447/afterimage/pull/100)) | 640, then 1,280 on the combined branch | 13 run, 0 broke a repair | — |
 
-"Verified" means all of these passed for the same commit: the target's tests plus a new regression test, Tirion's secret scan, the SonarQube Cloud quality gate on a real pull request, a replay of histories the repairer never saw, and a second Tirion session trying to break the fix. All 16 pull requests from those runs (#82–#97) have a passing SonarQube gate. Nothing was merged: a person decides.
+"Verified" means all of these passed for the same commit: the target's tests plus a new regression test, Tirion's secret scan, the SonarQube Cloud quality gate on a real pull request, a replay of histories the repairer never saw, and a second Tirion session trying to break the fix. All 19 pull requests from those runs (#82–#100) have a passing SonarQube gate. Nothing was merged: a person decides.
 
 Earlier runs are kept as they happened, including the ones on 22 December where SonarQube Cloud's pull request analysis was down all day ("Automatic Analysis Degraded" on status.sonarqube.com): every repair there passed tests, replay and the critic, and none is marked verified, because the gate never answered.
 

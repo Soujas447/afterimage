@@ -1,0 +1,146 @@
+{
+  "reviews": [
+    {
+      "commit": "21f386ad8b2fe5470052735def600933a73d0405",
+      "at": "2026-12-23T03:01:14.038Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_c05ae6239dec8263",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests the assumption that a delayed creation is safe because retrieval already reflects the later deletion.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-0\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether a delayed update also retrieves the deleted state rather than restoring the product.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-1\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether replaying a creation after deletion remains safe when an older update is still pending.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-0\", \"afterEventId\": \"evt-product-withdrawn-2\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-1\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests the assumption that duplicate stale creation deliveries continue to consult current Stripe state after deletion.\",\n    \"perturbations\": [\n      {\"type\": \"duplicate\", \"eventId\": \"evt-product-withdrawn-0\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether a duplicate stale update after deletion can bypass the terminal-state check.\",\n    \"perturbations\": [\n      {\"type\": \"duplicate\", \"eventId\": \"evt-product-withdrawn-1\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests idempotence when the product upsert effect succeeds but the event is replayed before acknowledgement.\",\n    \"perturbations\": [\n      {\"type\": \"crash-after-effect\", \"eventId\": \"evt-product-withdrawn-0\", \"effectIndex\": 1}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests idempotence when deletion succeeds but acknowledgement is lost and a stale creation arrives before the deletion replay.\",\n    \"perturbations\": [\n      {\"type\": \"crash-after-effect\", \"eventId\": \"evt-product-withdrawn-2\", \"effectIndex\": 1},\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-0\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"product-withdrawn\",\n    \"reason\": \"Tests whether duplicate delivery of the terminal event and a delayed update preserve deletion.\",\n    \"perturbations\": [\n      {\"type\": \"duplicate\", \"eventId\": \"evt-product-withdrawn-2\", \"afterEventId\": \"evt-product-withdrawn-2\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-product-withdrawn-1\", \"afterEventId\": \"evt-product-withdrawn-2\"}\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 62705,
+          "outputTokens": 1681,
+          "estimatedUsdMicros": 2601,
+          "subscriptionCoveredUsdMicros": 2601
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests the assumption that a delayed creation is safe because retrieval already reflects the later deletion.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a delayed update also retrieves the deleted state rather than restoring the product.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether replaying a creation after deletion remains safe when an older update is still pending.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests the assumption that duplicate stale creation deliveries continue to consult current Stripe state after deletion.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether a duplicate stale update after deletion can bypass the terminal-state check.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests idempotence when the product upsert effect succeeds but the event is replayed before acknowledgement.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-product-withdrawn-0",
+              "effectIndex": 1
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests idempotence when deletion succeeds but acknowledgement is lost and a stale creation arrives before the deletion replay.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-product-withdrawn-2",
+              "effectIndex": 1
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-0",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "product-withdrawn",
+          "reason": "Tests whether duplicate delivery of the terminal event and a delayed update preserve deletion.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-withdrawn-2",
+              "afterEventId": "evt-product-withdrawn-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-withdrawn-1",
+              "afterEventId": "evt-product-withdrawn-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

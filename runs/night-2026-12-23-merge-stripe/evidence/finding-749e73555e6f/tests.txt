@@ -1,0 +1,42 @@
+== commit d4ec6a30bb092326ca925cb5d4d8a913c1f09220, exit code 0 ==
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 44.5336
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 11.1691
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 1.8038
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 7.4585
+  type: 'test'
+  ...
+# Subtest: a delayed price creation cannot restore a deleted price
+ok 5 - a delayed price creation cannot restore a deleted price
+  ---
+  duration_ms: 42.299
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205.6668
+

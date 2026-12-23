@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: a product and its price are saved, and the price can be deleted
+ok 1 - a product and its price are saved, and the price can be deleted
+  ---
+  duration_ms: 53.4114
+  type: 'test'
+  ...
+# Subtest: a price whose product is missing is refused, so Stripe sends it again
+ok 2 - a price whose product is missing is refused, so Stripe sends it again
+  ---
+  duration_ms: 18.6164
+  type: 'test'
+  ...
+# Subtest: two worlds share nothing
+ok 3 - two worlds share nothing
+  ---
+  duration_ms: 2.1172
+  type: 'test'
+  ...
+# Subtest: every scenario is accepted in order and reaches its last state
+ok 4 - every scenario is accepted in order and reaches its last state
+  ---
+  duration_ms: 11.3022
+  type: 'test'
+  ...
+# Subtest: a delayed price creation cannot restore a deleted price
+ok 5 - a delayed price creation cannot restore a deleted price
+  ---
+  duration_ms: 55.2582
+  type: 'test'
+  ...
+# Subtest: a delayed product creation or update cannot restore a deleted product
+ok 6 - a delayed product creation or update cannot restore a deleted product
+  ---
+  duration_ms: 52.8144
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 282.3774

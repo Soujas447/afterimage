@@ -1,0 +1,77 @@
+diff --git a/targets/stripe-webhooks/app/api/webhooks/route.ts b/targets/stripe-webhooks/app/api/webhooks/route.ts
+index 8371d42..ff57ee2 100644
+--- a/targets/stripe-webhooks/app/api/webhooks/route.ts
++++ b/targets/stripe-webhooks/app/api/webhooks/route.ts
+@@ -41,13 +41,24 @@ export async function POST(req: Request) {
+     try {
+       switch (event.type) {
+         case 'product.created':
+-        case 'product.updated':
+-          await upsertProductRecord(event.data.object as Stripe.Product);
++        case 'product.updated': {
++          const product = await stripe.products.retrieve(
++            (event.data.object as Stripe.Product).id
++          );
++          if ('deleted' in product && product.deleted) {
++            await deleteProductRecord(product as Stripe.Product);
++          } else {
++            await upsertProductRecord(product as Stripe.Product);
++          }
+           break;
++        }
+         case 'price.created':
+-        case 'price.updated':
+-          await upsertPriceRecord(event.data.object as Stripe.Price);
++        case 'price.updated': {
++          const price = event.data.object as Stripe.Price;
++          const latest = await stripe.prices.retrieve(price.id);
++          if (!('deleted' in latest && latest.deleted)) await upsertPriceRecord(price);
+           break;
++        }
+         case 'price.deleted':
+           await deletePriceRecord(event.data.object as Stripe.Price);
+           break;
+diff --git a/targets/stripe-webhooks/price-terminal.test.ts b/targets/stripe-webhooks/price-terminal.test.ts
+new file mode 100644
+index 0000000..7e0c988
+--- /dev/null
++++ b/targets/stripe-webhooks/price-terminal.test.ts
+@@ -0,0 +1,17 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { BillingWorld } from "./afterimage.fakes.ts";
++
++const product = { id: "prod_1", active: true, name: "Plan", images: [], metadata: {} };
++const price = { id: "price_1", product: "prod_1", active: true, currency: "usd", type: "one_time", unit_amount: 500 };
++
++test("a delayed price creation cannot restore a deleted price", async () => {
++  const world = new BillingWorld();
++  await world.deliver("product.created", product, 1);
++  await world.deliver("price.updated", { ...price, active: false }, 2);
++  await world.deliver("price.deleted", price, 3);
++  await world.deliver("price.created", price, 1);
++
++  assert.deepEqual(world.rows("prices"), []);
++  assert.deepEqual(world.deleted("prices"), ["price_1"]);
++});
+diff --git a/targets/stripe-webhooks/product-terminal.test.ts b/targets/stripe-webhooks/product-terminal.test.ts
+new file mode 100644
+index 0000000..856b71c
+--- /dev/null
++++ b/targets/stripe-webhooks/product-terminal.test.ts
+@@ -0,0 +1,15 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { BillingWorld } from "./afterimage.fakes.ts";
++
++const product = { id: "prod_1", active: true, name: "Team plan", description: null, images: [], metadata: {} };
++
++test("a delayed product creation or update cannot restore a deleted product", async () => {
++  const world = new BillingWorld();
++  await world.deliver("product.deleted", product, 2);
++  await world.deliver("product.created", product, 0);
++  await world.deliver("product.updated", { ...product, name: "Team plan (old)" }, 1);
++
++  assert.deepEqual(world.rows("products"), []);
++  assert.deepEqual(world.deleted("products"), ["prod_1"]);
++});
