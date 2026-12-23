@@ -5,6 +5,9 @@ This is [`stripe/sync-engine`](https://github.com/stripe/sync-engine), formerly 
 ## Theirs, unmodified
 The vendored source processes Stripe events and writes records through its Postgres destination. The five checked files are `process-event.ts`, destination `index.ts` and `schemaProjection.ts`, and utility `sql.ts` and `upsert.ts`.
 
+## Where a repair goes
+A fault found here is in their code, so a repair edits their files on its own branch. The hashes pin the version AFTERIMAGE investigated on `main`; they do not stop a repair branch from changing it. Never edit the `afterimage.*` files to make a finding go away.
+
 ## Ours
 - `afterimage.fakes.ts`: the `pg` Pool uses the shared PGlite instance; `@stripe/sync-util-postgres` re-exports the vendored SQL helpers and `upsertWithStats`, with its connection proxy, query logging and SSL helpers stubbed. The destination's `./spec.js` is an empty spec plus `configSchema`; `./aws.js` throws if called. Both package logger imports resolve to a silent logger. Process-event's `./index.js` provides the protocol `msg` factory, and `./resourceRegistry.js` provides the object-name aliases.
 - `afterimage.target.ts`: the adapter, realistic ordinary Stripe flows and adapter-stated invariants.
