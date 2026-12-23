@@ -122,8 +122,10 @@ export async function upsertMany(
   const liveEntries: Record<string, any>[] = []
   for (const entry of entries) {
     const key = JSON.stringify(primaryKeyColumns.map((column) => String(entry[column])))
-    const deleted = await pool.query(`SELECT 1 FROM ${tombstoneTable} WHERE id = $1`, [key])
-    if ((deleted.rowCount ?? 0) === 0) liveEntries.push(entry)
+    const deleted = table === 'price'
+      ? await pool.query(`SELECT 1 FROM ${tombstoneTable} WHERE id = $1`, [key])
+      : { rows: [] }
+    if (deleted.rows.length === 0) liveEntries.push(entry)
   }
   if (liveEntries.length === 0) return { created_count: 0, updated_count: 0, skipped_count: entries.length }
   const records = liveEntries.map((e) => {
