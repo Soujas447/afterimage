@@ -50,7 +50,7 @@ A tool that cries wolf costs more than it saves, so a finding has to earn a repa
 - Tirion ran on a ChatGPT plan. If a session hits a usage limit, the repair is recorded as deferred and taken up later, not counted as failed; none of the published six-hour runs hit one.
 
 ## How to check our claims
-- **Pull requests and their SonarQube gates:** [PRs #82–#97](https://github.com/Soujas447/afterimage/pulls), and the [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=Soujas447_afterimage). Each repair's `evidence/<finding>/gate.json` names the exact commit SonarQube analysed.
+- **Pull requests and their SonarQube gates:** [PRs #82–#100](https://github.com/Soujas447/afterimage/pulls), and the [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=Soujas447_afterimage). Each repair's `evidence/<finding>/gate.json` names the exact commit SonarQube analysed.
 - **The ledger:** `node src/cli.ts verify-ledger --run runs/night-2026-12-22-evening-marketplace` checks the hash chain of every record.
 - **Omega proof receipts:** `runs/<run>/proof-receipts.json` ties each repair's checks to one commit and to ledger hashes.
 - **Tirion's own transcripts:** zipped in each run folder. Where one is missing, the run's `OMISSIONS.md` says which and why.

@@ -47,4 +47,4 @@ Each claim names a file or screen where it can be checked. Anything not done yet
 - **Tirion never gets credentials:** the GitHub token is not in its environment, and its sandbox has no network.
 
 ## Demo (10)
-- Script: [DEMO.md](DEMO.md). The video is *not yet recorded*.
+- Script, transcript and timed subtitles: [DEMO.md](DEMO.md), [demo.srt](demo.srt). Every spoken number is traced to a run file in the script's last column, and the kill-and-resume is recorded live, without a cut.
