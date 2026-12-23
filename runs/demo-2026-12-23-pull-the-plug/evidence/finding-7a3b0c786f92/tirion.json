@@ -1,0 +1,18 @@
+[
+  {
+    "attempt": 1,
+    "at": "2026-12-23T11:01:31.357Z",
+    "status": "completed",
+    "sessionId": "sess_d78080c01dc8eca5",
+    "outcome": "completed",
+    "exitClassification": "success",
+    "finalText": "Fixed the cause by making `booking.paid` ignore all terminal booking states, including expired and cancelled. Added a regression test confirming an expired booking stays expired and no mail is sent.\n\nBoth requested checks passed: the marketplace tests (9/9) and `tsc --noEmit`.",
+    "usage": {
+      "inputTokens": 69700,
+      "outputTokens": 856,
+      "estimatedUsdMicros": 1676,
+      "subscriptionCoveredUsdMicros": 1676
+    },
+    "exitCode": 0
+  }
+]

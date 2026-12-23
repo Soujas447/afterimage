@@ -1,0 +1,55 @@
+2026-12-23T11:00:17.192Z [system] boot (start) at revision c786a91e44c6
+2026-12-23T11:00:17.301Z [fact] cartographer map mapped 17 files: 32 handlers, 14 candidate invariants
+2026-12-23T11:00:17.971Z [fact] experimenter explore round 1 at budget 100: 3421 histories run, 9 impossible and 8 unsupported ones skipped, 796 new experiments, 25 findings
+2026-12-23T11:00:17.996Z [system] invariants never exercised, so their silence proves nothing: terminal-state:booking:cancelled, terminal-state:invoice:void
+2026-12-23T11:00:18.001Z [verdict] analyst finding-2e0333d33125 suspicious, left for a person: booking b-1 ends "expired"; every valid ordering ends "confirmed"
+2026-12-23T11:00:18.010Z [verdict] analyst finding-09bdddb94577 suspicious, left for a person: booking b-1 ends "held"; every valid ordering ends "confirmed"
+2026-12-23T11:00:18.015Z [verdict] analyst finding-7a3b0c786f92 confirmed: Once a booking reaches "expired" it never changes state. Broken on booking while handling booking.paid.
+2026-12-23T11:00:18.019Z [verdict] analyst finding-03e3fb38f3fe needs-review, left for a person: invoice i-1 ends "issued"; the nominal ordering ends "paid"
+2026-12-23T11:00:18.023Z [verdict] analyst finding-b0dd28966bc9 confirmed: Once an invoice reaches "paid" it never changes state. Broken on invoice while handling invoice.reminder-due.
+2026-12-23T11:00:18.026Z [verdict] analyst finding-368953365095 suspicious, left for a person: payout p-1 ends "requested"; every valid ordering ends "settled"
+2026-12-23T11:00:18.031Z [verdict] analyst finding-376bc670c8cf confirmed: A payout is transferred to the seller's bank only once. Broken on bank.transfer while handling payout.approved.
+2026-12-23T11:00:18.034Z [verdict] analyst finding-da4c9d7b93e2 needs-review, left for a person: auction a-1 ends with highest 50; the nominal ordering ends with highest 95
+2026-12-23T11:00:18.038Z [verdict] analyst finding-4b62169fc489 confirmed: The winner of an auction is charged only once. Broken on card.charge while handling sale.created.
+2026-12-23T11:00:18.043Z [verdict] analyst finding-44284855e8c3 confirmed: Once an auction reaches "closed" it never changes state. Broken on auction while handling bid.placed.
+2026-12-23T11:00:18.048Z [verdict] analyst finding-6cee783d1a82 suspicious, left for a person: account c-1 ends with points 200; every valid ordering ends with points 100
+2026-12-23T11:00:18.053Z [verdict] analyst finding-62ea79e865fd confirmed: A reward issues only one voucher. Broken on voucher.issue while handling reward.unlocked.
+2026-12-23T11:00:18.056Z [verdict] analyst finding-3b0e851bd52c needs-review, left for a person: dispute d-1 ends "open"; the nominal ordering ends "resolved"
+2026-12-23T11:00:18.061Z [verdict] analyst finding-d30fedcb7ddc confirmed: Once a dispute reaches "resolved" it never changes state. Broken on dispute while handling dispute.evidence-added.
+2026-12-23T11:00:18.066Z [verdict] analyst finding-4c31c8b89628 needs-review, left for a person: itemReturn r-1 ends "waived"; the nominal ordering ends "received"
+2026-12-23T11:00:18.071Z [verdict] analyst finding-7a7e29b49f93 confirmed: Only one shipping label is bought for a return. Broken on carrier.buyLabel while handling return.requested.
+2026-12-23T11:00:18.076Z [verdict] analyst finding-a91314df287a confirmed: A return is refunded only once. Broken on card.refund while handling return.received.
+2026-12-23T11:00:18.080Z [verdict] analyst finding-25d7972325c0 suspicious, left for a person: verification v-1 ends "approved"; every valid ordering ends "expired"
+2026-12-23T11:00:18.085Z [verdict] analyst finding-5564ae4d69b2 suspicious, left for a person: verification v-1 ends "pending"; every valid ordering ends "expired"
+2026-12-23T11:00:18.089Z [verdict] analyst finding-0a85c3f36cbc confirmed: Once a verification reaches "approved" it never changes state. Broken on verification while handling verification.timed-out.
+2026-12-23T11:00:18.094Z [verdict] analyst finding-428f83d0c928 suspicious, left for a person: giftCard g-1 ends "inactive"; every valid ordering ends "redeemed"
+2026-12-23T11:00:18.098Z [verdict] analyst finding-f3c31ed7b616 confirmed: Once a giftCard reaches "redeemed" it never changes state. Broken on giftCard while handling gift-card.activated.
+2026-12-23T11:00:18.102Z [verdict] analyst finding-530fd6ab021e needs-review, left for a person: parcel x-1 ends with depot "origin"; the nominal ordering ends with depot "north"
+2026-12-23T11:00:18.106Z [verdict] analyst finding-4d445b826eac needs-review, left for a person: parcel x-1 ends "dispatched"; the nominal ordering ends "delivered"
+2026-12-23T11:00:18.109Z [verdict] analyst finding-1f5b32ed86dd confirmed: Once a parcel reaches "delivered" it never changes state. Broken on parcel while handling parcel.scanned.
+2026-12-23T11:00:20.270Z [fact] auditor sonar SonarQube gate on main: OK for c786a91e44c6, analysed 2026-12-23T09:59:04+0000
+2026-12-23T11:00:21.167Z [system] investigator finding-7a3b0c786f92/reproduce step started
+2026-12-23T11:00:21.351Z [fact] investigator finding-7a3b0c786f92/reproduce the minimal history reproduced 3/3 times
+2026-12-23T11:00:21.405Z [system] investigator finding-7a3b0c786f92/reproduce step finished: reproduced 3/3
+2026-12-23T11:00:21.502Z [system] analyst finding-7a3b0c786f92/diagnose step started
+2026-12-23T11:00:21.506Z [fact] analyst finding-7a3b0c786f92/diagnose Omega memory recalled 0 lesson(s) from earlier repairs of targets/marketplace
+2026-12-23T11:00:21.512Z [inference] analyst finding-7a3b0c786f92/diagnose the violation happens while handling booking.paid
+2026-12-23T11:00:21.513Z [hypothesis] analyst finding-7a3b0c786f92/diagnose the cause lies in the handler of booking.paid; a repair must hold in other histories too
+2026-12-23T11:00:21.513Z [system] analyst finding-7a3b0c786f92/diagnose step finished: responsible event type booking.paid; brief of 2983 characters
+2026-12-23T11:00:21.603Z [system] repairer finding-7a3b0c786f92/delegate step started
+2026-12-23T11:00:21.609Z [system] repairer finding-7a3b0c786f92/delegate attempt 1: handing the task to the repairer
+2026-12-23T11:00:42.409Z [system] took over a stale lock left by process 32700
+2026-12-23T11:00:42.523Z [system] boot (resume) at revision c786a91e44c6
+2026-12-23T11:00:42.600Z [fact] cartographer map mapped 17 files: 32 handlers, 14 candidate invariants
+2026-12-23T11:00:42.613Z [system] finding-7a3b0c786f92 resuming from checkpoint 2 (after_superstep)
+2026-12-23T11:00:42.683Z [system] repairer finding-7a3b0c786f92/delegate step started
+2026-12-23T11:00:42.829Z [system] repairer finding-7a3b0c786f92/delegate attempt 1 restarted in a reset worktree
+2026-12-23T11:00:42.829Z [system] repairer finding-7a3b0c786f92/delegate attempt 1: handing the task to the repairer
+2026-12-23T11:01:31.364Z [fact] repairer finding-7a3b0c786f92/delegate repairer completed: completed
+2026-12-23T11:01:31.364Z [hypothesis] repairer finding-7a3b0c786f92/delegate the repairer reports: Fixed the cause by making `booking.paid` ignore all terminal booking states, including expired and cancelled. Added a regression test confirming an expired booking stays expired and no mail is sent.
+
+Both requested checks passed: the marketplace tests (9/9) and `tsc --noEmit`.
+2026-12-23T11:01:33.021Z [fact] repairer finding-7a3b0c786f92/delegate Tirion's transcript of session sess_d78080c01dc8eca5 saved as tirion-session-1.html
+2026-12-23T11:01:33.630Z [fact] repairer finding-7a3b0c786f92/delegate committed 5a74864ba38f5fc168eb9966cc1c137dc11525ec on afterimage/live-demo/finding-7a3b0c786f92
+2026-12-23T11:01:33.631Z [system] repairer finding-7a3b0c786f92/delegate step finished: attempt 1: committed
+2026-12-23T11:01:33.746Z [system] verifier finding-7a3b0c786f92/test step started

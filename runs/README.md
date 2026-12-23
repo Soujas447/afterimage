@@ -8,6 +8,7 @@ Every folder here is a real run, published as the crew wrote it. Nothing in a ru
 | [`night-2026-12-22-evening-marketplace`](night-2026-12-22-evening-marketplace) | our marketplace sample | 6 h | 12 of 12 repairs verified, all 12 together on one branch (PR #97), killed mid-repair and resumed from a checkpoint. 531 records. |
 | [`night-2026-12-22-evening-stripe`](night-2026-12-22-evening-stripe) | Vercel's Stripe webhook | 6 h | 4 findings from 2 causes, both causes repaired. A price repair turned down by the held-out replay and fixed on attempt 2. The two repairs conflicted, so only one reached the combined branch. 171 records. |
 | [`night-2026-12-23-merge-stripe`](night-2026-12-23-merge-stripe) | Vercel's Stripe webhook | 1 h | The same conflict resolved by a Tirion merger session, both repairs on one branch (PR #100), and Omega memory recalling a lesson into a repair brief. 127 records. |
+| [`demo-2026-12-23-pull-the-plug`](demo-2026-12-23-pull-the-plug) | our marketplace sample | 2 min | The pull-the-plug test filmed for the demo video: killed 15 seconds into a Tirion repair, resumed from checkpoint 2, repair finished, then stopped on purpose. 53 records. Its `OMISSIONS.md` says exactly what happened. |
 
 ## Earlier runs, kept as history
 | Folder | Target | What it shows |

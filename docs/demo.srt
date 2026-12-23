@@ -1,155 +1,128 @@
 1
-00:00:00,000 --> 00:00:04,565
-Stripe says webhook events can arrive out of order.
+00:00:00,800 --> 00:00:05,061
+Stripe's docs say it plainly: webhook events can arrive out of order.
 
 2
-00:00:04,615 --> 00:00:08,668
-Here is what that does to real code.
+00:00:05,161 --> 00:00:07,203
+Here's what that does to real code.
 
 3
-00:00:08,718 --> 00:00:10,719
+00:00:07,303 --> 00:00:08,726
 You delete a price.
 
 4
-00:00:10,769 --> 00:00:16,360
-A late update arrives, and the webhook writes the price back.
+00:00:08,826 --> 00:00:13,151
+An older event about it arrives late, and the webhook writes the price back.
 
 5
-00:00:16,410 --> 00:00:18,412
-Every request returns 200.
+00:00:13,251 --> 00:00:16,765
+Every request returns 200. No error, anywhere.
 
 6
-00:00:18,462 --> 00:00:19,950
-No error anywhere.
+00:00:18,015 --> 00:00:20,867
+This is AFTERIMAGE. It works the night shift.
 
 7
-00:00:20,000 --> 00:00:22,835
-AFTERIMAGE finds bugs like this.
+00:00:20,967 --> 00:00:29,431
+It replays thousands of event orders, duplicates, delays and crashes against a service, and keeps the shortest history that breaks a rule.
 
 8
-00:00:22,885 --> 00:00:34,950
-It replays thousands of event orders, duplicates and crashes against a service, and keeps the shortest history that breaks a rule.
+00:00:29,531 --> 00:00:34,282
+On Vercel's Stripe webhook, real code we didn't write, it found two real bugs.
 
 9
-00:00:35,000 --> 00:00:37,950
-This is that history.
+00:00:34,932 --> 00:00:36,377
+Here's one, drawn.
 
 10
-00:00:38,000 --> 00:00:43,200
-The red delivery is the late update.
+00:00:36,477 --> 00:00:42,892
+price.created arrives after price.deleted, and at the red square, a deleted price comes back to life.
 
 11
-00:00:43,250 --> 00:00:49,950
-Beside it, the order the events should have had.
+00:00:42,992 --> 00:00:47,679
+Every finding is reproduced three times before anyone touches the code.
 
 12
-00:00:50,000 --> 00:00:54,117
-Tirion, Sonar's coding agent, writes the fix.
+00:00:48,329 --> 00:00:51,587
+Then Tirion, Sonar's coding agent, writes the fix.
 
 13
-00:00:54,167 --> 00:00:58,879
+00:00:51,687 --> 00:00:54,732
 The first fix passed its tests and SonarQube.
 
 14
-00:00:58,929 --> 00:01:07,212
-Then the replay ran 320 histories Tirion had never seen, and 21 still broke.
+00:00:54,832 --> 00:01:00,906
+But a replay of 320 histories Tirion never saw found 21 that still broke.
 
 15
-00:01:07,262 --> 00:01:12,569
-The fix went back to Tirion with that evidence.
+00:01:01,006 --> 00:01:04,285
+It went back with that evidence, and the second attempt held.
 
 16
-00:01:12,619 --> 00:01:14,950
-The second attempt held.
+00:01:04,935 --> 00:01:08,172
+A fix counts only when five checks pass on one commit:
 
 17
-00:01:15,000 --> 00:01:20,244
-Every fix goes up as a real pull request.
+00:01:08,272 --> 00:01:15,562
+the tests, Tirion's secret scan, SonarQube Cloud's quality gate on a real pull request, the held-out replay,
 
 18
-00:01:20,294 --> 00:01:26,126
-SonarQube Cloud's quality gate must pass for that exact commit.
+00:01:15,662 --> 00:01:19,688
+and a critic: a second Tirion session that tries to break the fix.
 
 19
-00:01:26,176 --> 00:01:30,832
-Tirion's secret scan runs before anything is pushed.
+00:01:19,788 --> 00:01:23,622
+99 attack histories ran. Not one broke a repair.
 
 20
-00:01:30,882 --> 00:01:33,185
-Nothing is ever merged:
+00:01:23,722 --> 00:01:26,383
+Nothing is merged. A person decides.
 
 21
-00:01:33,235 --> 00:01:34,950
-a person decides.
+00:01:27,033 --> 00:01:30,333
+It all runs on Omega, which checkpoints every step.
 
 22
-00:01:35,000 --> 00:01:38,821
-Then a second Tirion session attacks the fix.
+00:01:30,433 --> 00:01:36,017
+This is live, recorded today. Tirion is mid-repair, and I kill the whole process tree.
 
 23
-00:01:38,871 --> 00:01:44,627
-It proposes histories meant to break it, and the lab runs them.
+00:01:36,117 --> 00:01:42,361
+Resume takes over the stale lock, picks up at checkpoint two, and restarts the repair in a clean worktree.
 
 24
-00:01:44,677 --> 00:01:48,015
-Across both runs, 99 attack histories ran.
+00:01:42,461 --> 00:01:46,231
+Tirion finishes, and the ledger's hash chain still verifies.
 
 25
-00:01:48,065 --> 00:01:49,950
-None broke a repair.
+00:01:46,881 --> 00:01:53,979
+When two fixes touch the same lines, a third Tirion session merges them, and the combined branch is checked again.
 
 26
-00:01:50,000 --> 00:01:53,176
-The night runs on Omega.
+00:01:54,079 --> 00:01:59,812
+Omega memory keeps what each check said, and hands that lesson to the next repair of the same code.
 
 27
-00:01:53,226 --> 00:02:00,273
-Here I kill the process in the middle of a repair.
+00:02:00,462 --> 00:02:02,696
+In the morning, there's a short report.
 
 28
-00:02:00,323 --> 00:02:09,950
-Resume picks up from the last checkpoint, and the ledger's hash chain is still intact.
+00:02:02,796 --> 00:02:07,270
+On our sample with twelve planted bugs: twelve found, twelve verified.
 
 29
-00:02:10,000 --> 00:02:18,450
-At the end, every verified fix goes onto one branch and is checked again as a whole.
+00:02:07,370 --> 00:02:12,143
+It also lists what went wrong, and the thirteen odd results it left for a person.
 
 30
-00:02:18,500 --> 00:02:24,950
-When two fixes touch the same lines, a third Tirion session merges them.
+00:02:13,193 --> 00:02:20,397
+What's real: Vercel's code, Tirion, SonarQube Cloud, Omega, and every number here. It's all in the run logs.
 
 31
-00:02:25,000 --> 00:02:28,586
-In the morning there is a short report.
+00:02:20,497 --> 00:02:22,689
+What's simulated: Stripe itself.
 
 32
-00:02:28,636 --> 00:02:30,405
-On our marketplace sample:
+00:02:22,789 --> 00:02:25,983
+AFTERIMAGE. Find the bugs that rewrite history.
 
-33
-00:02:30,455 --> 00:02:32,223
-12 bugs, 12 verified.
-
-34
-00:02:32,273 --> 00:02:33,586
-On Vercel's code:
-
-35
-00:02:33,636 --> 00:02:36,768
-4 findings from 2 causes, both fixed.
-
-36
-00:02:36,818 --> 00:02:44,950
-It also lists what went wrong, and the 13 odd results it would not repair without a person.
-
-37
-00:02:45,000 --> 00:02:50,950
-Every claim links to its evidence.
-
-38
-00:02:51,000 --> 00:02:51,950
-AFTERIMAGE.
-
-39
-00:02:52,000 --> 00:02:57,950
-Find the bugs that rewrite history.
