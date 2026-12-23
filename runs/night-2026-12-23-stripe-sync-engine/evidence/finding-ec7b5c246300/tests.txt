@@ -1,0 +1,60 @@
+== commit 217e87efeea2bee4c5f496447866452b3dc4447a, exit code 0 ==
+TAP version 13
+# Subtest: in-order sync deletes products and prices and cancels subscriptions
+ok 1 - in-order sync deletes products and prices and cancels subscriptions
+  ---
+  duration_ms: 1656.2522
+  type: 'test'
+  ...
+# Subtest: world retains its snapshot across deliveries and a later upsert can reappear
+ok 2 - world retains its snapshot across deliveries and a later upsert can reappear
+  ---
+  duration_ms: 31.0169
+  type: 'test'
+  ...
+# Subtest: a delayed price creation cannot restore a deleted price
+ok 3 - a delayed price creation cannot restore a deleted price
+  ---
+  duration_ms: 1628.7945
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11756.0876
+
+== commit d5a04e596341ec52cfad261e623196eaccd09f9b, exit code 0 ==
+TAP version 13
+# Subtest: in-order sync deletes products and prices and cancels subscriptions
+ok 1 - in-order sync deletes products and prices and cancels subscriptions
+  ---
+  duration_ms: 1842.327
+  type: 'test'
+  ...
+# Subtest: world retains its snapshot across deliveries and a later upsert can reappear
+ok 2 - world retains its snapshot across deliveries and a later upsert can reappear
+  ---
+  duration_ms: 35.7613
+  type: 'test'
+  ...
+# Subtest: a delayed price creation cannot restore a deleted price
+ok 3 - a delayed price creation cannot restore a deleted price
+  ---
+  duration_ms: 1778.6596
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11916.6701
+

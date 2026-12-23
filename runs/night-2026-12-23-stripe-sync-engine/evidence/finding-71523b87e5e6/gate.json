@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "conditions": [
+    {
+      "metric": "new_reliability_rating",
+      "status": "OK",
+      "actual": "1",
+      "threshold": "1"
+    },
+    {
+      "metric": "new_security_rating",
+      "status": "OK",
+      "actual": "1",
+      "threshold": "1"
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "status": "OK",
+      "actual": "1",
+      "threshold": "1"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "status": "OK",
+      "actual": "0.0",
+      "threshold": "3"
+    },
+    {
+      "metric": "new_security_hotspots_reviewed",
+      "status": "OK",
+      "actual": "100.0",
+      "threshold": "100"
+    }
+  ],
+  "issues": [
+    {
+      "key": "AaKjcmUjlBbUJ5qDR2cG",
+      "rule": "typescript:S7727",
+      "severity": "MAJOR",
+      "message": "Do not pass function `ident` directly to `.map(…)`.",
+      "component": "Soujas447_afterimage:targets/stripe-sync-engine/packages/destination-postgres/src/index.ts",
+      "line": null
+    }
+  ],
+  "evidence": {
+    "pullRequestUrl": "https://github.com/Soujas447/afterimage/pull/101",
+    "commit": "4b5d50712680218b9085bcbdb33ca74be6b8b752",
+    "analysisDate": "2026-12-23T15:10:05+0000",
+    "dashboardUrl": "https://sonarcloud.io/dashboard?id=Soujas447_afterimage&pullRequest=101"
+  },
+  "measures": [
+    {
+      "metric": "new_lines",
+      "value": "31"
+    },
+    {
+      "metric": "new_bugs",
+      "value": "0"
+    },
+    {
+      "metric": "new_vulnerabilities",
+      "value": "0"
+    },
+    {
+      "metric": "new_code_smells",
+      "value": "0"
+    },
+    {
+      "metric": "new_security_hotspots",
+      "value": "0"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "value": "0"
+    },
+    {
+      "metric": "new_reliability_rating",
+      "value": "1"
+    },
+    {
+      "metric": "new_security_rating",
+      "value": "1"
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "value": "1"
+    }
+  ]
+}

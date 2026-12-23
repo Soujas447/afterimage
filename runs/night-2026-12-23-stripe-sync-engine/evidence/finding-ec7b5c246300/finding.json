@@ -1,0 +1,310 @@
+{
+  "id": "finding-ec7b5c246300",
+  "verdict": "confirmed",
+  "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.created.",
+  "invariantId": "final:price:deleted",
+  "minimal": {
+    "id": "exp-fc09a6284912",
+    "scenarioId": "price",
+    "hypothesis": "If price.created is delayed until after price.deleted, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-price-1",
+        "afterEventId": "evt-price-3"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "id": "prod_1",
+            "name": "Team",
+            "active": true,
+            "object": "product",
+            "updated": 0,
+            "_account_id": "acct_1",
+            "_updated_at": 0
+          }
+        },
+        {
+          "kind": "price",
+          "id": "price_1",
+          "state": "deleted",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "id": "prod_1",
+            "name": "Team",
+            "active": true,
+            "object": "product",
+            "updated": 0,
+            "_account_id": "acct_1",
+            "_updated_at": 0
+          }
+        },
+        {
+          "kind": "price",
+          "id": "price_1",
+          "state": "active",
+          "fields": {
+            "id": "price_1",
+            "type": "recurring",
+            "active": true,
+            "object": "price",
+            "product": "prod_1",
+            "currency": "usd",
+            "recurring": {
+              "interval": "month"
+            },
+            "_account_id": "acct_1",
+            "_updated_at": 1,
+            "unit_amount": 1200
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "final:price:deleted",
+        "deliverySeq": 3,
+        "explanation": "price price_1 left terminal state deleted for active on event evt-price-1"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "112d8431f5d4a918428ab06f1598daaca72bf0792ebcb3d06d4b7898e7d85822"
+  },
+  "history": {
+    "scenarioId": "price",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-price-1",
+        "afterEventId": "evt-price-3"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "evt-price-0",
+          "type": "product.created",
+          "source": "stripe",
+          "correlationId": "price",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "id": "prod_1",
+            "object": "product",
+            "active": true,
+            "name": "Team",
+            "updated": 0
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": null,
+            "to": "active",
+            "eventId": "evt-price-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "evt-price-2",
+          "type": "price.updated",
+          "source": "stripe",
+          "correlationId": "price",
+          "causationIds": [
+            "evt-price-1"
+          ],
+          "occurredAt": 2000,
+          "payload": {
+            "id": "price_1",
+            "object": "price",
+            "product": "prod_1",
+            "active": false,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "recurring": {
+              "interval": "month"
+            }
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "price",
+            "entityId": "price_1",
+            "from": null,
+            "to": "archived",
+            "eventId": "evt-price-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "evt-price-3",
+          "type": "price.deleted",
+          "source": "stripe",
+          "correlationId": "price",
+          "causationIds": [
+            "evt-price-2"
+          ],
+          "occurredAt": 3000,
+          "payload": {
+            "id": "price_1",
+            "object": "price",
+            "product": "prod_1",
+            "active": false,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "recurring": {
+              "interval": "month"
+            },
+            "deleted": true
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "price",
+            "entityId": "price_1",
+            "from": "archived",
+            "to": "deleted",
+            "eventId": "evt-price-3",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 3,
+        "event": {
+          "id": "evt-price-1",
+          "type": "price.created",
+          "source": "stripe",
+          "correlationId": "price",
+          "causationIds": [
+            "evt-price-0"
+          ],
+          "occurredAt": 1000,
+          "payload": {
+            "id": "price_1",
+            "object": "price",
+            "product": "prod_1",
+            "active": true,
+            "currency": "usd",
+            "type": "recurring",
+            "unit_amount": 1200,
+            "recurring": {
+              "interval": "month"
+            }
+          }
+        },
+        "attempt": 1,
+        "cause": "delay",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "price",
+            "entityId": "price_1",
+            "from": "deleted",
+            "to": "active",
+            "eventId": "evt-price-1",
+            "seq": 3
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "id": "prod_1",
+            "name": "Team",
+            "active": true,
+            "object": "product",
+            "updated": 0,
+            "_account_id": "acct_1",
+            "_updated_at": 0
+          }
+        },
+        {
+          "kind": "price",
+          "id": "price_1",
+          "state": "active",
+          "fields": {
+            "id": "price_1",
+            "type": "recurring",
+            "active": true,
+            "object": "price",
+            "product": "prod_1",
+            "currency": "usd",
+            "recurring": {
+              "interval": "month"
+            },
+            "_account_id": "acct_1",
+            "_updated_at": 1,
+            "unit_amount": 1200
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-c22989905cb9",
+    "exp-f15ea1e3b766",
+    "exp-0fa0bac4dfa0",
+    "exp-2888df6fbe1f",
+    "exp-c010217a626f",
+    "exp-9a0d38338f85",
+    "exp-4e5d76118cd4",
+    "exp-dbb0b9b441b2",
+    "exp-671d8155ecfd"
+  ],
+  "refs": []
+}

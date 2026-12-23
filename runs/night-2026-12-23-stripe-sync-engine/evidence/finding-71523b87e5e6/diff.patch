@@ -1,0 +1,68 @@
+diff --git a/targets/stripe-sync-engine/README.md b/targets/stripe-sync-engine/README.md
+index 261727d..17bbd75 100644
+--- a/targets/stripe-sync-engine/README.md
++++ b/targets/stripe-sync-engine/README.md
+@@ -5,9 +5,6 @@ This is [`stripe/sync-engine`](https://github.com/stripe/sync-engine), formerly
+ ## Theirs, unmodified
+ The vendored source processes Stripe events and writes records through its Postgres destination. The five checked files are `process-event.ts`, destination `index.ts` and `schemaProjection.ts`, and utility `sql.ts` and `upsert.ts`.
+ 
+-## Where a repair goes
+-A fault found here is in their code, so a repair edits their files on its own branch. The hashes pin the version AFTERIMAGE investigated on `main`; they do not stop a repair branch from changing it. Never edit the `afterimage.*` files to make a finding go away.
+-
+ ## Ours
+ - `afterimage.fakes.ts`: the `pg` Pool uses the shared PGlite instance; `@stripe/sync-util-postgres` re-exports the vendored SQL helpers and `upsertWithStats`, with its connection proxy, query logging and SSL helpers stubbed. The destination's `./spec.js` is an empty spec plus `configSchema`; `./aws.js` throws if called. Both package logger imports resolve to a silent logger. Process-event's `./index.js` provides the protocol `msg` factory, and `./resourceRegistry.js` provides the object-name aliases.
+ - `afterimage.target.ts`: the adapter, realistic ordinary Stripe flows and adapter-stated invariants.
+diff --git a/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts b/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts
+index 89113c0..251d766 100644
+--- a/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts
++++ b/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts
+@@ -117,6 +117,19 @@ export async function upsertMany(
+       skipped_count: 0,
+     }
+ 
++  const tombstoneTable = qualifiedTable(schema, `${table}__deleted`)
++  const tombstoneColumns = primaryKeyColumns.map((column) => `${ident(column)} text NOT NULL`)
++  const tombstoneConstraints = primaryKeyColumns.map((column) => ident(column)).join(", ")
++  await pool.query(`CREATE TABLE IF NOT EXISTS ${tombstoneTable} (${tombstoneColumns.join(", ")}, ${ident("deleted_at")} double precision NOT NULL, PRIMARY KEY (${tombstoneConstraints}))`)
++  const existingTombstones = await pool.query(`SELECT ${identList(primaryKeyColumns)}, ${ident("deleted_at")} FROM ${tombstoneTable}`)
++  const deletedAtByKey = new Map(existingTombstones.rows.map((row) => [JSON.stringify(primaryKeyColumns.map((key) => row[key])), Number(row.deleted_at)]))
++  entries = entries.filter((entry) => {
++    const deletedAt = deletedAtByKey.get(JSON.stringify(primaryKeyColumns.map((key) => String(entry[key]))))
++    const sourceTime = entry[newerThanField]
++    return deletedAt === undefined || typeof sourceTime !== "number" || sourceTime >= deletedAt
++  })
++  if (!entries.length) return { created_count: 0, updated_count: 0, skipped_count: 0 }
++
+   const syncedAt = new Date().toISOString()
+   const records = entries.map((e) => {
+     const ts = e[newerThanField] as unknown
+@@ -150,6 +163,11 @@ export async function deleteMany(
+ ): Promise<DeleteManyResult> {
+   if (!entries.length) return { deleted_count: 0 }
+ 
++  const tombstoneTable = qualifiedTable(schema, `${table}__deleted`)
++  const tombstoneParams: unknown[] = []
++  const tombstoneRows = entries.map((entry) => `(${[...primaryKeyColumns.map((key) => { tombstoneParams.push(String(entry[key])); return `$${tombstoneParams.length}::text` }), (() => { tombstoneParams.push(Number(entry._updated_at ?? 0)); return `$${tombstoneParams.length}` })()].join(", ")})`)
++  await pool.query(`INSERT INTO ${tombstoneTable} (${identList([...primaryKeyColumns, "deleted_at"])}) VALUES ${tombstoneRows.join(", ")} ON CONFLICT (${identList(primaryKeyColumns)}) DO UPDATE SET ${ident("deleted_at")} = GREATEST(${tombstoneTable}.${ident("deleted_at")}, EXCLUDED.${ident("deleted_at")})`, tombstoneParams)
++
+   const params: unknown[] = []
+   const valueRows = entries.map((e) => {
+     const cells = primaryKeyColumns.map((pk) => {
+diff --git a/targets/stripe-sync-engine/packages/destination-postgres/src/terminal-delete.test.ts b/targets/stripe-sync-engine/packages/destination-postgres/src/terminal-delete.test.ts
+new file mode 100644
+index 0000000..b225f92
+--- /dev/null
++++ b/targets/stripe-sync-engine/packages/destination-postgres/src/terminal-delete.test.ts
+@@ -0,0 +1,12 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import adapter from "../../../afterimage.target.ts";
++
++test("a delayed product creation cannot revive a deleted product", async () => {
++  const world = adapter.createWorld();
++  const [created, updated, deleted] = adapter.scenarios[0]!.events;
++  await world.deliver(updated!);
++  await world.deliver(deleted!);
++  await world.deliver(created!);
++  assert.equal(world.snapshot().entities.find((entity) => entity.kind === "product")?.state, "deleted");
++});

@@ -1,0 +1,4110 @@
+{
+  "runId": "night-2026-12-23-stripe-sync-engine",
+  "target": "targets/stripe-sync-engine",
+  "targetRevision": "1c38480adbe933f0e027674a9fb6b2abae8b94aa",
+  "started": "2026-12-23T15:01:59.891Z",
+  "deadline": "2026-12-23T16:16:59.891Z",
+  "boots": [
+    {
+      "at": "2026-12-23T15:01:59.898Z",
+      "reason": "start"
+    }
+  ],
+  "queue": [],
+  "findings": {
+    "finding-71523b87e5e6": {
+      "id": "finding-71523b87e5e6",
+      "verdict": "confirmed",
+      "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.created.",
+      "invariantId": "final:product:deleted",
+      "minimal": {
+        "id": "exp-6ef386cb01a4",
+        "scenarioId": "product",
+        "hypothesis": "If product.created is delayed until after product.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-0",
+            "afterEventId": "evt-product-2"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:product:deleted",
+            "deliverySeq": 2,
+            "explanation": "product prod_1 left terminal state deleted for active on event evt-product-0"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "5e453e08a2fc3ebf9fd96d5270f1e1b2a7c08e7fd2d3fa9e89cb324877595c93"
+      },
+      "history": {
+        "scenarioId": "product",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-0",
+            "afterEventId": "evt-product-2"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-product-1",
+              "type": "product.updated",
+              "source": "stripe",
+              "correlationId": "product",
+              "causationIds": [
+                "evt-product-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": true,
+                "name": "Team renamed",
+                "updated": 1
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-product-1",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-product-2",
+              "type": "product.deleted",
+              "source": "stripe",
+              "correlationId": "product",
+              "causationIds": [
+                "evt-product-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": false,
+                "name": "Team renamed",
+                "updated": 2,
+                "deleted": true
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "active",
+                "to": "deleted",
+                "eventId": "evt-product-2",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-product-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "product",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": true,
+                "name": "Team",
+                "updated": 0
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "deleted",
+                "to": "active",
+                "eventId": "evt-product-0",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-9db03af3fe41",
+        "exp-9498879dbf30",
+        "exp-ab317afc6188",
+        "exp-ab3de3a14bc7",
+        "exp-215069637519",
+        "exp-dd6faeeec91f",
+        "exp-36827fed0e1d",
+        "exp-90bd26679be3",
+        "exp-6973397b3d0d",
+        "exp-954e5cb0b7f2",
+        "exp-543aea26571a",
+        "exp-d7a945766342",
+        "exp-8ba67d851ca1",
+        "exp-4875c09c3d93",
+        "exp-71faab633aac"
+      ],
+      "refs": []
+    },
+    "finding-6d6c67bd698c": {
+      "id": "finding-6d6c67bd698c",
+      "verdict": "confirmed",
+      "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.updated.",
+      "invariantId": "final:product:deleted",
+      "minimal": {
+        "id": "exp-c90829ea21d8",
+        "scenarioId": "product",
+        "hypothesis": "If product.updated is delayed until after product.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-1",
+            "afterEventId": "evt-product-2"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team renamed",
+                "active": true,
+                "object": "product",
+                "updated": 1,
+                "_account_id": "acct_1",
+                "_updated_at": 1
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:product:deleted",
+            "deliverySeq": 2,
+            "explanation": "product prod_1 left terminal state deleted for active on event evt-product-1"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "627abc30501c6925ffd97ec628fe596809cd64d0818f186facf44271d7c2b8fb"
+      },
+      "history": {
+        "scenarioId": "product",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-1",
+            "afterEventId": "evt-product-2"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-product-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "product",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": true,
+                "name": "Team",
+                "updated": 0
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-product-0",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-product-2",
+              "type": "product.deleted",
+              "source": "stripe",
+              "correlationId": "product",
+              "causationIds": [
+                "evt-product-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": false,
+                "name": "Team renamed",
+                "updated": 2,
+                "deleted": true
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "active",
+                "to": "deleted",
+                "eventId": "evt-product-2",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-product-1",
+              "type": "product.updated",
+              "source": "stripe",
+              "correlationId": "product",
+              "causationIds": [
+                "evt-product-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": true,
+                "name": "Team renamed",
+                "updated": 1
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": "deleted",
+                "to": "active",
+                "eventId": "evt-product-1",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team renamed",
+                "active": true,
+                "object": "product",
+                "updated": 1,
+                "_account_id": "acct_1",
+                "_updated_at": 1
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-ee9df67349c0",
+        "exp-0900e702f0d1",
+        "exp-576443ad2111",
+        "exp-31c0f2ae280d",
+        "exp-74119777f02b",
+        "exp-bba66c0330a9",
+        "exp-603064a6e541",
+        "exp-b04168444063",
+        "exp-c556383ce94c",
+        "exp-b0be50a3c577",
+        "exp-c51736908c8b",
+        "exp-9485fa8378d6",
+        "exp-6240718f7c68",
+        "exp-e0f6b04ab559",
+        "exp-c4811b1d9b39",
+        "exp-48a238462505",
+        "exp-e3897dd29a4e",
+        "exp-491b671c428a",
+        "exp-42b8db90d107"
+      ],
+      "refs": []
+    },
+    "finding-ec7b5c246300": {
+      "id": "finding-ec7b5c246300",
+      "verdict": "confirmed",
+      "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.created.",
+      "invariantId": "final:price:deleted",
+      "minimal": {
+        "id": "exp-fc09a6284912",
+        "scenarioId": "price",
+        "hypothesis": "If price.created is delayed until after price.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-1",
+            "afterEventId": "evt-price-3"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "active",
+              "fields": {
+                "id": "price_1",
+                "type": "recurring",
+                "active": true,
+                "object": "price",
+                "product": "prod_1",
+                "currency": "usd",
+                "recurring": {
+                  "interval": "month"
+                },
+                "_account_id": "acct_1",
+                "_updated_at": 1,
+                "unit_amount": 1200
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:price:deleted",
+            "deliverySeq": 3,
+            "explanation": "price price_1 left terminal state deleted for active on event evt-price-1"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "112d8431f5d4a918428ab06f1598daaca72bf0792ebcb3d06d4b7898e7d85822"
+      },
+      "history": {
+        "scenarioId": "price",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-1",
+            "afterEventId": "evt-price-3"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-price-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": true,
+                "name": "Team",
+                "updated": 0
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-price-0",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-price-2",
+              "type": "price.updated",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [
+                "evt-price-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "price_1",
+                "object": "price",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month"
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": null,
+                "to": "archived",
+                "eventId": "evt-price-2",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-price-3",
+              "type": "price.deleted",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [
+                "evt-price-2"
+              ],
+              "occurredAt": 3000,
+              "payload": {
+                "id": "price_1",
+                "object": "price",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month"
+                },
+                "deleted": true
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "archived",
+                "to": "deleted",
+                "eventId": "evt-price-3",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-price-1",
+              "type": "price.created",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [
+                "evt-price-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "price_1",
+                "object": "price",
+                "product": "prod_1",
+                "active": true,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month"
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "deleted",
+                "to": "active",
+                "eventId": "evt-price-1",
+                "seq": 3
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "active",
+              "fields": {
+                "id": "price_1",
+                "type": "recurring",
+                "active": true,
+                "object": "price",
+                "product": "prod_1",
+                "currency": "usd",
+                "recurring": {
+                  "interval": "month"
+                },
+                "_account_id": "acct_1",
+                "_updated_at": 1,
+                "unit_amount": 1200
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-c22989905cb9",
+        "exp-f15ea1e3b766",
+        "exp-0fa0bac4dfa0",
+        "exp-2888df6fbe1f",
+        "exp-c010217a626f",
+        "exp-9a0d38338f85",
+        "exp-4e5d76118cd4",
+        "exp-dbb0b9b441b2",
+        "exp-671d8155ecfd"
+      ],
+      "refs": []
+    },
+    "finding-104c9a91bf88": {
+      "id": "finding-104c9a91bf88",
+      "verdict": "confirmed",
+      "title": "Once a price is deleted it never comes back in the database. Broken on price while handling price.updated.",
+      "invariantId": "final:price:deleted",
+      "minimal": {
+        "id": "exp-9dd558fc7633",
+        "scenarioId": "price",
+        "hypothesis": "If price.updated is delayed until after price.deleted, an invariant may break or the final state may match no valid ordering.",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-2",
+            "afterEventId": "evt-price-3"
+          }
+        ],
+        "expected": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "deleted",
+              "fields": {}
+            }
+          ],
+          "effects": []
+        },
+        "actual": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "archived",
+              "fields": {
+                "id": "price_1",
+                "type": "recurring",
+                "active": false,
+                "object": "price",
+                "product": "prod_1",
+                "currency": "usd",
+                "recurring": {
+                  "interval": "month"
+                },
+                "_account_id": "acct_1",
+                "_updated_at": 2,
+                "unit_amount": 1200
+              }
+            }
+          ],
+          "effects": []
+        },
+        "violations": [
+          {
+            "invariantId": "final:price:deleted",
+            "deliverySeq": 3,
+            "explanation": "price price_1 left terminal state deleted for archived on event evt-price-2"
+          }
+        ],
+        "diverged": true,
+        "reproductions": {
+          "attempted": 3,
+          "matched": 3
+        },
+        "outcomeHash": "30821306c3f8b2182a2427c9a558470e0a93af33b4d69c12a03f74f7758fb38c"
+      },
+      "history": {
+        "scenarioId": "price",
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-2",
+            "afterEventId": "evt-price-3"
+          }
+        ],
+        "deliveries": [
+          {
+            "seq": 0,
+            "event": {
+              "id": "evt-price-0",
+              "type": "product.created",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [],
+              "occurredAt": 0,
+              "payload": {
+                "id": "prod_1",
+                "object": "product",
+                "active": true,
+                "name": "Team",
+                "updated": 0
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "product",
+                "entityId": "prod_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-price-0",
+                "seq": 0
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 1,
+            "event": {
+              "id": "evt-price-1",
+              "type": "price.created",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [
+                "evt-price-0"
+              ],
+              "occurredAt": 1000,
+              "payload": {
+                "id": "price_1",
+                "object": "price",
+                "product": "prod_1",
+                "active": true,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month"
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": null,
+                "to": "active",
+                "eventId": "evt-price-1",
+                "seq": 1
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 2,
+            "event": {
+              "id": "evt-price-3",
+              "type": "price.deleted",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [
+                "evt-price-2"
+              ],
+              "occurredAt": 3000,
+              "payload": {
+                "id": "price_1",
+                "object": "price",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month"
+                },
+                "deleted": true
+              }
+            },
+            "attempt": 1,
+            "cause": "nominal",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "active",
+                "to": "deleted",
+                "eventId": "evt-price-3",
+                "seq": 2
+              }
+            ],
+            "effects": []
+          },
+          {
+            "seq": 3,
+            "event": {
+              "id": "evt-price-2",
+              "type": "price.updated",
+              "source": "stripe",
+              "correlationId": "price",
+              "causationIds": [
+                "evt-price-1"
+              ],
+              "occurredAt": 2000,
+              "payload": {
+                "id": "price_1",
+                "object": "price",
+                "product": "prod_1",
+                "active": false,
+                "currency": "usd",
+                "type": "recurring",
+                "unit_amount": 1200,
+                "recurring": {
+                  "interval": "month"
+                }
+              }
+            },
+            "attempt": 1,
+            "cause": "delay",
+            "acknowledged": true,
+            "emitted": [],
+            "transitions": [
+              {
+                "entityKind": "price",
+                "entityId": "price_1",
+                "from": "deleted",
+                "to": "archived",
+                "eventId": "evt-price-2",
+                "seq": 3
+              }
+            ],
+            "effects": []
+          }
+        ],
+        "final": {
+          "entities": [
+            {
+              "kind": "product",
+              "id": "prod_1",
+              "state": "active",
+              "fields": {
+                "id": "prod_1",
+                "name": "Team",
+                "active": true,
+                "object": "product",
+                "updated": 0,
+                "_account_id": "acct_1",
+                "_updated_at": 0
+              }
+            },
+            {
+              "kind": "price",
+              "id": "price_1",
+              "state": "archived",
+              "fields": {
+                "id": "price_1",
+                "type": "recurring",
+                "active": false,
+                "object": "price",
+                "product": "prod_1",
+                "currency": "usd",
+                "recurring": {
+                  "interval": "month"
+                },
+                "_account_id": "acct_1",
+                "_updated_at": 2,
+                "unit_amount": 1200
+              }
+            }
+          ],
+          "effects": []
+        }
+      },
+      "related": [
+        "exp-d6bec63267da",
+        "exp-898b0561e8d0",
+        "exp-bbb8b6ae595f",
+        "exp-076df749adea",
+        "exp-a176da7a9a85",
+        "exp-79ec7d036d40",
+        "exp-0064d3bb2935",
+        "exp-bc1dbf53d538",
+        "exp-48e3773b8acf"
+      ],
+      "refs": []
+    }
+  },
+  "invariants": [
+    {
+      "id": "final:product:deleted",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "product",
+        "state": "deleted"
+      },
+      "statement": "Once a product is deleted it never comes back in the database.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Stated by AFTERIMAGE's adapter, not by the project's authors. Stripe does not promise to deliver events in order. The engine's own comment in deleteMany says: “deletion is terminal — once an object is deleted it cannot be undeleted.”"
+        }
+      ]
+    },
+    {
+      "id": "final:price:deleted",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "price",
+        "state": "deleted"
+      },
+      "statement": "Once a price is deleted it never comes back in the database.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Stated by AFTERIMAGE's adapter, not by the project's authors. Stripe does not promise to deliver events in order. The engine's own comment in deleteMany says: “deletion is terminal — once an object is deleted it cannot be undeleted.”"
+        }
+      ]
+    },
+    {
+      "id": "final:subscription:canceled",
+      "rule": {
+        "type": "terminal-state",
+        "entityKind": "subscription",
+        "state": "canceled"
+      },
+      "statement": "Once a subscription is canceled it never comes back in the database.",
+      "origin": "stated",
+      "confidence": 1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "detail": "Stated by AFTERIMAGE's adapter, not by the project's authors. Stripe does not promise to deliver events in order."
+        }
+      ]
+    }
+  ],
+  "investigations": {
+    "finding-71523b87e5e6": {
+      "id": "finding-71523b87e5e6",
+      "findingId": "finding-71523b87e5e6",
+      "baseRevision": "1c38480adbe933f0e027674a9fb6b2abae8b94aa",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "settle"
+      ],
+      "repair": "gate-failed",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-23T15:03:02.230Z",
+          "status": "committed",
+          "commit": "53e093c36683f8fa626087aef386375b9c7f7637",
+          "sessionId": "sess_9ce9792c6d70d3a4",
+          "note": "committed 53e093c36683"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-23T15:05:52.226Z",
+          "status": "committed",
+          "commit": "9c72bc231a5e639a1eb3131baa67289888ebdaa1",
+          "sessionId": "sess_9ce9792c6d70d3a4",
+          "note": "committed 9c72bc231a5e"
+        },
+        {
+          "n": 3,
+          "startedAt": "2026-12-23T15:08:43.878Z",
+          "status": "committed",
+          "commit": "4b5d50712680218b9085bcbdb33ca74be6b8b752",
+          "sessionId": "sess_9ce9792c6d70d3a4",
+          "note": "committed 4b5d50712680"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "4b5d50712680218b9085bcbdb33ca74be6b8b752",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "4b5d50712680218b9085bcbdb33ca74be6b8b752",
+          "status": "failed",
+          "summary": "quality gate passed, with 1 open issues to fix (https://github.com/Soujas447/afterimage/pull/101)\n- MAJOR typescript:S7727 Soujas447_afterimage:targets/stripe-sync-engine/packages/destination-postgres/src/index.ts:? Do not pass function `ident` directly to `.map(…)`.\n- new code as SonarQube measured it: 31 lines, 0 bugs, 0 vulnerabilities, 0 code smells, 0 security hotspots, 0.0% duplicated, rated A for reliability, A for security, A for maintainability"
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-0",
+            "afterEventId": "evt-product-2"
+          }
+        ]
+      },
+      "head": "4b5d50712680218b9085bcbdb33ca74be6b8b752",
+      "halted": "gate-failed",
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_42de1fc4-d412-471d-ae06-d5ea479ed813",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-23T15:10:46.730Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-71523b87e5e6"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-71523b87e5e6"
+            },
+            "reproduce": {
+              "id": "tool_call_578add5a-5ccf-4a45-9cac-72e4aec706e3",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 12645
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_77b3f304-844a-4f2c-8db3-291560f2f383",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type product.created; brief of 1936 characters"
+              },
+              "metadata": {
+                "durationMs": 103
+              }
+            },
+            "delegate": {
+              "id": "tool_call_9a41af8a-9b34-4c71-8022-493ea388815a",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 156949
+              }
+            },
+            "test": {
+              "id": "tool_call_5d608bca-2f79-4b16-a70b-5e9acb03c6d2",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 125084
+              }
+            },
+            "gate": {
+              "id": "tool_call_9a9acc70-2706-4800-95f3-235393e3e62d",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "gate failed after 3 attempts"
+              },
+              "metadata": {
+                "durationMs": 181575
+              }
+            },
+            "replay": {
+              "id": "tool_call_9f1bb01a-5efe-40ed-ba9d-3c23f588d627",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "skipped: gate-failed"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "challenge": {
+              "id": "tool_call_1b9cd17c-cba2-4835-8f8d-e35213f5b710",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "skipped: gate-failed"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "settle": {
+              "id": "tool_call_b683c7b5-ed2e-45b2-8923-ff366259d66b",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              },
+              "metadata": {
+                "durationMs": 432
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair gate-failed"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-23T15:02:49.177Z",
+              "endedAt": "2026-12-23T15:02:49.195Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "investigationId": "finding-71523b87e5e6"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-23T15:02:49.244Z",
+              "endedAt": "2026-12-23T15:03:01.930Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_578add5a-5ccf-4a45-9cac-72e4aec706e3",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 12645
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_578add5a-5ccf-4a45-9cac-72e4aec706e3",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 12645
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-23T15:03:01.969Z",
+              "endedAt": "2026-12-23T15:03:02.113Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_77b3f304-844a-4f2c-8db3-291560f2f383",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.created; brief of 1936 characters"
+                },
+                "metadata": {
+                  "durationMs": 103
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_77b3f304-844a-4f2c-8db3-291560f2f383",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.created; brief of 1936 characters"
+                },
+                "metadata": {
+                  "durationMs": 103
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-23T15:03:02.154Z",
+              "endedAt": "2026-12-23T15:05:39.141Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_9a41af8a-9b34-4c71-8022-493ea388815a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 156949
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_9a41af8a-9b34-4c71-8022-493ea388815a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 156949
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-23T15:05:39.174Z",
+              "endedAt": "2026-12-23T15:07:44.302Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_5d608bca-2f79-4b16-a70b-5e9acb03c6d2",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 125084
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_5d608bca-2f79-4b16-a70b-5e9acb03c6d2",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 125084
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-23T15:07:44.341Z",
+              "endedAt": "2026-12-23T15:10:45.961Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_9a9acc70-2706-4800-95f3-235393e3e62d",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "gate failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 181575
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_9a9acc70-2706-4800-95f3-235393e3e62d",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "gate failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 181575
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-23T15:10:46.004Z",
+              "endedAt": "2026-12-23T15:10:46.047Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_9f1bb01a-5efe-40ed-ba9d-3c23f588d627",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "skipped: gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_9f1bb01a-5efe-40ed-ba9d-3c23f588d627",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "skipped: gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-23T15:10:46.089Z",
+              "endedAt": "2026-12-23T15:10:46.131Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_1b9cd17c-cba2-4835-8f8d-e35213f5b710",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "skipped: gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_1b9cd17c-cba2-4835-8f8d-e35213f5b710",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "skipped: gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-23T15:10:46.173Z",
+              "endedAt": "2026-12-23T15:10:46.647Z",
+              "input": {
+                "investigationId": "finding-71523b87e5e6"
+              },
+              "output": {
+                "id": "tool_call_b683c7b5-ed2e-45b2-8923-ff366259d66b",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 432
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_b683c7b5-ed2e-45b2-8923-ff366259d66b",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair gate-failed"
+                },
+                "metadata": {
+                  "durationMs": 432
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-23T15:10:46.682Z",
+              "endedAt": "2026-12-23T15:10:46.697Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair gate-failed"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "f51cc82d26fba3428ee3de3217ff6019072ede05e0dd62048c2d6661fa76b1ce"
+      }
+    },
+    "finding-6d6c67bd698c": {
+      "id": "finding-6d6c67bd698c",
+      "findingId": "finding-6d6c67bd698c",
+      "baseRevision": "1c38480adbe933f0e027674a9fb6b2abae8b94aa",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "settle"
+      ],
+      "repair": "replay-failed",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-23T15:10:59.972Z",
+          "status": "committed",
+          "commit": "c0e80aeaba9953e930918a2581b3055bf484e41d",
+          "sessionId": "sess_960710b21b63bf26",
+          "note": "committed c0e80aeaba99"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-23T15:15:50.703Z",
+          "status": "committed",
+          "commit": "83a9cebeb2956aeab6e6ec9760eeb5a8d5c4a8b5",
+          "sessionId": "sess_960710b21b63bf26",
+          "note": "committed 83a9cebeb295"
+        },
+        {
+          "n": 3,
+          "startedAt": "2026-12-23T15:19:17.162Z",
+          "status": "committed",
+          "commit": "a5b51ce159141d06f624ab1ea6aea00b03d6253e",
+          "sessionId": "sess_960710b21b63bf26",
+          "note": "committed a5b51ce15914"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "a5b51ce159141d06f624ab1ea6aea00b03d6253e",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "a5b51ce159141d06f624ab1ea6aea00b03d6253e",
+          "status": "passed",
+          "summary": "quality gate passed (https://github.com/Soujas447/afterimage/pull/102)\n- new code as SonarQube measured it: 41 lines, 0 bugs, 0 vulnerabilities, 0 code smells, 0 security hotspots, 0.0% duplicated, rated A for reliability, A for security, A for maintainability"
+        },
+        "replay": {
+          "commit": "a5b51ce159141d06f624ab1ea6aea00b03d6253e",
+          "status": "failed",
+          "summary": "Other histories, which are not shown, still break the invariant or diverge (19 checks failed in 320 histories). Fix the cause, not this one history."
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-product-1",
+            "afterEventId": "evt-product-2"
+          }
+        ]
+      },
+      "head": "a5b51ce159141d06f624ab1ea6aea00b03d6253e",
+      "halted": "replay-failed",
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_3ae8ffa3-e5b7-4a13-b08d-dce0977e1a3c",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-23T15:22:06.264Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-6d6c67bd698c"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-6d6c67bd698c"
+            },
+            "reproduce": {
+              "id": "tool_call_9304d326-d946-480e-9842-a9d428bd8d12",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 12502
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_db5f3c1d-92b8-43d5-a226-a98d213b3509",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type product.updated; brief of 3749 characters"
+              },
+              "metadata": {
+                "durationMs": 409
+              }
+            },
+            "delegate": {
+              "id": "tool_call_c4bcbaa0-516c-47b9-8a3b-68bcea3583df",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 155054
+              }
+            },
+            "test": {
+              "id": "tool_call_103f537b-873d-4c06-85a4-5c2ce337ec40",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 13029
+              }
+            },
+            "gate": {
+              "id": "tool_call_a0c1af21-211a-4f3a-a75d-61263d76d22c",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/102)"
+              },
+              "metadata": {
+                "durationMs": 73215
+              }
+            },
+            "replay": {
+              "id": "tool_call_69ef13d0-d32c-462c-a455-126986a79ab6",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "replay failed after 3 attempts"
+              },
+              "metadata": {
+                "durationMs": 424253
+              }
+            },
+            "challenge": {
+              "id": "tool_call_5847461e-0df7-4cd0-99a9-6a5189c3f029",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "skipped: replay-failed"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "settle": {
+              "id": "tool_call_94dd48f8-13e9-4875-914c-e0bc0d27bab1",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair replay-failed"
+              },
+              "metadata": {
+                "durationMs": 332
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair replay-failed"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-23T15:10:46.795Z",
+              "endedAt": "2026-12-23T15:10:46.809Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "investigationId": "finding-6d6c67bd698c"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-23T15:10:46.849Z",
+              "endedAt": "2026-12-23T15:10:59.394Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_9304d326-d946-480e-9842-a9d428bd8d12",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 12502
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_9304d326-d946-480e-9842-a9d428bd8d12",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 12502
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-23T15:10:59.421Z",
+              "endedAt": "2026-12-23T15:10:59.865Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_db5f3c1d-92b8-43d5-a226-a98d213b3509",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.updated; brief of 3749 characters"
+                },
+                "metadata": {
+                  "durationMs": 409
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_db5f3c1d-92b8-43d5-a226-a98d213b3509",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type product.updated; brief of 3749 characters"
+                },
+                "metadata": {
+                  "durationMs": 409
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-23T15:10:59.899Z",
+              "endedAt": "2026-12-23T15:13:34.995Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_c4bcbaa0-516c-47b9-8a3b-68bcea3583df",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 155054
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_c4bcbaa0-516c-47b9-8a3b-68bcea3583df",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 155054
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-23T15:13:35.028Z",
+              "endedAt": "2026-12-23T15:13:48.093Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_103f537b-873d-4c06-85a4-5c2ce337ec40",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 13029
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_103f537b-873d-4c06-85a4-5c2ce337ec40",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 13029
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-23T15:13:48.121Z",
+              "endedAt": "2026-12-23T15:15:01.375Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_a0c1af21-211a-4f3a-a75d-61263d76d22c",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/102)"
+                },
+                "metadata": {
+                  "durationMs": 73215
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_a0c1af21-211a-4f3a-a75d-61263d76d22c",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/102)"
+                },
+                "metadata": {
+                  "durationMs": 73215
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-23T15:15:01.413Z",
+              "endedAt": "2026-12-23T15:22:05.709Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_69ef13d0-d32c-462c-a455-126986a79ab6",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "replay failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 424253
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_69ef13d0-d32c-462c-a455-126986a79ab6",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "replay failed after 3 attempts"
+                },
+                "metadata": {
+                  "durationMs": 424253
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-23T15:22:05.739Z",
+              "endedAt": "2026-12-23T15:22:05.784Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_5847461e-0df7-4cd0-99a9-6a5189c3f029",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "skipped: replay-failed"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_5847461e-0df7-4cd0-99a9-6a5189c3f029",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "skipped: replay-failed"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-23T15:22:05.816Z",
+              "endedAt": "2026-12-23T15:22:06.186Z",
+              "input": {
+                "investigationId": "finding-6d6c67bd698c"
+              },
+              "output": {
+                "id": "tool_call_94dd48f8-13e9-4875-914c-e0bc0d27bab1",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-failed"
+                },
+                "metadata": {
+                  "durationMs": 332
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_94dd48f8-13e9-4875-914c-e0bc0d27bab1",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair replay-failed"
+                },
+                "metadata": {
+                  "durationMs": 332
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-23T15:22:06.216Z",
+              "endedAt": "2026-12-23T15:22:06.232Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair replay-failed"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair replay-failed"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "e9b706c8f1c12ad20ffbf0c62947a16b5917dc7451d55ea5747f9bfaa15aad05"
+      }
+    },
+    "finding-ec7b5c246300": {
+      "id": "finding-ec7b5c246300",
+      "findingId": "finding-ec7b5c246300",
+      "baseRevision": "1c38480adbe933f0e027674a9fb6b2abae8b94aa",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "diagnose",
+        "delegate",
+        "test",
+        "gate",
+        "replay",
+        "challenge",
+        "settle"
+      ],
+      "repair": "verified",
+      "attempts": [
+        {
+          "n": 1,
+          "startedAt": "2026-12-23T15:22:19.689Z",
+          "status": "committed",
+          "commit": "9e5762542949f2689d723c754b11339517c1f99c",
+          "sessionId": "sess_21fd5373a7cf43e7",
+          "note": "committed 9e5762542949"
+        },
+        {
+          "n": 2,
+          "startedAt": "2026-12-23T15:24:47.683Z",
+          "status": "committed",
+          "commit": "217e87efeea2bee4c5f496447866452b3dc4447a",
+          "sessionId": "sess_21fd5373a7cf43e7",
+          "note": "committed 217e87efeea2"
+        },
+        {
+          "n": 3,
+          "startedAt": "2026-12-23T15:29:09.689Z",
+          "status": "committed",
+          "commit": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+          "sessionId": "sess_21fd5373a7cf43e7",
+          "note": "committed d5a04e596341"
+        }
+      ],
+      "results": {
+        "test": {
+          "commit": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+          "status": "passed",
+          "summary": "all tests passed"
+        },
+        "gate": {
+          "commit": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+          "status": "passed",
+          "summary": "quality gate passed (https://github.com/Soujas447/afterimage/pull/103)\n- new code as SonarQube measured it: 42 lines, 0 bugs, 0 vulnerabilities, 0 code smells, 0 security hotspots, 0.0% duplicated, rated A for reliability, A for security, A for maintainability"
+        },
+        "replay": {
+          "commit": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+          "status": "passed",
+          "summary": "320 held-out histories held"
+        },
+        "challenge": {
+          "commit": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+          "status": "passed",
+          "summary": "6 histories proposed by the critic held"
+        }
+      },
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-1",
+            "afterEventId": "evt-price-3"
+          }
+        ]
+      },
+      "head": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+      "halted": null,
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_8961b111-3162-42fe-837c-d626b4cf1025",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-23T15:34:09.583Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-ec7b5c246300"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-ec7b5c246300"
+            },
+            "reproduce": {
+              "id": "tool_call_d0ca58b2-1cb4-4864-8edd-8fb8a847781a",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3"
+              },
+              "metadata": {
+                "durationMs": 12050
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_644d18e6-a8f5-440c-a430-1fb4578a29ef",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "responsible event type price.created; brief of 3825 characters"
+              },
+              "metadata": {
+                "durationMs": 73
+              }
+            },
+            "delegate": {
+              "id": "tool_call_56dbcf46-f62b-4e12-a8f6-c9733eb2c44a",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "attempt 1: committed"
+              },
+              "metadata": {
+                "durationMs": 147825
+              }
+            },
+            "test": {
+              "id": "tool_call_0af760e2-0ee8-4c7a-bc16-95df2bcc5c2e",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "all tests passed"
+              },
+              "metadata": {
+                "durationMs": 113219
+              }
+            },
+            "gate": {
+              "id": "tool_call_8ed6abbf-38b1-4079-b2c6-8742bf03ad85",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/103)"
+              },
+              "metadata": {
+                "durationMs": 55659
+              }
+            },
+            "replay": {
+              "id": "tool_call_502724d4-ea71-410c-b624-3401720abd90",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "320 held-out histories held"
+              },
+              "metadata": {
+                "durationMs": 34984
+              }
+            },
+            "challenge": {
+              "id": "tool_call_dac5c2fd-7994-4ac0-9fe2-9fa1d9a96e08",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "6 histories proposed by the critic held"
+              },
+              "metadata": {
+                "durationMs": 356936
+              }
+            },
+            "settle": {
+              "id": "tool_call_2f6c2568-cb31-4d62-bbf1-f8e49d65f631",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair verified"
+              },
+              "metadata": {
+                "durationMs": 626
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair verified"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-23T15:22:07.400Z",
+              "endedAt": "2026-12-23T15:22:07.410Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "investigationId": "finding-ec7b5c246300"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-23T15:22:07.436Z",
+              "endedAt": "2026-12-23T15:22:19.519Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_d0ca58b2-1cb4-4864-8edd-8fb8a847781a",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 12050
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_d0ca58b2-1cb4-4864-8edd-8fb8a847781a",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3"
+                },
+                "metadata": {
+                  "durationMs": 12050
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-23T15:22:19.538Z",
+              "endedAt": "2026-12-23T15:22:19.630Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_644d18e6-a8f5-440c-a430-1fb4578a29ef",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type price.created; brief of 3825 characters"
+                },
+                "metadata": {
+                  "durationMs": 73
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_644d18e6-a8f5-440c-a430-1fb4578a29ef",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "responsible event type price.created; brief of 3825 characters"
+                },
+                "metadata": {
+                  "durationMs": 73
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-23T15:22:19.647Z",
+              "endedAt": "2026-12-23T15:24:47.493Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_56dbcf46-f62b-4e12-a8f6-c9733eb2c44a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 147825
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_56dbcf46-f62b-4e12-a8f6-c9733eb2c44a",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "attempt 1: committed"
+                },
+                "metadata": {
+                  "durationMs": 147825
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-23T15:24:47.507Z",
+              "endedAt": "2026-12-23T15:26:40.744Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_0af760e2-0ee8-4c7a-bc16-95df2bcc5c2e",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 113219
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_0af760e2-0ee8-4c7a-bc16-95df2bcc5c2e",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "all tests passed"
+                },
+                "metadata": {
+                  "durationMs": 113219
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-23T15:26:40.758Z",
+              "endedAt": "2026-12-23T15:27:36.435Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_8ed6abbf-38b1-4079-b2c6-8742bf03ad85",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/103)"
+                },
+                "metadata": {
+                  "durationMs": 55659
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_8ed6abbf-38b1-4079-b2c6-8742bf03ad85",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "quality gate passed (https://github.com/Soujas447/afterimage/pull/103)"
+                },
+                "metadata": {
+                  "durationMs": 55659
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-23T15:27:36.452Z",
+              "endedAt": "2026-12-23T15:28:11.454Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_502724d4-ea71-410c-b624-3401720abd90",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 34984
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_502724d4-ea71-410c-b624-3401720abd90",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "320 held-out histories held"
+                },
+                "metadata": {
+                  "durationMs": 34984
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-23T15:28:11.468Z",
+              "endedAt": "2026-12-23T15:34:08.429Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_dac5c2fd-7994-4ac0-9fe2-9fa1d9a96e08",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "6 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 356936
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_dac5c2fd-7994-4ac0-9fe2-9fa1d9a96e08",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "6 histories proposed by the critic held"
+                },
+                "metadata": {
+                  "durationMs": 356936
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-23T15:34:08.470Z",
+              "endedAt": "2026-12-23T15:34:09.127Z",
+              "input": {
+                "investigationId": "finding-ec7b5c246300"
+              },
+              "output": {
+                "id": "tool_call_2f6c2568-cb31-4d62-bbf1-f8e49d65f631",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair verified"
+                },
+                "metadata": {
+                  "durationMs": 626
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_2f6c2568-cb31-4d62-bbf1-f8e49d65f631",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair verified"
+                },
+                "metadata": {
+                  "durationMs": 626
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-23T15:34:09.274Z",
+              "endedAt": "2026-12-23T15:34:09.284Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair verified"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair verified"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "9febd33b9a23f7056f94851d37b22fd681067d6488f1e7453ff5748c2483dc3b"
+      }
+    },
+    "finding-104c9a91bf88": {
+      "id": "finding-104c9a91bf88",
+      "findingId": "finding-104c9a91bf88",
+      "baseRevision": "1c38480adbe933f0e027674a9fb6b2abae8b94aa",
+      "stage": "done",
+      "completedStages": [
+        "reproduce",
+        "settle"
+      ],
+      "repair": "covered",
+      "attempts": [],
+      "results": {},
+      "candidate": {
+        "perturbations": [
+          {
+            "type": "delay",
+            "eventId": "evt-price-2",
+            "afterEventId": "evt-price-3"
+          }
+        ]
+      },
+      "head": null,
+      "halted": "covered",
+      "deferredUntil": null,
+      "failures": 0,
+      "finished": true,
+      "checkpoint": {
+        "id": "workflow_checkpoint_dae6c092-dd84-4734-b576-498007670d2d",
+        "phase": "finished",
+        "superstep": 9,
+        "createdAt": "2026-12-23T15:34:40.350Z",
+        "completedNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "scheduledNodeIds": [
+          "input",
+          "reproduce",
+          "diagnose",
+          "delegate",
+          "test",
+          "gate",
+          "replay",
+          "challenge",
+          "settle",
+          "final"
+        ],
+        "matchedEdgeIds": [
+          "input-reproduce",
+          "reproduce-diagnose",
+          "diagnose-delegate",
+          "delegate-test",
+          "test-gate",
+          "gate-replay",
+          "replay-challenge",
+          "challenge-settle",
+          "settle-final"
+        ],
+        "nextNodeIds": [],
+        "state": {
+          "input": {
+            "investigationId": "finding-104c9a91bf88"
+          },
+          "nodes": {
+            "input": {
+              "investigationId": "finding-104c9a91bf88"
+            },
+            "reproduce": {
+              "id": "tool_call_41095b0b-3ab4-4237-98fc-33b0cf1da4c1",
+              "name": "reproduce",
+              "ok": true,
+              "content": {
+                "stage": "reproduce",
+                "note": "reproduced 3/3, and already removed by the repair of finding-ec7b5c246300"
+              },
+              "metadata": {
+                "durationMs": 24026
+              }
+            },
+            "diagnose": {
+              "id": "tool_call_21dd25fe-b3d5-4e53-81d8-7694dd4c6b40",
+              "name": "diagnose",
+              "ok": true,
+              "content": {
+                "stage": "diagnose",
+                "note": "skipped: covered"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "delegate": {
+              "id": "tool_call_8a05b055-e5a2-4e8e-b0e5-8ad25e74d672",
+              "name": "delegate",
+              "ok": true,
+              "content": {
+                "stage": "delegate",
+                "note": "skipped: covered"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "test": {
+              "id": "tool_call_66de231e-38c9-4ea0-adbd-1885b7300f46",
+              "name": "test",
+              "ok": true,
+              "content": {
+                "stage": "test",
+                "note": "skipped: covered"
+              },
+              "metadata": {
+                "durationMs": 1
+              }
+            },
+            "gate": {
+              "id": "tool_call_c9af1b03-f761-4ca2-811e-63525fcb7cac",
+              "name": "gate",
+              "ok": true,
+              "content": {
+                "stage": "gate",
+                "note": "skipped: covered"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "replay": {
+              "id": "tool_call_18a41c9b-65ab-4a91-af63-df2f4d536b7c",
+              "name": "replay",
+              "ok": true,
+              "content": {
+                "stage": "replay",
+                "note": "skipped: covered"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "challenge": {
+              "id": "tool_call_30148f07-582d-43d7-a9df-ee7930e59094",
+              "name": "challenge",
+              "ok": true,
+              "content": {
+                "stage": "challenge",
+                "note": "skipped: covered"
+              },
+              "metadata": {
+                "durationMs": 0
+              }
+            },
+            "settle": {
+              "id": "tool_call_59ba00b2-17d8-43ad-acec-de1d68cc582b",
+              "name": "settle",
+              "ok": true,
+              "content": {
+                "stage": "settle",
+                "note": "repair covered"
+              },
+              "metadata": {
+                "durationMs": 73
+              }
+            },
+            "final": {
+              "stage": "settle",
+              "note": "repair covered"
+            }
+          },
+          "steps": [
+            {
+              "nodeId": "input",
+              "kind": "input",
+              "status": "succeeded",
+              "superstep": 0,
+              "startedAt": "2026-12-23T15:34:15.587Z",
+              "endedAt": "2026-12-23T15:34:15.619Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "investigationId": "finding-104c9a91bf88"
+              }
+            },
+            {
+              "nodeId": "reproduce",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 1,
+              "startedAt": "2026-12-23T15:34:15.710Z",
+              "endedAt": "2026-12-23T15:34:39.771Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_41095b0b-3ab4-4237-98fc-33b0cf1da4c1",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3, and already removed by the repair of finding-ec7b5c246300"
+                },
+                "metadata": {
+                  "durationMs": 24026
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_41095b0b-3ab4-4237-98fc-33b0cf1da4c1",
+                "name": "reproduce",
+                "ok": true,
+                "content": {
+                  "stage": "reproduce",
+                  "note": "reproduced 3/3, and already removed by the repair of finding-ec7b5c246300"
+                },
+                "metadata": {
+                  "durationMs": 24026
+                }
+              }
+            },
+            {
+              "nodeId": "diagnose",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 2,
+              "startedAt": "2026-12-23T15:34:39.801Z",
+              "endedAt": "2026-12-23T15:34:39.830Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_21dd25fe-b3d5-4e53-81d8-7694dd4c6b40",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_21dd25fe-b3d5-4e53-81d8-7694dd4c6b40",
+                "name": "diagnose",
+                "ok": true,
+                "content": {
+                  "stage": "diagnose",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "delegate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 3,
+              "startedAt": "2026-12-23T15:34:39.864Z",
+              "endedAt": "2026-12-23T15:34:39.898Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_8a05b055-e5a2-4e8e-b0e5-8ad25e74d672",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_8a05b055-e5a2-4e8e-b0e5-8ad25e74d672",
+                "name": "delegate",
+                "ok": true,
+                "content": {
+                  "stage": "delegate",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "test",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 4,
+              "startedAt": "2026-12-23T15:34:39.930Z",
+              "endedAt": "2026-12-23T15:34:39.960Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_66de231e-38c9-4ea0-adbd-1885b7300f46",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 1
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_66de231e-38c9-4ea0-adbd-1885b7300f46",
+                "name": "test",
+                "ok": true,
+                "content": {
+                  "stage": "test",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 1
+                }
+              }
+            },
+            {
+              "nodeId": "gate",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 5,
+              "startedAt": "2026-12-23T15:34:39.988Z",
+              "endedAt": "2026-12-23T15:34:40.022Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_c9af1b03-f761-4ca2-811e-63525fcb7cac",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_c9af1b03-f761-4ca2-811e-63525fcb7cac",
+                "name": "gate",
+                "ok": true,
+                "content": {
+                  "stage": "gate",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "replay",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 6,
+              "startedAt": "2026-12-23T15:34:40.057Z",
+              "endedAt": "2026-12-23T15:34:40.086Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_18a41c9b-65ab-4a91-af63-df2f4d536b7c",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_18a41c9b-65ab-4a91-af63-df2f4d536b7c",
+                "name": "replay",
+                "ok": true,
+                "content": {
+                  "stage": "replay",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "challenge",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 7,
+              "startedAt": "2026-12-23T15:34:40.115Z",
+              "endedAt": "2026-12-23T15:34:40.147Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_30148f07-582d-43d7-a9df-ee7930e59094",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_30148f07-582d-43d7-a9df-ee7930e59094",
+                "name": "challenge",
+                "ok": true,
+                "content": {
+                  "stage": "challenge",
+                  "note": "skipped: covered"
+                },
+                "metadata": {
+                  "durationMs": 0
+                }
+              }
+            },
+            {
+              "nodeId": "settle",
+              "kind": "tool",
+              "status": "succeeded",
+              "superstep": 8,
+              "startedAt": "2026-12-23T15:34:40.176Z",
+              "endedAt": "2026-12-23T15:34:40.281Z",
+              "input": {
+                "investigationId": "finding-104c9a91bf88"
+              },
+              "output": {
+                "id": "tool_call_59ba00b2-17d8-43ad-acec-de1d68cc582b",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair covered"
+                },
+                "metadata": {
+                  "durationMs": 73
+                }
+              },
+              "toolResult": {
+                "id": "tool_call_59ba00b2-17d8-43ad-acec-de1d68cc582b",
+                "name": "settle",
+                "ok": true,
+                "content": {
+                  "stage": "settle",
+                  "note": "repair covered"
+                },
+                "metadata": {
+                  "durationMs": 73
+                }
+              }
+            },
+            {
+              "nodeId": "final",
+              "kind": "output",
+              "status": "succeeded",
+              "superstep": 9,
+              "startedAt": "2026-12-23T15:34:40.312Z",
+              "endedAt": "2026-12-23T15:34:40.322Z",
+              "input": {
+                "stage": "settle",
+                "note": "repair covered"
+              },
+              "output": {
+                "stage": "settle",
+                "note": "repair covered"
+              }
+            }
+          ]
+        },
+        "graphFingerprint": "c67cb8c6faaf76d721bec9f84e3a3c8fd7db8931bee4f0322512f12e7e723db8"
+      },
+      "coveredBy": "finding-ec7b5c246300"
+    }
+  },
+  "review": [],
+  "experiments": [
+    "c096a1ad7c1ca2f1",
+    "5ec8d9c967639fc5",
+    "1f67c74f1fe0de4e",
+    "d06e5671e8af9da8",
+    "2fdbe7f1b27bf77f",
+    "22ce15228a77b4c1",
+    "8bbc852eabe86220",
+    "c41f64d92d8d467a",
+    "ef4e8b9a2e063701",
+    "d0fd3e53b7757918",
+    "dc85da43af719675",
+    "8caef8fcff67a922",
+    "689f3e4aa3315ca3",
+    "48e35b0c29fb6dee",
+    "b68bbe5de4812960",
+    "c5f84017ba461eb4",
+    "6f3a827f087b0843",
+    "99e74db254224044",
+    "024db5de00bf6ed7",
+    "7fbf27d011becb1d",
+    "80d74f1724460770",
+    "83956433bb15379e",
+    "6a71b62edafb7fe2",
+    "4b5c27322c7d5458",
+    "070fb5ffe47d85f0",
+    "aa4cd4dc21f79ba1",
+    "941a90d58a0370c2",
+    "e5a53ec5e2518164",
+    "89e481854a1eb96c",
+    "67280f069601ff3e",
+    "9cbf236da632e02a",
+    "9d357e0663dc566d",
+    "ec3ca8d39672216b",
+    "6ca8d3f7f36ffca1",
+    "57588e0418f8d201",
+    "f5bab45426b84546",
+    "74ce7cb851c4312a",
+    "223afc9847803791",
+    "24488bf6dea678d6",
+    "9df222ac8796955e",
+    "81ec973d61abf369",
+    "7c034aacbf898498",
+    "b0d765b574d41d22",
+    "e40a576185c2b1bc",
+    "2efc4f9fe9662bda",
+    "ce9312e0fa57f876",
+    "00c6190b504692e3",
+    "0a1f16bbe887042c",
+    "5cd19132dc287f93",
+    "e0a18d9c7c4d71c2",
+    "df390b51193542ed",
+    "8a0ad2840f8bf3a7",
+    "b89aecccfde3c624",
+    "3d3edf9800bb08d2",
+    "fa05aceabba4784e",
+    "a71d355fb49c9653",
+    "3f2bb81bf20adb01",
+    "d064f4c5df01cfac",
+    "288224f5c63a9a0f",
+    "cd8fa289d592fe1f",
+    "88040979e284a62e",
+    "5378daaba8f6c748",
+    "ba1cf5a8bd8ed57d",
+    "1d7564fcd9084b74",
+    "bd25a20877e38ff4",
+    "4c2499286c241cc5",
+    "5d3505376282a7b4",
+    "97f8f7208b289e3b",
+    "dd19ebf00906ab49",
+    "e6589687eeb21cfa",
+    "a9e4b77470fdb2c1",
+    "18272d48f4f764f4",
+    "77ab0ec1c0d893f9",
+    "e3520ac5a8ae1de8",
+    "31e68ee957fcc7d5",
+    "a64b3a74d913c193",
+    "24461b4566b2112b",
+    "5ee02f0d46bb7f47",
+    "45c623155aebed4e",
+    "f53bdf36f054680f",
+    "a57e1764ae72be11",
+    "7313b1ff7bc062b1",
+    "35b5eaa31ebfc447",
+    "2c38dedf3761c4f5",
+    "e25c46dd94ae00f2",
+    "eb251ba4dfe1e42b",
+    "1cf7ccc2e9bdda23",
+    "c98bd950b6e50bf0",
+    "e755bc6f48254ef0",
+    "f7f1815706209b84",
+    "718afcf06e175dec",
+    "eaa242f7908bdd26",
+    "5e0f764b2b6dd722",
+    "51cbb36859f239bf",
+    "4eeb93ee4aa0a351",
+    "4a6fc347508f585c",
+    "fd3bbd447d94d641",
+    "33bb923b7998a3b0",
+    "df8e78d26119b6f0",
+    "ad572f94dc0dc31f",
+    "38f64f72bf437224",
+    "ea0fbf846e9e06ae",
+    "87312f31edf61a05",
+    "7ec963c7986d89b6",
+    "6805629e9008d2cc",
+    "2a27a30eaf7fdf91",
+    "a3c48768bee9c708",
+    "6d6311456ef0cd24",
+    "6634ac33172ae756",
+    "249d2b564ee3f02b",
+    "a8d9148b17915f23",
+    "e95ba95bc6aa24b0",
+    "396031f394ff3c0c",
+    "ea6251fa621216b6",
+    "9c094e956bef841d",
+    "1bcb9db2e2c66b2b",
+    "0a77ca26d53186e1",
+    "e294ea289a0fe62e",
+    "7d620ef546d2c2f6",
+    "51a3e44e1d608d68",
+    "d78ae350ba2692ae",
+    "9f904b4d4143a5f9",
+    "59b84949cee9b58a",
+    "9b5893d525658356",
+    "a5c69209ede52eeb",
+    "8996c78779ce1c87",
+    "2957836ff3a95470",
+    "caa1f360e28d3980",
+    "8d13c3efa96f567d",
+    "f96b356a52b067e3",
+    "44307bec0f8cfe17",
+    "69e9abad782b3edf",
+    "05d3aadc54b229a7",
+    "cade85d5c259300b",
+    "00e8340194d648c5",
+    "bdfac5b47b5150de",
+    "178398e4bd4428cc",
+    "f3e0c003a72ecffb",
+    "3cecdf5c7ccdc361",
+    "76e808d78f7adddf",
+    "978e8d5b7c413142",
+    "1bbb3a0715670f4f",
+    "09e45ebe2c6d9d76",
+    "90efd4994be53229",
+    "e39138ae1a86c33a",
+    "221962441efe2824",
+    "0681b961efe5c43b",
+    "4e3272cb94907e52",
+    "1b936aa6100e3eda",
+    "6c01775435e7e4cf",
+    "45ebd081b188d8bd",
+    "f85d79efdea8c5f1",
+    "3f8ab7df929b6563",
+    "bc1ecc7bb3da1308",
+    "fd98264bbe2a335f",
+    "c6a22745c437ea80",
+    "ad439892f1cc39af",
+    "a0e9058199d1b429",
+    "1ee542c9cff07b2f",
+    "c704ce2556bdc422",
+    "ce9f52dc7fd3af0d",
+    "c5a791c5a1ac6b94",
+    "f8ac14ef286eb1a1",
+    "9e508e67f7c64f52",
+    "86e3aecb045db040",
+    "6d61cae59583226c",
+    "8767c0ba4fe88ec8",
+    "2e375c4f2ad1c562",
+    "db4e1b7219aa115a",
+    "d4bf7710185e7bfa",
+    "1d787b367dbd6c24",
+    "3958ca83e7dedf05",
+    "80a499b002258d04",
+    "d18bc817bf034b9d",
+    "5283a39269a42aa4",
+    "335f192517113f00",
+    "fcb8aa60c7dc7ead",
+    "0fa8c28e49b0135c",
+    "aee0145fe1a30cef",
+    "45855207af053be2",
+    "6c107cb39af708cc",
+    "29b5f3629a6a36a1",
+    "89662ba5fb6f600c",
+    "4152148ef124f318",
+    "923d6fa02c36c462",
+    "355a43fe394b6878",
+    "539e6f97a3330c90",
+    "af596ffd5a63c081",
+    "81483432fa47c8b8",
+    "2c963f734c9f0037",
+    "00cc88427907073f",
+    "0223d88ccc5a8882",
+    "9b4f1cb5ad9f9ebe",
+    "c45934fd6b6e8c2d",
+    "7f14870197ce9529",
+    "578d60424028d449",
+    "1d949a710363c3ed",
+    "a80e5f8fece17c36",
+    "1057d5273f27b734",
+    "c3e9c1f027054e2e",
+    "b7a0243e004f3127",
+    "75bf12ad8c5488b6",
+    "7783c4d4bb18aa01",
+    "814f9c62324938c1",
+    "7b2fdda914a1955a",
+    "ce327def7d215a82",
+    "3be046ca1b12c725",
+    "f71d905ff8615eb9",
+    "55454b3506691371",
+    "52c2fbd97c495e92",
+    "58a38475d8feb7cf",
+    "241c48032ed2f5bb",
+    "7e303b94ab1daeb8",
+    "3eec47e9b78aa71b",
+    "7ec05ea52babff9e",
+    "b993885dd399f659",
+    "1844f17f0e47a8a7",
+    "dec572ec0c7de7bf",
+    "dde667c6ad8a0ce9",
+    "4e6bb95552adae02",
+    "c59a2f6ae7aeed1f",
+    "898bbd3ffe4739d4",
+    "b7d002ba826b8dfb",
+    "71599dffa1f67b0e",
+    "1ecb8cc5e9a90572",
+    "11d01957621644fd",
+    "a712bd7c8f854cf6",
+    "2d305321d8e1fb86",
+    "6ef74093fc7537cf",
+    "9295a0fcd8958514",
+    "59d66c43d16c55c4",
+    "a3014304d61149ef",
+    "9cd20fbf0c024487",
+    "a2cac83192b8f605",
+    "e833fc2a3ddf130a",
+    "7d71e9303a4e276a",
+    "c4812c71d819d80e",
+    "c5581003a62c2dfe",
+    "5678df582cd5a18d",
+    "85ac8928216460c9",
+    "bdac250e00b53383",
+    "3de4016fd3fc23fe",
+    "749b64b39dd6842b",
+    "dff7d3269da3c7d8",
+    "f739ec31de766342",
+    "d4b81b51b528ff6f",
+    "5c3d71d02a95fb45",
+    "d51f4c58c93064fe",
+    "1c175981f4029eec",
+    "d75509474736d6d6",
+    "f9074b8f3e61b47f",
+    "916d8a7aeed1ccbb",
+    "a1d71dd26ec2cec2",
+    "74ef8be64a98c4b5",
+    "35af1931343c7119",
+    "ab23441555895bb9",
+    "48a05a628d686ffe",
+    "58d638c430c40156",
+    "c6d3cf18b70c399b",
+    "d2cb9fe883ac063e",
+    "3fd5befc85fdbffc",
+    "bb09b14169e9e3a9",
+    "f21587d54756350c",
+    "bacca25620fa912e",
+    "f88968bb7d9e5538",
+    "adbb74210ea50668",
+    "81ac5210e8ae60ab",
+    "c6e2181f179eb879",
+    "35aacbb8a04384cd",
+    "964c715dce577481",
+    "c80abe8c8e23cf30",
+    "ce916f7b7fc24c87",
+    "1d0db29360258597",
+    "e9270e0a46078a19",
+    "d85cecce95937454",
+    "fae886e274734580",
+    "046dae98513ff387",
+    "46e98f15a88cc824",
+    "cc780f7018b6a4cb",
+    "f8365e65091e1703",
+    "60571288c5f9addb",
+    "693c4559d08bde82",
+    "b9ef892412cf3281",
+    "20ac6443091e06a2",
+    "ec545039233c6d94",
+    "a77704a6390c2b9d",
+    "e8c9adcb4f6fd40d",
+    "eaa82a70d0d68cc7",
+    "e3eccd243c2bfa72",
+    "2c8c7d33cd52c99b",
+    "cc7f00b208e54e89",
+    "200f14a07bc8fd31",
+    "3b6148c50d0395a6",
+    "d16798a698dff118",
+    "f8c35d208fd49982",
+    "963ce5cb0c59cb4f",
+    "47d32e42689cf222",
+    "a94884e84f202c11",
+    "4db1f241943a7863",
+    "e20074e93c9eb1c5",
+    "ac8b1a243e2796d8",
+    "2ddc69090b4bcb5f",
+    "61e382c845e8773c",
+    "dbf1ed714c3208c9",
+    "49d7071db02a59e4",
+    "10feb72408689a28",
+    "eb3f4412b22e9c1d",
+    "ad466015ecaa18a9",
+    "ea07476d608fa4b3",
+    "49b3f404456d9071",
+    "c4985a44522dee96",
+    "caf4e83be442de91",
+    "8fe976c017e0864d",
+    "14cd75bbe0791710",
+    "dd038e69c0832cc7",
+    "b6125249250c30e0",
+    "a83cb5e8700e8311",
+    "ec63b1e6a0164a38",
+    "c9cac9d91727ba86",
+    "46ca6702b65e794d",
+    "28230c32948906ca",
+    "7e0551984072a173",
+    "bfdede13b03c0669",
+    "622f6f81a3293b83",
+    "42acfebc07be24ef",
+    "41f4351957c005b8",
+    "dfaa73005d06915b",
+    "ff52ab0d829df0a2",
+    "689e641d5577c108",
+    "ac54dc86546a5526",
+    "4efda6de732f423a",
+    "f75f015d2fd63026",
+    "53dc087cc236545e",
+    "885a9a7de3fd7207",
+    "38e60276d90aeeb4",
+    "bee5dbd33dafa94a",
+    "761e201d38c89e49",
+    "33b953235788f2c7",
+    "bb9142c463c40877",
+    "73eaedd0ab816961",
+    "c92c56a83821af89",
+    "00a733b2c983a263",
+    "840314f8802303b2",
+    "ca5cc8ff4f01c87b",
+    "f2d50e35d9472e2e",
+    "14f4dbe8e6f9a801",
+    "6fce0475eb38b1e1",
+    "a82f5902c8ecd7fa",
+    "18ac1efbd49563eb",
+    "4861d7d38cfcae55",
+    "aef6c40005d13d05",
+    "00bbeeb58f34f66e",
+    "224a62987bce098e",
+    "410af398bd3a6a27",
+    "9ac204fb17c480f7",
+    "2ef46390aef713db",
+    "94229dd46f1f35cc",
+    "fd58ab491b4841f9",
+    "94c9a522cefe8751",
+    "f92c0fd724122733",
+    "53e9fb22b6bd706c",
+    "576503e36a3ef23e",
+    "c034251f80fe4b8c",
+    "ddc973c934508b30",
+    "63ac8426dbcc2989",
+    "568bae7fabf1ed3f",
+    "360a526a92994c0f",
+    "df68560b606805b3",
+    "62135c4477231620",
+    "f9368191bce6bca7",
+    "8166e1ec11f5b288",
+    "a6317fccedf252b1",
+    "01614d307fc8798a",
+    "c3a4abeaf350cb74",
+    "20f853bbef1836a9",
+    "2a3f25917c1ec0d8",
+    "65b76dd2c6e8ba9e",
+    "74dba8ba0f405ef8",
+    "b8883b639af17843",
+    "514bf9a8da6cea57",
+    "22603a59baa7afe5",
+    "b7278fcb6300a017",
+    "e5329024a9014f81",
+    "603c7a0c989dfa25",
+    "63c7705efc6a21f2",
+    "4e5a4c58e89b1390",
+    "f8500ddbf31057ae",
+    "33f98693118e015b",
+    "8278c88526de6fbb",
+    "4e9d12f878eb7a3d",
+    "2238384e33ba7461",
+    "e87cd83ef5387d0e",
+    "8f2e8cdfe28729f4",
+    "3bbf3faa66e7a291",
+    "91bc03927373b223",
+    "561776c4d8a249f3",
+    "2724a95cc8a91a81",
+    "5a1f1f2afec2fccd",
+    "31b8665f96e8662e",
+    "b8da5e1d45f36a57",
+    "cadc268f3f0430e4",
+    "d07a07c5b3fc26e6",
+    "137dfe8741b0f2b2",
+    "bbc870a14c50f7d7",
+    "75118682a4292d64",
+    "0d27b9998f42a20b",
+    "fa7673614495c240",
+    "d8dbeedb56690fb2",
+    "87d166e5d29234f4",
+    "105a517cca68ec04",
+    "7cc8ec5cacf8b3c9",
+    "c3771fd5bbde9f5e",
+    "9371390fc5fe6f9d",
+    "18c318bd6356c5db",
+    "b752ded8bb0aeb0e",
+    "3a989073d50a615c",
+    "88baaa798f26e85d",
+    "824ef6980ee87b40",
+    "476425529d36ce44",
+    "52f021f50e1073a4",
+    "804eda7ff3e0a7d4",
+    "923d8c010f3bcd50",
+    "b8702488205f16aa",
+    "1a6005b61cb5ed47",
+    "4ef03aed34829b5b",
+    "c8deebfd3ac3e09d",
+    "eb78f8f733960a73",
+    "a70814ece36a82bb",
+    "2d0bf36c0cc954ec",
+    "5b088af1e2ff7405",
+    "ca92191f02127242",
+    "d76a0791685ca98f",
+    "b7c4501675a7df97",
+    "24d795625227169d",
+    "6eebf643d7c53d7f",
+    "7018e34b9777dd27",
+    "a038129fce47cd7b",
+    "7916dd65c33400a7",
+    "d7d5eac8d3544f65",
+    "1e958c997a19378d",
+    "87037b92de833b1b",
+    "08ff372f2df5b251",
+    "474f34069659aec1",
+    "f4f2de5190ab9f5d",
+    "966bf9183b95104e",
+    "915bd19713ced40e",
+    "49963744520a499c",
+    "e9be507ac17ada01",
+    "65687f099d884ebe",
+    "ae3662f4481a0a1e",
+    "25366404e6cb306c",
+    "5164393b5e57476f",
+    "b07f5c130b1df72c",
+    "d67126f902176188",
+    "3c527c5e0aa84e52",
+    "34869a845ecd80e2",
+    "be5309a4c58023ef",
+    "2892f62620de5894",
+    "28bc31b5cc12d8bf",
+    "d46907e23a95bfb5",
+    "b1963898767811c4",
+    "0925742ca3e2e8fe",
+    "b75c2baa54c2a5cd",
+    "5705322e4d6743de",
+    "2d593ea92092c2e5",
+    "953450b3df72a7f8",
+    "5715a0cfaab9f631",
+    "1e4329939e415679",
+    "cda8b0851893a48a",
+    "45f89b14071b493a",
+    "164d93253cf028cc",
+    "e01bddbb98c8ff0a",
+    "17901dafacad1dd5",
+    "79050eccc68640fa",
+    "7d84f80b32b5b206",
+    "221a01500c30f39b",
+    "1196581938c0e124",
+    "f5358932f9d98581",
+    "3cb3e7270665f01e",
+    "6c0592bd10c62017",
+    "6858c5ec13537df8",
+    "802e747b302a3169",
+    "46958f0d47e6a26f",
+    "0cc02a9f757a4594",
+    "ac9d1669fb4bba91",
+    "7d6b026dc40b2ea1",
+    "6635948f5b94f2d2",
+    "004989a5aa729e45",
+    "56d96e8403d78fde",
+    "e1cad3bd31d36d24",
+    "86c4a8a4a241887f",
+    "70a47aad0556f058",
+    "8d3faaf89ccee4a6",
+    "3280e07c93ff4afa",
+    "7af7152764bbfdf5",
+    "108fbadc93a86d8a",
+    "3c3b22cdb1fa080c",
+    "1ea995730f0c1717",
+    "bcbf2a79fbb2a303",
+    "d86634b41fc432da",
+    "34f0d7235f4706d5",
+    "cc05491e69059912",
+    "ecf6e38816acb217",
+    "c8a825db9769bfbc",
+    "9f155805da758e85",
+    "0ac4d5975b64ff1b",
+    "668b5c8572d2dcac",
+    "127bb56ad21e7443",
+    "9f58b04fd9a86e6d",
+    "a4465dd2bad8dc42",
+    "c053511f60a6cda5",
+    "d8dfddf9ab4b2d1c",
+    "65c57a8ac7ee75cf",
+    "3cb883329c6cd002",
+    "9ef189249a8ab760",
+    "ef7b82b6a58f7de2",
+    "35194fe18ff2d59c",
+    "07e74332958f3bb1",
+    "0c598a83dcbd0dbb",
+    "f345893f0bf067b9",
+    "54cf108f60ded618",
+    "91ba74ca875a6162",
+    "f375705fe39ffadd",
+    "b38afb0a6ef554ed",
+    "f84a0fd7f009ee27",
+    "2b874aa5939a1b0b",
+    "6b62d227e7dc90d1",
+    "6137e0027579acfa",
+    "0a41fb16650a33b2",
+    "353dffe4006c07ad",
+    "d1286d1d35ebda8b",
+    "7abd368689b2b2f7",
+    "43771fe335d6d550",
+    "4be5957b1876a659",
+    "7fd5364d87d348c1",
+    "c12e94cbe230ddff",
+    "1d3b8fa17568eade",
+    "f2ccb8a5fd433bb8",
+    "79c6ca0e5fb0dae1",
+    "4bad0caa2b8c2130",
+    "d3c2b812d7592eeb",
+    "3b2da4cd3c53c9e0",
+    "75b3028e4c449ddc",
+    "3677bdc0f3522fb3",
+    "c80e6300cf92d8fa",
+    "3448521b0a54329b",
+    "497fb0ad43cd7207",
+    "e6cb9baca11c7896",
+    "2ab7a6f6fff289c2",
+    "864f1d4f84ea4c4b",
+    "3079d507a75944ce",
+    "bb3fcf48115bd19b",
+    "1987f05e0c87e094",
+    "cef005ce0422d0cc",
+    "7b6cd9055e46b355",
+    "0f589ef68baaded5",
+    "a6583d7e2930ecf4",
+    "da39fde4acafa431",
+    "2a81875717c7c476",
+    "c5838f66278bb76b",
+    "77ae1d60f3e88d59",
+    "1880ce0b08b4de0c",
+    "dce0f76144b7374d",
+    "73c7be75258c2e3c",
+    "c70fb0fafec2401c",
+    "62a1de5597c48276",
+    "9fd10eb3de10394d",
+    "2c70b0910e9fa300",
+    "0655be0b51002389",
+    "7085fc3881ea81cd",
+    "936d0c0a1b4190fe",
+    "647037d5f58cff5e",
+    "cb5dc0c4aea979db",
+    "66c023afec41fcb8",
+    "8f8299f80a09ebf5",
+    "6dc50288f051ab57",
+    "f6c0a47644dc9c3c",
+    "260df6850f18d72b",
+    "b12ee455d6b46fdf",
+    "71cc1d8f0a652f75",
+    "3e9f4b0dcfc0e983",
+    "edde014ee6af18f8",
+    "3fba2f05df8f8785",
+    "68353817ad956914",
+    "da4f557dcc53bdc9",
+    "77d3467804689056",
+    "36899f60c2b96cf4",
+    "4b4ef8e65491afc2",
+    "6d77306cb5453157",
+    "3b5c06d86097cfc2",
+    "203b7d343af907cc",
+    "4b50ab76d3ae5d6f",
+    "6ea94a4d7af9462e",
+    "ddf7185f37c4f990",
+    "89f5f4097a3a06ee",
+    "24094bb144fa8b08",
+    "7b387dac01fa06e6",
+    "841f03a098a6c8f6",
+    "ee3730639b99f627",
+    "11bb35d6926957cb",
+    "fc607a93ec2eafe3",
+    "9a2b151473b3b7e9",
+    "3acbd0ab6b8bb876",
+    "1e013b91a11ae060",
+    "a910e18680f2de05",
+    "9fbb150b8066d4b7",
+    "3878e6045c85cb41",
+    "99768133fb1045d5",
+    "eed03f371aebe70c",
+    "9e92dc68bb4583b7",
+    "1bd171e69562c22a",
+    "5a1a6b38044223f1",
+    "ad51210b2ebea941",
+    "0053a0474a702cc8",
+    "d1b3eab6ea146d2f",
+    "27115ba6dabe831a",
+    "e91fe4819ac4aa60",
+    "9345478660f9ccf6",
+    "b85ade044297e1d9",
+    "453c953965d0db50",
+    "9636436372b60a0f",
+    "71287bf6ed8e2f78",
+    "a8b53b8864a7ff6a",
+    "9be2457c428bf83d",
+    "16dfd42c3705821a",
+    "28c26f5a8e23189f",
+    "66598eacee1a7b6b",
+    "181d449c66085962",
+    "858caa1034fb2c47",
+    "28df4e79b834dde2",
+    "53929af3fa302e78",
+    "d0571018ef9ef4c8",
+    "f176d833b3d74325",
+    "3f6dec6be3566f4b",
+    "0013534056f2632e",
+    "2ae42ccbb6bf22e1",
+    "0cb266456842a1ea",
+    "885e7385014f4ebd",
+    "fdf99fa2a675aa25",
+    "bbb37d615780cc7e",
+    "d924633cce26767c",
+    "0d270838daac7a00",
+    "29b0e4341fca8f7c",
+    "f615ddf54d9fde47",
+    "278fa13c3ab401ae",
+    "6a997a3ce6f9e95a",
+    "e9a5415d2abcfbd9",
+    "997a7c83cbc4701d",
+    "05787b86bd5d0f1e",
+    "b4f49db908baec1c",
+    "5d77d007b649498c",
+    "ae2870bf1e7b11c1",
+    "01c85d077aeb5d31",
+    "858e6e8b2bd22367",
+    "68ed470a15f8676d",
+    "e002f13b135bc299",
+    "6017293beaa2ed30",
+    "af1ab783114c0cb5",
+    "02283e18dfbd129b",
+    "f46c35ee690aa462",
+    "b7f16b3c8c6d3bb3",
+    "491a142de3a4a502",
+    "19d95655e1c0a4cf",
+    "fe8155255a6667ee",
+    "a70fae5b8ff1ae9f",
+    "974037d05efa22c5",
+    "5b027254e7d4eded",
+    "98b560881ae65be6",
+    "1901502d68e52cac",
+    "2ace6997b7cbf519",
+    "518de3fb84ce1e3c",
+    "005bbb98c36e0e37",
+    "8775ae3d540be915",
+    "fbb8d2be27da7c57",
+    "474321fa965bb4be",
+    "871e73481b634991",
+    "19c9b6555cdb96d4",
+    "a8b69eb6b88d9eb4",
+    "21b8497493c4487d",
+    "2a15cbc0c48962cb",
+    "00be7cf6eadf1b87",
+    "6748e85a0865f6b1",
+    "23681daf38e24b94",
+    "be5b18faf948d858",
+    "67567fef4ad79e15",
+    "964bbea32d59ad96",
+    "a819b17b284e9a41",
+    "139c797bee8ae487",
+    "d173b70b72c61276",
+    "0702cefd446c5272",
+    "b16dbbf40e677640",
+    "891bd270f477d45e",
+    "120c3a86ae55723a",
+    "7f19d4199afcaf4f",
+    "f079d6c510bedb08",
+    "5d4b2d9938f52bc8",
+    "f3371f1cc462cc81",
+    "1ef58a2491294f7f",
+    "4ef9e56c97e8735d",
+    "ea4b706917b7c1b5",
+    "d271141df6de81da",
+    "ad0c26fe8d104b7f",
+    "dc42116db4eea4e7",
+    "9423cd2c9542f6b4",
+    "8a4d2ace7d84a7eb",
+    "982c638851e07513",
+    "134637e7076702bd",
+    "0dbbdbd9732cd319",
+    "2f8c021d69203c86",
+    "9a672a1eaa6d845d",
+    "f0f4044d9f26b7a1",
+    "14b2990f51a7f1fa",
+    "8c490323c2274c4e",
+    "3964f9c861075a89",
+    "df59a89325818772",
+    "c1a0ce557ed07462",
+    "26f89d56f7678b27",
+    "075b45a9ffbc8afd",
+    "17dff00717f7e617",
+    "ad4494c66214bb3b",
+    "0d7890bbed104e12",
+    "d7911bfb59eafd0b",
+    "a750b50ca6ad2d41",
+    "1a0c4ad57e5bfd8d",
+    "1ca072685980154d",
+    "b95c89dd333dff11",
+    "96843f77bb146bd5",
+    "c045377a042664c0",
+    "20d09e9d7e98f8ee",
+    "e295224f35a7d623",
+    "1107869ac8d270b8",
+    "c10de71a4cc7ec22",
+    "f64e1c90c38382b6",
+    "cdd556cf38adadae",
+    "be073a34c5d2974b",
+    "fdf0f088df918200",
+    "645f801bb33ee0d5",
+    "1f9e1f1749a172b7",
+    "9926dc8048baa400",
+    "959ded129d647bcb",
+    "46ba6cf5e66498a9",
+    "8e04ab7969f73cba",
+    "83b1a18fec259e7e",
+    "dc9a3ae15674826c",
+    "fd43eb5cdaea9bc8",
+    "ab2b6013a8360481",
+    "a60f46b25c3400dd",
+    "e0c5af1fd5ede06d",
+    "e27919b0fd2a90e4",
+    "58e4ea9a1560a769",
+    "f084fab3f1bb6fd0",
+    "f9294e2abc7249e0",
+    "b9e6d9feca82a967",
+    "575f0c1a3ee3343c",
+    "1909358c508f3aa8",
+    "d97a0c34a4e68e09",
+    "6752219f0aa7bd88",
+    "a95e10a4e851e5b8",
+    "4675253bd28a092c",
+    "c01683d703fbb8c2",
+    "29074921e59f19f3",
+    "9c72e507eca5eeab",
+    "35ae2e57d8d336ca",
+    "2989d779a749f0d7",
+    "5b83fbb83b47d4d0",
+    "4a06cb5bc7685cd3",
+    "92d2448177d7af84",
+    "e7c4b158629f1c07",
+    "0d630b1f87756741",
+    "45e5834f8cf87eda",
+    "a0801566fdad5769",
+    "0267d0aa83cd34ab",
+    "da5e5fbd34e535b6",
+    "f6b63d273caeb74e",
+    "da40c9e999b42c3e",
+    "1c23698a612ac654",
+    "05ae9969f5897bb2",
+    "a569b6d3bc6eb5a7",
+    "590195562669bb1c",
+    "31468298ab41abfe",
+    "1326304c4dc5a73a",
+    "998795c430474def",
+    "8d3e636d9aa9465d",
+    "d97b467048f4a339",
+    "57c0d9617ccea9bf",
+    "ffa56d79632b8af7",
+    "1548e49ec1dadb77",
+    "3182838be7629a05",
+    "68ed17e8d2d92386",
+    "ee7ab941ac352a0b",
+    "5e7bed71fecc3d9d",
+    "3add2d2dafd8dfb2",
+    "ea7e6740c808ef03",
+    "39c7315fd9d11518",
+    "2d14c0e104dbf08e",
+    "fe7671478774a0b4",
+    "f4530ae6692262a4",
+    "4ae96e36f3c99602",
+    "6a2d732c30ce50e2",
+    "10a528ecf81c00d5",
+    "8e8907ee0b57bea9",
+    "f1bdbed01e0ee9ee",
+    "7411c7202d753e31",
+    "281106710e2f93cd",
+    "d120d7d058932910",
+    "31bf2f01604c7c87",
+    "fe3f2cea9ee79a0f",
+    "56a4aad48dc65cae",
+    "4c223582993e566a",
+    "b77a92b632c2f631",
+    "19442b4c499e06c0",
+    "b0afcab5f4ac1b86",
+    "2c2657ddc1d44b7f",
+    "0157fcd233e331f3",
+    "f70b2337b8831815",
+    "3bf6b9fc39354014",
+    "ffc4456d4761a1f5",
+    "7038b7ae450d8c41",
+    "e6dc0f1deb957188",
+    "47568a926f5589d3",
+    "7712ca1bfa5573d1",
+    "566b8483ae9e5208",
+    "2c70b1f9f6873cea",
+    "5f7e7a4097390c52",
+    "3d2425cd4991cbbe",
+    "9805a6382a73938d",
+    "6f640d39fe3f47e6",
+    "fc30f5ea67daee0f",
+    "fec3c72ac3cf139a",
+    "3d5aa2acd7b88689",
+    "768223019e911c0c",
+    "36aaa650bf57b934",
+    "5c80fae7110cc87d",
+    "1b783984d32f28ba",
+    "b5342973b5b627ef",
+    "ba66dab26bdfbafd",
+    "b2c4bba68c52796a",
+    "f5282237ef7dd8e4",
+    "953893e58451b3ae",
+    "5da3705f68c27ab5",
+    "fa6fb4ec354359a0",
+    "051e487012e2f3e8",
+    "dd86674f7091718f",
+    "9e8a56616274f0df",
+    "c4ef26c877e5b257",
+    "546e007306851b46",
+    "6f6371df425ab8b3",
+    "5da9cf0d4539ecc7",
+    "cafb2070c8c24bed",
+    "b05c718ab7ba1e3a",
+    "7d0cb3c17fca3666",
+    "4859521856b636db",
+    "1f648a56c57bd5c7",
+    "e53a7401ee772a5e",
+    "67f7b677ba458d0a",
+    "1bedd7d16694df49",
+    "a6066beb4a991f4f",
+    "04ab0ada3c7dc658",
+    "9cf6bfbf23aa8dec",
+    "bffdf411f7e9a049",
+    "5120fac23761ac59",
+    "52115a23d0bf01a0",
+    "441b21b35e8dd053",
+    "de703b649e2a692d",
+    "3f99e10c7f53ca92",
+    "d5c85ffd90c79c69",
+    "e5c9dac15b294b13",
+    "9a85bdcead87f9f7",
+    "261b8f2da6a0e9fa",
+    "f494a1fcdafc14db",
+    "3b0d527cef3883ea",
+    "e3797acaa9d6d2a3",
+    "e2662876393759e8",
+    "5568ced8cbe40af2"
+  ],
+  "rounds": 4,
+  "lastHeartbeat": "2026-12-23T16:08:01.273Z",
+  "closed": "2026-12-23T16:16:59.945Z"
+}

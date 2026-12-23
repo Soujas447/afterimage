@@ -1,0 +1,25 @@
+{
+  "passed": false,
+  "heldOut": 320,
+  "failures": [
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-0\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-1\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-1\"},{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-1\"},{\"type\":\"reorder\",\"eventId\":\"evt-product-2\",\"beforeEventId\":\"evt-product-1\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-0\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-1\",\"afterEventId\":\"evt-product-1\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-1\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-1\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-2\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"duplicate\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-0\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-1\",\"afterEventId\":\"evt-product-1\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-1\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-1\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"duplicate\",\"eventId\":\"evt-product-2\",\"afterEventId\":\"evt-product-2\"}],null] still breaks final:product:deleted",
+    "held-out history product [[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"},{\"type\":\"crash-before-ack\",\"eventId\":\"evt-product-2\"}],null] still breaks final:product:deleted"
+  ]
+}

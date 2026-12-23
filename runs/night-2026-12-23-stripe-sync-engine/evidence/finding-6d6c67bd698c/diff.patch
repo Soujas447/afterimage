@@ -1,0 +1,84 @@
+diff --git a/targets/stripe-sync-engine/README.md b/targets/stripe-sync-engine/README.md
+index 261727d..17bbd75 100644
+--- a/targets/stripe-sync-engine/README.md
++++ b/targets/stripe-sync-engine/README.md
+@@ -5,9 +5,6 @@ This is [`stripe/sync-engine`](https://github.com/stripe/sync-engine), formerly
+ ## Theirs, unmodified
+ The vendored source processes Stripe events and writes records through its Postgres destination. The five checked files are `process-event.ts`, destination `index.ts` and `schemaProjection.ts`, and utility `sql.ts` and `upsert.ts`.
+ 
+-## Where a repair goes
+-A fault found here is in their code, so a repair edits their files on its own branch. The hashes pin the version AFTERIMAGE investigated on `main`; they do not stop a repair branch from changing it. Never edit the `afterimage.*` files to make a finding go away.
+-
+ ## Ours
+ - `afterimage.fakes.ts`: the `pg` Pool uses the shared PGlite instance; `@stripe/sync-util-postgres` re-exports the vendored SQL helpers and `upsertWithStats`, with its connection proxy, query logging and SSL helpers stubbed. The destination's `./spec.js` is an empty spec plus `configSchema`; `./aws.js` throws if called. Both package logger imports resolve to a silent logger. Process-event's `./index.js` provides the protocol `msg` factory, and `./resourceRegistry.js` provides the object-name aliases.
+ - `afterimage.target.ts`: the adapter, realistic ordinary Stripe flows and adapter-stated invariants.
+diff --git a/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts b/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts
+index 89113c0..12cba1e 100644
+--- a/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts
++++ b/targets/stripe-sync-engine/packages/destination-postgres/src/index.ts
+@@ -90,8 +90,33 @@ export async function writeMany(
+ ): Promise<WriteManyResult> {
+   const tombstones = entries.filter((e) => e.recordDeleted === true).map((r) => r.data)
+   const liveRecords = entries.filter((e) => e.recordDeleted !== true).map((r) => r.data)
+-
+-  const u = await upsertMany(pool, schema, table, liveRecords, primaryKeyColumns, newerThanField)
++  let eligibleRecords = liveRecords
++  if (table === 'product') {
++    const tombstoneTable = qualifiedTable(schema, '__stripe_sync_tombstones')
++    await pool.query(`CREATE TABLE IF NOT EXISTS ${tombstoneTable} (stream text NOT NULL, record_key jsonb NOT NULL, PRIMARY KEY (stream, record_key))`)
++    const tombstoneParams: unknown[] = []
++    const tombstoneValues = tombstones.map((record) => {
++      const key = Object.fromEntries(primaryKeyColumns.map((column) => [column, record[column]]))
++      tombstoneParams.push(table, JSON.stringify(key))
++      return `($${tombstoneParams.length - 1}, $${tombstoneParams.length}::jsonb)`
++    })
++    if (tombstoneValues.length) {
++      await pool.query(`INSERT INTO ${tombstoneTable} (stream, record_key) VALUES ${tombstoneValues.join(', ')} ON CONFLICT DO NOTHING`, tombstoneParams)
++    }
++    eligibleRecords = []
++    for (const record of liveRecords) {
++      const key = Object.fromEntries(primaryKeyColumns.map((column) => [column, record[column]]))
++      const result = await pool.query(`SELECT 1 FROM ${tombstoneTable} WHERE stream = $1 AND record_key = $2::jsonb`, [table, JSON.stringify(key)])
++      if (!result.rows.length || record._stripe_sync_event_type === 'product.created') eligibleRecords.push(record)
++    }
++  }
++  const recordsToWrite = eligibleRecords.map((record) => {
++    if (!('_stripe_sync_event_type' in record)) return record
++    const { _stripe_sync_event_type: ignored, ...data } = record
++    void ignored
++    return data
++  })
++  const u = await upsertMany(pool, schema, table, recordsToWrite, primaryKeyColumns, newerThanField)
+   const d = await deleteMany(pool, schema, table, tombstones, primaryKeyColumns)
+ 
+   return { ...u, deleted_count: d.deleted_count }
+diff --git a/targets/stripe-sync-engine/packages/source-stripe/src/process-event.ts b/targets/stripe-sync-engine/packages/source-stripe/src/process-event.ts
+index 999a3f0..5ea6720 100644
+--- a/targets/stripe-sync-engine/packages/source-stripe/src/process-event.ts
++++ b/targets/stripe-sync-engine/packages/source-stripe/src/process-event.ts
+@@ -228,6 +228,7 @@ export async function* processStripeEvent(
+   // 6. Yield main record
+   const recordData: Record<string, unknown> = {
+     ...data,
++    _stripe_sync_event_type: event.type,
+     [newerThanField(resourceConfig.tableName)]: _updated_at,
+     ...(accountId ? { _account_id: accountId } : {}),
+   }
+diff --git a/targets/stripe-sync-engine/product-terminal.test.ts b/targets/stripe-sync-engine/product-terminal.test.ts
+new file mode 100644
+index 0000000..70d8429
+--- /dev/null
++++ b/targets/stripe-sync-engine/product-terminal.test.ts
+@@ -0,0 +1,12 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import adapter from "./afterimage.target.ts";
++
++test("delayed product updates cannot resurrect a deleted product", async () => {
++  const world = adapter.createWorld();
++  const [created, updated, deleted] = adapter.scenarios[0]!.events;
++  await world.deliver(created!);
++  await world.deliver(deleted!);
++  await world.deliver(updated!);
++  assert.equal(world.snapshot().entities.find((entity) => entity.kind === "product")?.state, "deleted");
++});

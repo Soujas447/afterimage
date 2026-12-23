@@ -1,0 +1,323 @@
+{
+  "reviews": [
+    {
+      "commit": "217e87efeea2bee4c5f496447866452b3dc4447a",
+      "at": "2026-12-23T15:29:07.923Z",
+      "status": "failed",
+      "summary": "the lab confirmed 1 of the critic's 8 histories against the repair\n- scenario price: [{\"type\":\"duplicate\",\"eventId\":\"evt-price-3\",\"afterEventId\":\"evt-price-1\"},{\"type\":\"delay\",\"eventId\":\"evt-price-1\",\"afterEventId\":\"evt-price-3\"}]\n  the critic said: Tests whether duplicate delivery of deletion remains terminal when a later creation is delayed until after the duplicate.\n  the lab found: this history newly diverges from every valid ordering\nFix the cause, not these histories.",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_393ed6367c70aeeb",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\"scenarioId\":\"price\",\"reason\":\"Tests the assumption that deletion is recorded before a delayed creation: after price creation and deletion, replaying the creation must not restore the price.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-1\",\"afterEventId\":\"evt-price-3\"}]},\n  {\"scenarioId\":\"price\",\"reason\":\"Tests whether recording a tombstone is durable before the delete event is acknowledged: a crash after the delete effect may leave the deletion unremembered on replay.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"evt-price-3\",\"effectIndex\":1}]},\n  {\"scenarioId\":\"price\",\"reason\":\"Tests whether duplicate delivery of deletion remains terminal when a later creation is delayed until after the duplicate.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-price-3\",\"afterEventId\":\"evt-price-1\"},{\"type\":\"delay\",\"eventId\":\"evt-price-1\",\"afterEventId\":\"evt-price-3\"}]},\n  {\"scenarioId\":\"price\",\"reason\":\"Tests whether replaying an update after deletion can affect tombstone protection before the delayed creation arrives.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-price-1\",\"afterEventId\":\"evt-price-3\"},{\"type\":\"duplicate\",\"eventId\":\"evt-price-2\",\"afterEventId\":\"evt-price-3\"}]},\n  {\"scenarioId\":\"price\",\"reason\":\"Tests the assumption that a price's delete event is processed before any later creation even when the update is delivered after the deletion.\",\"perturbations\":[{\"type\":\"reorder\",\"eventId\":\"evt-price-3\",\"beforeEventId\":\"evt-price-2\"},{\"type\":\"delay\",\"eventId\":\"evt-price-1\",\"afterEventId\":\"evt-price-3\"}]},\n  {\"scenarioId\":\"product\",\"reason\":\"Tests whether terminal product deletion is protected too, rather than the repair's price-only upsert tombstone check allowing a delayed product creation to restore it.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}]},\n  {\"scenarioId\":\"product\",\"reason\":\"Tests whether product deletion remains terminal when the deleted event is duplicated before a delayed product creation.\",\"perturbations\":[{\"type\":\"duplicate\",\"eventId\":\"evt-product-2\",\"afterEventId\":\"evt-product-0\"},{\"type\":\"delay\",\"eventId\":\"evt-product-0\",\"afterEventId\":\"evt-product-2\"}]},\n  {\"scenarioId\":\"subscription\",\"reason\":\"Tests whether subscription cancellation is protected by a tombstone check, which the repair adds only for prices, when creation is delayed until after cancellation.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-subscription-2\",\"afterEventId\":\"evt-subscription-4\"}]},\n  {\"scenarioId\":\"subscription\",\"reason\":\"Tests whether cancellation remains terminal if a delayed subscription update is processed after deletion and then creation is replayed.\",\"perturbations\":[{\"type\":\"delay\",\"eventId\":\"evt-subscription-3\",\"afterEventId\":\"evt-subscription-4\"},{\"type\":\"duplicate\",\"eventId\":\"evt-subscription-2\",\"afterEventId\":\"evt-subscription-4\"}]},\n  {\"scenarioId\":\"price\",\"reason\":\"Tests the assumption that a tombstone insert completes before the hard delete: if execution stops after the tombstone effect, replaying deletion and then creation must still leave the price deleted.\",\"perturbations\":[{\"type\":\"crash-after-effect\",\"eventId\":\"evt-price-3\",\"effectIndex\":1},{\"type\":\"delay\",\"eventId\":\"evt-price-1\",\"afterEventId\":\"evt-price-3\"}]}\n]",
+        "usage": {
+          "inputTokens": 44408,
+          "outputTokens": 980,
+          "estimatedUsdMicros": 1718,
+          "subscriptionCoveredUsdMicros": 1718
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "price",
+          "reason": "Tests the assumption that deletion is recorded before a delayed creation: after price creation and deletion, replaying the creation must not restore the price.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether recording a tombstone is durable before the delete event is acknowledged: a crash after the delete effect may leave the deletion unremembered on replay.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-price-3",
+              "effectIndex": 1
+            }
+          ],
+          "ran": false,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether duplicate delivery of deletion remains terminal when a later creation is delayed until after the duplicate.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-3",
+              "afterEventId": "evt-price-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": [
+            "this history newly diverges from every valid ordering"
+          ]
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether replaying an update after deletion can affect tombstone protection before the delayed creation arrives.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-2",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests the assumption that a price's delete event is processed before any later creation even when the update is delivered after the deletion.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-3",
+              "beforeEventId": "evt-price-2"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product",
+          "reason": "Tests whether terminal product deletion is protected too, rather than the repair's price-only upsert tombstone check allowing a delayed product creation to restore it.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-product-0",
+              "afterEventId": "evt-product-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "product",
+          "reason": "Tests whether product deletion remains terminal when the deleted event is duplicated before a delayed product creation.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-product-2",
+              "afterEventId": "evt-product-0"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-product-0",
+              "afterEventId": "evt-product-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription",
+          "reason": "Tests whether subscription cancellation is protected by a tombstone check, which the repair adds only for prices, when creation is delayed until after cancellation.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-2",
+              "afterEventId": "evt-subscription-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "subscription",
+          "reason": "Tests whether cancellation remains terminal if a delayed subscription update is processed after deletion and then creation is replayed.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-subscription-3",
+              "afterEventId": "evt-subscription-4"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-subscription-2",
+              "afterEventId": "evt-subscription-4"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests the assumption that a tombstone insert completes before the hard delete: if execution stops after the tombstone effect, replaying deletion and then creation must still leave the price deleted.",
+          "perturbations": [
+            {
+              "type": "crash-after-effect",
+              "eventId": "evt-price-3",
+              "effectIndex": 1
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": false,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    },
+    {
+      "commit": "d5a04e596341ec52cfad261e623196eaccd09f9b",
+      "at": "2026-12-23T15:33:38.623Z",
+      "status": "passed",
+      "summary": "6 histories proposed by the critic held",
+      "answer": {
+        "status": "completed",
+        "sessionId": "sess_136db9ad3bfa488b",
+        "outcome": "completed",
+        "exitClassification": "success",
+        "finalText": "[\n  {\n    \"scenarioId\": \"price\",\n    \"reason\": \"Tests whether a repeated deletion leaves a durable tombstone before a delayed creation is delivered.\",\n    \"perturbations\": [\n      {\"type\": \"duplicate\", \"eventId\": \"evt-price-3\", \"afterEventId\": \"evt-price-3\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-price-1\", \"afterEventId\": \"evt-price-3\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price\",\n    \"reason\": \"Tests whether a deletion delivered before both live price events remains terminal when those events arrive later.\",\n    \"perturbations\": [\n      {\"type\": \"reorder\", \"eventId\": \"evt-price-3\", \"beforeEventId\": \"evt-price-1\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-price-2\", \"afterEventId\": \"evt-price-3\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price\",\n    \"reason\": \"Tests whether the tombstone blocks a delayed creation even when the deletion is redelivered after its handler saved state.\",\n    \"perturbations\": [\n      {\"type\": \"crash-before-ack\", \"eventId\": \"evt-price-3\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-price-1\", \"afterEventId\": \"evt-price-3\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price\",\n    \"reason\": \"Tests whether a duplicate creation delivered after deletion can bypass the repair's tombstone check.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-1\", \"afterEventId\": \"evt-price-3\"},\n      {\"type\": \"duplicate\", \"eventId\": \"evt-price-1\", \"afterEventId\": \"evt-price-3\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price\",\n    \"reason\": \"Tests whether a delayed update and creation both remain blocked after the deletion has been recorded.\",\n    \"perturbations\": [\n      {\"type\": \"reorder\", \"eventId\": \"evt-price-3\", \"beforeEventId\": \"evt-price-1\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-price-2\", \"afterEventId\": \"evt-price-3\"},\n      {\"type\": \"delay\", \"eventId\": \"evt-price-1\", \"afterEventId\": \"evt-price-2\"}\n    ]\n  },\n  {\n    \"scenarioId\": \"price\",\n    \"reason\": \"Tests whether redelivery of a creation after a completed deletion can recreate the row despite the persisted tombstone.\",\n    \"perturbations\": [\n      {\"type\": \"delay\", \"eventId\": \"evt-price-1\", \"afterEventId\": \"evt-price-3\"},\n      {\"type\": \"crash-before-ack\", \"eventId\": \"evt-price-1\"}\n    ]\n  }\n]",
+        "usage": {
+          "inputTokens": 99916,
+          "outputTokens": 1706,
+          "estimatedUsdMicros": 2885,
+          "subscriptionCoveredUsdMicros": 2885
+        },
+        "exitCode": 0
+      },
+      "outcomes": [
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether a repeated deletion leaves a durable tombstone before a delayed creation is delivered.",
+          "perturbations": [
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-3",
+              "afterEventId": "evt-price-3"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether a deletion delivered before both live price events remains terminal when those events arrive later.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-3",
+              "beforeEventId": "evt-price-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-2",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether the tombstone blocks a delayed creation even when the deletion is redelivered after its handler saved state.",
+          "perturbations": [
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-price-3"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether a duplicate creation delivered after deletion can bypass the repair's tombstone check.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            },
+            {
+              "type": "duplicate",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether a delayed update and creation both remain blocked after the deletion has been recorded.",
+          "perturbations": [
+            {
+              "type": "reorder",
+              "eventId": "evt-price-3",
+              "beforeEventId": "evt-price-1"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-2",
+              "afterEventId": "evt-price-3"
+            },
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-2"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        },
+        {
+          "scenarioId": "price",
+          "reason": "Tests whether redelivery of a creation after a completed deletion can recreate the row despite the persisted tombstone.",
+          "perturbations": [
+            {
+              "type": "delay",
+              "eventId": "evt-price-1",
+              "afterEventId": "evt-price-3"
+            },
+            {
+              "type": "crash-before-ack",
+              "eventId": "evt-price-1"
+            }
+          ],
+          "ran": true,
+          "problems": []
+        }
+      ],
+      "rejected": 0
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "id": "finding-6d6c67bd698c",
+  "verdict": "confirmed",
+  "title": "Once a product is deleted it never comes back in the database. Broken on product while handling product.updated.",
+  "invariantId": "final:product:deleted",
+  "minimal": {
+    "id": "exp-c90829ea21d8",
+    "scenarioId": "product",
+    "hypothesis": "If product.updated is delayed until after product.deleted, an invariant may break or the final state may match no valid ordering.",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-product-1",
+        "afterEventId": "evt-product-2"
+      }
+    ],
+    "expected": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "deleted",
+          "fields": {}
+        }
+      ],
+      "effects": []
+    },
+    "actual": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "id": "prod_1",
+            "name": "Team renamed",
+            "active": true,
+            "object": "product",
+            "updated": 1,
+            "_account_id": "acct_1",
+            "_updated_at": 1
+          }
+        }
+      ],
+      "effects": []
+    },
+    "violations": [
+      {
+        "invariantId": "final:product:deleted",
+        "deliverySeq": 2,
+        "explanation": "product prod_1 left terminal state deleted for active on event evt-product-1"
+      }
+    ],
+    "diverged": true,
+    "reproductions": {
+      "attempted": 3,
+      "matched": 3
+    },
+    "outcomeHash": "627abc30501c6925ffd97ec628fe596809cd64d0818f186facf44271d7c2b8fb"
+  },
+  "history": {
+    "scenarioId": "product",
+    "perturbations": [
+      {
+        "type": "delay",
+        "eventId": "evt-product-1",
+        "afterEventId": "evt-product-2"
+      }
+    ],
+    "deliveries": [
+      {
+        "seq": 0,
+        "event": {
+          "id": "evt-product-0",
+          "type": "product.created",
+          "source": "stripe",
+          "correlationId": "product",
+          "causationIds": [],
+          "occurredAt": 0,
+          "payload": {
+            "id": "prod_1",
+            "object": "product",
+            "active": true,
+            "name": "Team",
+            "updated": 0
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": null,
+            "to": "active",
+            "eventId": "evt-product-0",
+            "seq": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 1,
+        "event": {
+          "id": "evt-product-2",
+          "type": "product.deleted",
+          "source": "stripe",
+          "correlationId": "product",
+          "causationIds": [
+            "evt-product-1"
+          ],
+          "occurredAt": 2000,
+          "payload": {
+            "id": "prod_1",
+            "object": "product",
+            "active": false,
+            "name": "Team renamed",
+            "updated": 2,
+            "deleted": true
+          }
+        },
+        "attempt": 1,
+        "cause": "nominal",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": "active",
+            "to": "deleted",
+            "eventId": "evt-product-2",
+            "seq": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "seq": 2,
+        "event": {
+          "id": "evt-product-1",
+          "type": "product.updated",
+          "source": "stripe",
+          "correlationId": "product",
+          "causationIds": [
+            "evt-product-0"
+          ],
+          "occurredAt": 1000,
+          "payload": {
+            "id": "prod_1",
+            "object": "product",
+            "active": true,
+            "name": "Team renamed",
+            "updated": 1
+          }
+        },
+        "attempt": 1,
+        "cause": "delay",
+        "acknowledged": true,
+        "emitted": [],
+        "transitions": [
+          {
+            "entityKind": "product",
+            "entityId": "prod_1",
+            "from": "deleted",
+            "to": "active",
+            "eventId": "evt-product-1",
+            "seq": 2
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "final": {
+      "entities": [
+        {
+          "kind": "product",
+          "id": "prod_1",
+          "state": "active",
+          "fields": {
+            "id": "prod_1",
+            "name": "Team renamed",
+            "active": true,
+            "object": "product",
+            "updated": 1,
+            "_account_id": "acct_1",
+            "_updated_at": 1
+          }
+        }
+      ],
+      "effects": []
+    }
+  },
+  "related": [
+    "exp-ee9df67349c0",
+    "exp-0900e702f0d1",
+    "exp-576443ad2111",
+    "exp-31c0f2ae280d",
+    "exp-74119777f02b",
+    "exp-bba66c0330a9",
+    "exp-603064a6e541",
+    "exp-b04168444063",
+    "exp-c556383ce94c",
+    "exp-b0be50a3c577",
+    "exp-c51736908c8b",
+    "exp-9485fa8378d6",
+    "exp-6240718f7c68",
+    "exp-e0f6b04ab559",
+    "exp-c4811b1d9b39",
+    "exp-48a238462505",
+    "exp-e3897dd29a4e",
+    "exp-491b671c428a",
+    "exp-42b8db90d107"
+  ],
+  "refs": []
+}

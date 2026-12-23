@@ -18,13 +18,14 @@ Built for WeMakeDevs Night Shift, 20–23 December 2026.
 ## Results, from the published runs
 Every number below is counted from a run folder in [`runs/`](runs) and can be checked against GitHub and SonarQube Cloud. [`runs/README.md`](runs/README.md) says which run shows what.
 
-| Run (six hours each, 22 Dec, 16:38–22:38 UTC) | Confirmed bugs | Repairs verified | Held-out histories the repairs survived | Critic's attack histories | Pull-the-plug |
+| Run (six hours, 22 Dec, unless marked) | Confirmed bugs | Repairs verified | Held-out histories the repairs survived | Critic's attack histories | Pull-the-plug |
 |---|---|---|---|---|---|
 | [Marketplace](runs/night-2026-12-22-evening-marketplace) (our sample, 12 seeded faults) | 12 | 12 of 12, plus all 12 together on one branch ([PR #97](https://github.com/Soujas447/afterimage/pull/97)) | 9,960 | 83 run, 0 broke a repair | killed in minute 1, resumed from checkpoint 2 |
 | [Vercel's Stripe webhook](runs/night-2026-12-22-evening-stripe) (real code, nothing planted) | 4, from 2 causes | 2 verified; the other 2 were fixed by those repairs | 640 | 16 run, 0 broke a repair | — |
+| [Stripe's own sync engine](runs/night-2026-12-23-stripe-sync-engine) (real production code, real Postgres, 1¼ hours, 23 Dec) | 4, from 2 causes, matching Stripe's open issue #364 | 1 verified (prices, [PR #103](https://github.com/Soujas447/afterimage/pull/103)) and 1 fixed by it; both product repairs were turned down, one by the gate and one by the replay | 320 | 6 run, 0 broke the repair | — |
 | [Vercel's Stripe webhook, again](runs/night-2026-12-23-merge-stripe) (one hour, 23 Dec, with the merger and Omega memory) | 4, from 2 causes | 2 verified, then both together on one branch after a Tirion merger resolved their conflict ([PR #100](https://github.com/Soujas447/afterimage/pull/100)) | 640, then 1,280 on the combined branch | 13 run, 0 broke a repair | — |
 
-"Verified" means all of these passed for the same commit: the target's tests plus a new regression test, Tirion's secret scan, the SonarQube Cloud quality gate on a real pull request, a replay of histories the repairer never saw, and a second Tirion session trying to break the fix. All 19 pull requests from those runs (#82–#100) have a passing SonarQube gate. Nothing was merged: a person decides.
+"Verified" means all of these passed for the same commit: the target's tests plus a new regression test, Tirion's secret scan, the SonarQube Cloud quality gate on a real pull request, a replay of histories the repairer never saw, and a second Tirion session trying to break the fix. All 19 pull requests from the six-hour and merger runs (#82–#100) have a passing SonarQube gate. Nothing was merged by the crew: a person decides, and the project owner closed every repair pull request up to #100 unmerged, with the reason on each.
 
 Earlier runs are kept as they happened, including the ones on 22 December where SonarQube Cloud's pull request analysis was down all day ("Automatic Analysis Degraded" on status.sonarqube.com): every repair there passed tests, replay and the critic, and none is marked verified, because the gate never answered.
 
@@ -37,6 +38,11 @@ In plain words: you delete a price in Stripe. Stripe sends `price.deleted`, and 
 
 ![The minimal history on Vercel's webhook: a late price.created processed after price.deleted brings the price back](docs/img/stripe-history.png)
 
+### And in Stripe's own code
+[`targets/stripe-sync-engine`](targets/stripe-sync-engine) is five files of [`stripe/sync-engine`](https://github.com/stripe/sync-engine), Stripe's open-source engine that syncs webhook events into Postgres, copied byte for byte under Apache-2.0. Here the database is not a stand-in: the engine's own SQL runs on real Postgres (PGlite, in process). The engine guards updates with a "newer than" timestamp, and that guard held: subscriptions never came back from `canceled`. Deletes are the gap. A deleted product or price is removed from the table, so a late `created` or `updated` finds nothing to compare with and writes the row back, against the engine's own comment that "once an object is deleted it cannot be undeleted". Stripe's tracker already has this as open issue [#364](https://github.com/stripe/sync-engine/issues/364); we read the open issues before writing the adapter, and the target's README says so.
+
+AFTERIMAGE confirmed 4 findings from that one cause. Tirion's price repair, a table of deleted ids checked before every upsert, passed all five checks ([PR #103](https://github.com/Soujas447/afterimage/pull/103)). It covers prices only, and the two product repairs were turned down: one never got a clean SonarQube result in three attempts, and in the other, the held-out replay found 21, 21 and then 19 broken histories in 320 across three attempts, after Tirion first narrowed the fix to the product table. [`runs/night-2026-12-23-stripe-sync-engine`](runs/night-2026-12-23-stripe-sync-engine) has all of it.
+
 ## False alarms, and how they are kept out
 A tool that cries wolf costs more than it saves, so a finding has to earn a repair:
 
@@ -46,10 +52,10 @@ A tool that cries wolf costs more than it saves, so a finding has to earn a repa
 - **The critic attacks, the lab decides.** A second Tirion session proposes histories meant to break each repair. Only an objection the lab confirms counts.
 
 ## Limits
-- Two of the three targets are our own samples with seeded faults, and they are labelled as such. Only the Stripe target is code we did not write, and there the rule "deleted stays deleted" is ours, not Vercel's.
-- Stripe and the database are in-memory stand-ins. The bugs are found in Vercel's handler logic, not against live Stripe.
+- Two of the four targets are our own samples with seeded faults, and they are labelled as such. The other two are code we did not write: Vercel's webhook and Stripe's sync engine. On both, the rules are ours; on Stripe's engine the delete rule repeats the engine's own comment.
+- Stripe itself is simulated on every target: the events come from ordinary flows the adapters write. On Vercel's webhook the database is an in-memory stand-in too; on Stripe's engine it is real Postgres. Nothing ran against a live Stripe account or anyone's production database.
 - AFTERIMAGE explores event orders, duplicates, delays and crashes between an outside effect and its save. It does not find bugs that need concurrency inside one handler, or real network timing.
-- One SonarQube issue remains open on `main`: a regular expression in Vercel's vendored `utils/helpers.ts`. We keep their code as they wrote it.
+- SonarQube issues remain open on `main` in vendored code we keep as published: a regular expression in Vercel's `utils/helpers.ts`, and three reliability issues in Stripe's destination file (two async generators with no `yield`, one `sort()` without a compare function). Stripe's three make the gate on `main` fail on new code reliability since 23 December; we did not change their code or the gate to hide them.
 - Tirion ran on a ChatGPT plan. If a session hits a usage limit, the repair is recorded as deferred and taken up later, not counted as failed; none of the published six-hour runs hit one.
 
 ## Why generated histories, not recorded traffic
@@ -79,6 +85,8 @@ It does not tell you how often a late event happens on a live Stripe account, or
 Two sample services with seeded ordering faults, both labelled as such: [`targets/storefront`](targets/storefront), and the larger [`targets/marketplace`](targets/marketplace) with ten domains, 32 handlers and twelve faults. Some faults show only when a handler crashes between an outside effect and its save, and one is a race between two handlers.
 
 It also investigates code we did not write: [`targets/stripe-webhooks`](targets/stripe-webhooks) is the Stripe webhook of Vercel's archived [`nextjs-subscription-payments`](https://github.com/vercel/nextjs-subscription-payments), copied unmodified under its MIT license. AFTERIMAGE confirms that a late `product.updated` or `price.updated` brings a deleted product or price back into the database, with every request answered 200. No fault was planted there. The rule "deleted stays deleted" is ours, not the project's, and Stripe and the database are in-memory stand-ins. Vercel's five code files are left out of our type check, because their packages are not installed here; their log output is hidden and their retry waits are skipped while an event is delivered. The target's [README](targets/stripe-webhooks/README.md) has the details.
+
+And it investigates Stripe's own [`stripe/sync-engine`](https://github.com/stripe/sync-engine) in [`targets/stripe-sync-engine`](targets/stripe-sync-engine), on real Postgres. Tirion wrote that adapter under [brief 11](docs/briefs/11-stripe-sync-engine.md); its first attempt was rejected in review, and the brief records why.
 
 ## Run it
 Needs Node.js 22.18 or later, git, and for repairs Tirion signed in to a model provider.
