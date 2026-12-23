@@ -1,0 +1,21 @@
+# The runs, and which to read first
+
+Every folder here is a real run, published as the crew wrote it. Nothing in a run folder was edited. Where files were left out for privacy, the folder's `OMISSIONS.md` (or `REDACTIONS.md` for the first run) says which ones and why. Check any of them with `node src/cli.ts verify-ledger --run runs/<folder>`.
+
+## Start here
+| Folder | Target | Length | What it shows |
+|---|---|---|---|
+| [`night-2026-12-22-evening-marketplace`](night-2026-12-22-evening-marketplace) | our marketplace sample | 6 h | 12 of 12 repairs verified, all 12 together on one branch (PR #97), killed mid-repair and resumed from a checkpoint. 531 records. |
+| [`night-2026-12-22-evening-stripe`](night-2026-12-22-evening-stripe) | Vercel's Stripe webhook | 6 h | 4 findings from 2 causes, both causes repaired. A price repair turned down by the held-out replay and fixed on attempt 2. The two repairs conflicted, so only one reached the combined branch. 171 records. |
+| [`night-2026-12-23-merge-stripe`](night-2026-12-23-merge-stripe) | Vercel's Stripe webhook | 1 h | The same conflict resolved by a Tirion merger session, both repairs on one branch (PR #100), and Omega memory recalling a lesson into a repair brief. 127 records. |
+
+## Earlier runs, kept as history
+| Folder | Target | What it shows |
+|---|---|---|
+| [`2026-12-21T02-41-09-947Z`](2026-12-21T02-41-09-947Z) | storefront sample | The first verified repair (PR #2). It also keeps an overfitted repair the replay caught, and copied tests SonarQube failed for duplication. Started before the secret-scan rule was enforced. |
+| [`night-2026-12-21`](night-2026-12-21) | storefront sample | The first six-hour night: 3 faults, 3 repairs verified, the first pull-the-plug test. |
+| [`night-2026-12-22-final-marketplace`](night-2026-12-22-final-marketplace), [`night-2026-12-22-final-stripe`](night-2026-12-22-final-stripe) | both | Six hours each during SonarQube Cloud's pull request analysis outage. All 16 repairs passed tests, secret scan, replay and the critic, and none is marked verified, because the gate never answered. |
+
+## Two things to know when reading them
+- **Reports are not regenerated.** Each `report.md` is what the run wrote when it closed. The report has improved since: for example, `night-2026-12-22-evening-stripe/report.md` says nothing went wrong, although its ledger records the price repair's first attempt failing the replay. Today's report lists that, and the interface builds the report fresh (`node src/cli.ts ui --run runs/<folder>`).
+- **Pull requests stay open on purpose.** The crew never merges. Every repair pull request (#1 onwards) is left for a person, and its SonarQube gate result stays readable on SonarQube Cloud.

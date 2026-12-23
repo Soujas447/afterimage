@@ -1,5 +1,11 @@
 # AFTERIMAGE
 
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Soujas447_afterimage&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Soujas447_afterimage)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=Soujas447_afterimage&metric=bugs)](https://sonarcloud.io/summary/overall?id=Soujas447_afterimage)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=Soujas447_afterimage&metric=vulnerabilities)](https://sonarcloud.io/summary/overall?id=Soujas447_afterimage)
+[![Duplicated Lines](https://sonarcloud.io/api/project_badges/measure?project=Soujas447_afterimage&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=Soujas447_afterimage)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Find the bugs that rewrite history.**
 
 Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AFTERIMAGE looks for event histories that leave a service in a state that should never have existed, hands the repair to Tirion, and checks the result through SonarQube and an independent replay. An Omega workflow runs the loop overnight.
@@ -7,7 +13,7 @@ Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AF
 Built for WeMakeDevs Night Shift, 20–23 December 2026.
 
 ## Results, from the published runs
-Every number below is counted from a run folder in [`runs/`](runs) and can be checked against GitHub and SonarQube Cloud.
+Every number below is counted from a run folder in [`runs/`](runs) and can be checked against GitHub and SonarQube Cloud. [`runs/README.md`](runs/README.md) says which run shows what.
 
 | Run (six hours each, 22 Dec, 16:38–22:38 UTC) | Confirmed bugs | Repairs verified | Held-out histories the repairs survived | Critic's attack histories | Pull-the-plug |
 |---|---|---|---|---|---|
