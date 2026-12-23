@@ -13,6 +13,8 @@ Every handler succeeds, nothing throws, and a cancelled order is paid anyway. AF
 
 Built for WeMakeDevs Night Shift, 20–23 December 2026.
 
+**▶ [Watch the 2:43 demo](https://youtu.be/FYtbQIfa4hM)**, with English subtitles. It shows Tirion building the project, the agents at work, and a live pull-the-plug test. Its transcript is [docs/DEMO.md](docs/DEMO.md).
+
 ## Results, from the published runs
 Every number below is counted from a run folder in [`runs/`](runs) and can be checked against GitHub and SonarQube Cloud. [`runs/README.md`](runs/README.md) says which run shows what.
 
