@@ -120,10 +120,14 @@ export async function upsertMany(
   const tombstoneTable = qualifiedTable(schema, `${table}__deleted`)
   const tombstoneColumns = primaryKeyColumns.map((column) => `${ident(column)} text NOT NULL`)
   const tombstoneConstraints = primaryKeyColumns.map(ident).join(", ")
-  await pool.query(`CREATE TABLE IF NOT EXISTS ${tombstoneTable} (${tombstoneColumns.join(", ")}, PRIMARY KEY (${tombstoneConstraints}))`)
-  const existingTombstones = await pool.query(`SELECT ${identList(primaryKeyColumns)} FROM ${tombstoneTable}`)
-  const deletedKeys = new Set(existingTombstones.rows.map((row) => JSON.stringify(primaryKeyColumns.map((key) => row[key]))))
-  entries = entries.filter((entry) => !deletedKeys.has(JSON.stringify(primaryKeyColumns.map((key) => String(entry[key])))))
+  await pool.query(`CREATE TABLE IF NOT EXISTS ${tombstoneTable} (${tombstoneColumns.join(", ")}, ${ident("deleted_at")} double precision NOT NULL, PRIMARY KEY (${tombstoneConstraints}))`)
+  const existingTombstones = await pool.query(`SELECT ${identList(primaryKeyColumns)}, ${ident("deleted_at")} FROM ${tombstoneTable}`)
+  const deletedAtByKey = new Map(existingTombstones.rows.map((row) => [JSON.stringify(primaryKeyColumns.map((key) => row[key])), Number(row.deleted_at)]))
+  entries = entries.filter((entry) => {
+    const deletedAt = deletedAtByKey.get(JSON.stringify(primaryKeyColumns.map((key) => String(entry[key]))))
+    const sourceTime = entry[newerThanField]
+    return deletedAt === undefined || typeof sourceTime !== "number" || sourceTime >= deletedAt
+  })
   if (!entries.length) return { created_count: 0, updated_count: 0, skipped_count: 0 }
 
   const syncedAt = new Date().toISOString()
@@ -161,8 +165,8 @@ export async function deleteMany(
 
   const tombstoneTable = qualifiedTable(schema, `${table}__deleted`)
   const tombstoneParams: unknown[] = []
-  const tombstoneRows = entries.map((entry) => `(${primaryKeyColumns.map((key) => { tombstoneParams.push(String(entry[key])); return `$${tombstoneParams.length}::text` }).join(", ")})`)
-  await pool.query(`INSERT INTO ${tombstoneTable} (${identList(primaryKeyColumns)}) VALUES ${tombstoneRows.join(", ")} ON CONFLICT DO NOTHING`, tombstoneParams)
+  const tombstoneRows = entries.map((entry) => `(${[...primaryKeyColumns.map((key) => { tombstoneParams.push(String(entry[key])); return `$${tombstoneParams.length}::text` }), (() => { tombstoneParams.push(Number(entry._updated_at ?? 0)); return `$${tombstoneParams.length}` })()].join(", ")})`)
+  await pool.query(`INSERT INTO ${tombstoneTable} (${identList([...primaryKeyColumns, "deleted_at"])}) VALUES ${tombstoneRows.join(", ")} ON CONFLICT (${identList(primaryKeyColumns)}) DO UPDATE SET ${ident("deleted_at")} = GREATEST(${tombstoneTable}.${ident("deleted_at")}, EXCLUDED.${ident("deleted_at")})`, tombstoneParams)
 
   const params: unknown[] = []
   const valueRows = entries.map((e) => {
