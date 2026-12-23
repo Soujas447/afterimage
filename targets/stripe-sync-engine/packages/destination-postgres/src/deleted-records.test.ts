@@ -12,6 +12,7 @@ test("a delayed price creation cannot restore a deleted price", async () => {
   await world.deliver(productCreated);
   await world.deliver(priceUpdated);
   await world.deliver(priceDeleted);
+  await world.deliver(priceDeleted);
   await world.deliver(priceCreated);
 
   assert.equal(
