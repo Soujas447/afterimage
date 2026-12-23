@@ -17,6 +17,7 @@ The database is real Postgres (PGlite), not a fake. The engine's logs are silenc
 
 ## Before trusting a result
 - Stripe's API and object revalidation are not exercised.
+- SonarQube raised three issues in their destination file (`typescript:S3531` twice, `typescript:S2871` once). Because the file must stay as published, `.sonarcloud.properties` ignores those two rules in that one file and nowhere else.
 - The rules are the adapter's, not guarantees from the project. Before writing this adapter we read the project's open issues; #364 reports that deletes leave no tombstone.
 - The engine hard-deletes rows. A row that disappears is shown as `deleted`; if a later write brings it back, it is shown from the row again.
 - Stripe itself is simulated: the events and objects come from the adapter's ordinary flows.
