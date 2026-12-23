@@ -1,160 +1,160 @@
 1
-00:00:00,800 --> 00:00:05,061
+00:00:00,600 --> 00:00:04,733
 Stripe's docs say it plainly: webhook events can arrive out of order.
 
 2
-00:00:05,161 --> 00:00:07,203
+00:00:04,733 --> 00:00:06,753
 Here's what that does to real code.
 
 3
-00:00:07,303 --> 00:00:08,726
+00:00:06,753 --> 00:00:08,155
 You delete a price.
 
 4
-00:00:08,826 --> 00:00:13,151
+00:00:08,155 --> 00:00:12,416
 An older event about it arrives late, and the webhook writes the price back.
 
 5
-00:00:13,251 --> 00:00:16,765
+00:00:12,416 --> 00:00:15,781
 Every request returns 200. No error, anywhere.
 
 6
-00:00:18,015 --> 00:00:20,867
+00:00:16,531 --> 00:00:19,319
 This is AFTERIMAGE. It works the night shift.
 
 7
-00:00:20,967 --> 00:00:29,431
-It replays thousands of event orders, duplicates, delays and crashes against a service, and keeps the shortest history that breaks a rule.
+00:00:19,319 --> 00:00:26,673
+It replays thousands of event orders, duplicates, delays and crashes, and keeps the shortest history that breaks a rule.
 
 8
-00:00:29,531 --> 00:00:34,282
+00:00:26,673 --> 00:00:31,275
 On Vercel's Stripe webhook, real code we didn't write, it found two real bugs.
 
 9
-00:00:34,932 --> 00:00:36,569
+00:00:31,725 --> 00:00:33,319
 Tirion built it, too.
 
 10
-00:00:36,669 --> 00:00:43,575
+00:00:33,319 --> 00:00:39,969
 From our written briefs, Tirion wrote the contract, the analyser, the lab, the Omega crew and the SonarQube gate.
 
 11
-00:00:43,675 --> 00:00:48,469
+00:00:39,969 --> 00:00:44,742
 Its commits added over nine thousand lines of TypeScript, and each one says so.
 
 12
-00:00:49,119 --> 00:00:50,563
+00:00:45,192 --> 00:00:46,594
 Here's one, drawn.
 
 13
-00:00:50,663 --> 00:00:57,079
+00:00:46,594 --> 00:00:52,839
 price.created arrives after price.deleted, and at the red square, a deleted price comes back to life.
 
 14
-00:00:57,179 --> 00:01:01,866
+00:00:52,839 --> 00:00:57,398
 Every finding is reproduced three times before anyone touches the code.
 
 15
-00:01:02,516 --> 00:01:05,774
+00:00:57,848 --> 00:01:00,999
 Then Tirion, Sonar's coding agent, writes the fix.
 
 16
-00:01:05,874 --> 00:01:08,919
+00:01:00,999 --> 00:01:03,980
 The first fix passed its tests and SonarQube.
 
 17
-00:01:09,019 --> 00:01:15,093
+00:01:03,980 --> 00:01:09,947
 But a replay of 320 histories Tirion never saw found 21 that still broke.
 
 18
-00:01:15,193 --> 00:01:18,472
+00:01:09,947 --> 00:01:13,120
 It went back with that evidence, and the second attempt held.
 
 19
-00:01:19,122 --> 00:01:22,359
+00:01:13,570 --> 00:01:16,785
 A fix counts only when five checks pass on one commit:
 
 20
-00:01:22,459 --> 00:01:29,749
+00:01:16,785 --> 00:01:23,883
 the tests, Tirion's secret scan, SonarQube Cloud's quality gate on a real pull request, the held-out replay,
 
 21
-00:01:29,849 --> 00:01:33,875
+00:01:23,883 --> 00:01:27,739
 and a critic: a second Tirion session that tries to break the fix.
 
 22
-00:01:33,975 --> 00:01:37,809
+00:01:27,739 --> 00:01:31,445
 99 attack histories ran. Not one broke a repair.
 
 23
-00:01:37,909 --> 00:01:40,569
+00:01:31,445 --> 00:01:34,084
 Nothing is merged. A person decides.
 
 24
-00:01:41,219 --> 00:01:44,520
+00:01:34,534 --> 00:01:37,728
 It all runs on Omega, which checkpoints every step.
 
 25
-00:01:44,620 --> 00:01:50,203
+00:01:37,728 --> 00:01:43,162
 This is live, recorded today. Tirion is mid-repair, and I kill the whole process tree.
 
 26
-00:01:50,303 --> 00:01:56,548
+00:01:43,162 --> 00:01:49,215
 Resume takes over the stale lock, picks up at checkpoint two, and restarts the repair in a clean worktree.
 
 27
-00:01:56,648 --> 00:02:00,418
+00:01:49,215 --> 00:01:52,963
 Tirion finishes, and the ledger's hash chain still verifies.
 
 28
-00:02:01,068 --> 00:02:08,166
+00:01:53,413 --> 00:02:00,383
 When two fixes touch the same lines, a third Tirion session merges them, and the combined branch is checked again.
 
 29
-00:02:08,266 --> 00:02:13,999
+00:02:00,383 --> 00:02:06,073
 Omega memory keeps what each check said, and hands that lesson to the next repair of the same code.
 
 30
-00:02:14,649 --> 00:02:21,725
-Then we pointed it at code Stripe itself publishes: its open-source sync engine, on a real Postgres database.
+00:02:06,523 --> 00:02:11,893
+Then we pointed it at Stripe's own open-source sync engine, on a real Postgres database.
 
 31
-00:02:21,825 --> 00:02:27,771
+00:02:11,893 --> 00:02:17,754
 With the same everyday flows, it found that a late event brings deleted products and prices back.
 
 32
-00:02:27,871 --> 00:02:31,513
+00:02:17,754 --> 00:02:21,289
 Stripe's own issue tracker already lists that bug as open.
 
 33
-00:02:31,613 --> 00:02:34,381
+00:02:21,289 --> 00:02:24,014
 Tirion's price fix passed all five checks.
 
 34
-00:02:34,481 --> 00:02:40,256
-Its two product fixes didn't. The gate and the replay turned them down, and neither one is counted.
+00:02:24,014 --> 00:02:28,104
+Its two product fixes didn't: the gate and the replay turned them down.
 
 35
-00:02:40,906 --> 00:02:43,140
+00:02:28,554 --> 00:02:30,703
 In the morning, there's a short report.
 
 36
-00:02:43,240 --> 00:02:47,714
+00:02:30,703 --> 00:02:35,091
 On our sample with twelve planted bugs: twelve found, twelve verified.
 
 37
-00:02:47,814 --> 00:02:52,587
+00:02:35,091 --> 00:02:39,715
 It also lists what went wrong, and the thirteen odd results it left for a person.
 
 38
-00:02:53,637 --> 00:03:01,673
-What's real: Vercel's and Stripe's code, Tirion, SonarQube Cloud, Omega, and every number here. It's all in the run logs.
+00:02:40,365 --> 00:02:46,652
+What's real: Vercel's and Stripe's code, Tirion, SonarQube Cloud, Omega, and every number here.
 
 39
-00:03:01,773 --> 00:03:05,970
+00:02:46,652 --> 00:02:50,742
 What's simulated: Stripe's events, and on Vercel's code, the database.
 
 40
-00:03:06,070 --> 00:03:09,264
+00:02:50,742 --> 00:02:53,829
 AFTERIMAGE. Find the bugs that rewrite history.
 
