@@ -119,7 +119,7 @@ export async function upsertMany(
 
   const tombstoneTable = qualifiedTable(schema, `${table}__deleted`)
   const tombstoneColumns = primaryKeyColumns.map((column) => `${ident(column)} text NOT NULL`)
-  const tombstoneConstraints = primaryKeyColumns.map(ident).join(", ")
+  const tombstoneConstraints = primaryKeyColumns.map((column) => ident(column)).join(", ")
   await pool.query(`CREATE TABLE IF NOT EXISTS ${tombstoneTable} (${tombstoneColumns.join(", ")}, ${ident("deleted_at")} double precision NOT NULL, PRIMARY KEY (${tombstoneConstraints}))`)
   const existingTombstones = await pool.query(`SELECT ${identList(primaryKeyColumns)}, ${ident("deleted_at")} FROM ${tombstoneTable}`)
   const deletedAtByKey = new Map(existingTombstones.rows.map((row) => [JSON.stringify(primaryKeyColumns.map((key) => row[key])), Number(row.deleted_at)]))
