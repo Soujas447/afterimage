@@ -50,6 +50,15 @@ A tool that cries wolf costs more than it saves, so a finding has to earn a repa
 - One SonarQube issue remains open on `main`: a regular expression in Vercel's vendored `utils/helpers.ts`. We keep their code as they wrote it.
 - Tirion ran on a ChatGPT plan. If a session hits a usage limit, the repair is recorded as deferred and taken up later, not counted as failed; none of the published six-hour runs hit one.
 
+## Why generated histories, not recorded traffic
+A log of real traffic only shows the orders that already happened. These bugs live in orders that are rare but allowed, so AFTERIMAGE builds them on purpose: events late, repeated or swapped, the kinds Stripe's documentation warns about. Histories a sender could not produce are skipped and counted: the marketplace run's last round skipped 47 as impossible.
+
+What that buys, on Vercel's code:
+- **Normal order is not enough to see the bug.** In the order Stripe sent the events, the handler is correct. Both repaired findings need one event to arrive late, and the first exploration round found them among 1,150 histories. Later rounds ran up to 2,886 histories and found nothing new.
+- **Every confirmed finding is reproduced before anyone repairs it.** Each minimal history ran 3 times from its seed and broke the rule 3 times (see `night.log`).
+
+It does not tell you how often a late event happens on a live Stripe account, or what that costs. That needs production data we do not have; see Limits.
+
 ## How to check our claims
 - **Pull requests and their SonarQube gates:** [PRs #82–#100](https://github.com/Soujas447/afterimage/pulls), and the [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=Soujas447_afterimage). Each repair's `evidence/<finding>/gate.json` names the exact commit SonarQube analysed.
 - **The ledger:** `node src/cli.ts verify-ledger --run runs/night-2026-12-22-evening-marketplace` checks the hash chain of every record.
