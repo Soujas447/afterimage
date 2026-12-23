@@ -31,98 +31,110 @@ It replays thousands of event orders, duplicates, delays and crashes against a s
 On Vercel's Stripe webhook, real code we didn't write, it found two real bugs.
 
 9
-00:00:34,932 --> 00:00:36,377
-Here's one, drawn.
+00:00:34,932 --> 00:00:36,569
+Tirion built it, too.
 
 10
-00:00:36,477 --> 00:00:42,892
-price.created arrives after price.deleted, and at the red square, a deleted price comes back to life.
+00:00:36,669 --> 00:00:43,575
+From our written briefs, Tirion wrote the contract, the analyser, the lab, the Omega crew and the SonarQube gate.
 
 11
-00:00:42,992 --> 00:00:47,679
-Every finding is reproduced three times before anyone touches the code.
+00:00:43,675 --> 00:00:48,469
+Its commits added over nine thousand lines of TypeScript, and each one says so.
 
 12
-00:00:48,329 --> 00:00:51,587
-Then Tirion, Sonar's coding agent, writes the fix.
+00:00:49,119 --> 00:00:50,563
+Here's one, drawn.
 
 13
-00:00:51,687 --> 00:00:54,732
-The first fix passed its tests and SonarQube.
+00:00:50,663 --> 00:00:57,079
+price.created arrives after price.deleted, and at the red square, a deleted price comes back to life.
 
 14
-00:00:54,832 --> 00:01:00,906
-But a replay of 320 histories Tirion never saw found 21 that still broke.
+00:00:57,179 --> 00:01:01,866
+Every finding is reproduced three times before anyone touches the code.
 
 15
-00:01:01,006 --> 00:01:04,285
-It went back with that evidence, and the second attempt held.
+00:01:02,516 --> 00:01:05,774
+Then Tirion, Sonar's coding agent, writes the fix.
 
 16
-00:01:04,935 --> 00:01:08,172
-A fix counts only when five checks pass on one commit:
+00:01:05,874 --> 00:01:08,919
+The first fix passed its tests and SonarQube.
 
 17
-00:01:08,272 --> 00:01:15,562
-the tests, Tirion's secret scan, SonarQube Cloud's quality gate on a real pull request, the held-out replay,
+00:01:09,019 --> 00:01:15,093
+But a replay of 320 histories Tirion never saw found 21 that still broke.
 
 18
-00:01:15,662 --> 00:01:19,688
-and a critic: a second Tirion session that tries to break the fix.
+00:01:15,193 --> 00:01:18,472
+It went back with that evidence, and the second attempt held.
 
 19
-00:01:19,788 --> 00:01:23,622
-99 attack histories ran. Not one broke a repair.
+00:01:19,122 --> 00:01:22,359
+A fix counts only when five checks pass on one commit:
 
 20
-00:01:23,722 --> 00:01:26,383
-Nothing is merged. A person decides.
+00:01:22,459 --> 00:01:29,749
+the tests, Tirion's secret scan, SonarQube Cloud's quality gate on a real pull request, the held-out replay,
 
 21
-00:01:27,033 --> 00:01:30,333
-It all runs on Omega, which checkpoints every step.
+00:01:29,849 --> 00:01:33,875
+and a critic: a second Tirion session that tries to break the fix.
 
 22
-00:01:30,433 --> 00:01:36,017
-This is live, recorded today. Tirion is mid-repair, and I kill the whole process tree.
+00:01:33,975 --> 00:01:37,809
+99 attack histories ran. Not one broke a repair.
 
 23
-00:01:36,117 --> 00:01:42,361
-Resume takes over the stale lock, picks up at checkpoint two, and restarts the repair in a clean worktree.
+00:01:37,909 --> 00:01:40,569
+Nothing is merged. A person decides.
 
 24
-00:01:42,461 --> 00:01:46,231
-Tirion finishes, and the ledger's hash chain still verifies.
+00:01:41,219 --> 00:01:44,520
+It all runs on Omega, which checkpoints every step.
 
 25
-00:01:46,881 --> 00:01:53,979
-When two fixes touch the same lines, a third Tirion session merges them, and the combined branch is checked again.
+00:01:44,620 --> 00:01:50,203
+This is live, recorded today. Tirion is mid-repair, and I kill the whole process tree.
 
 26
-00:01:54,079 --> 00:01:59,812
-Omega memory keeps what each check said, and hands that lesson to the next repair of the same code.
+00:01:50,303 --> 00:01:56,548
+Resume takes over the stale lock, picks up at checkpoint two, and restarts the repair in a clean worktree.
 
 27
-00:02:00,462 --> 00:02:02,696
-In the morning, there's a short report.
+00:01:56,648 --> 00:02:00,418
+Tirion finishes, and the ledger's hash chain still verifies.
 
 28
-00:02:02,796 --> 00:02:07,270
-On our sample with twelve planted bugs: twelve found, twelve verified.
+00:02:01,068 --> 00:02:08,166
+When two fixes touch the same lines, a third Tirion session merges them, and the combined branch is checked again.
 
 29
-00:02:07,370 --> 00:02:12,143
-It also lists what went wrong, and the thirteen odd results it left for a person.
+00:02:08,266 --> 00:02:13,999
+Omega memory keeps what each check said, and hands that lesson to the next repair of the same code.
 
 30
-00:02:13,193 --> 00:02:20,397
-What's real: Vercel's code, Tirion, SonarQube Cloud, Omega, and every number here. It's all in the run logs.
+00:02:14,649 --> 00:02:16,883
+In the morning, there's a short report.
 
 31
-00:02:20,497 --> 00:02:22,689
-What's simulated: Stripe itself.
+00:02:16,983 --> 00:02:21,457
+On our sample with twelve planted bugs: twelve found, twelve verified.
 
 32
-00:02:22,789 --> 00:02:25,983
+00:02:21,557 --> 00:02:26,329
+It also lists what went wrong, and the thirteen odd results it left for a person.
+
+33
+00:02:27,379 --> 00:02:34,584
+What's real: Vercel's code, Tirion, SonarQube Cloud, Omega, and every number here. It's all in the run logs.
+
+34
+00:02:34,684 --> 00:02:36,875
+What's simulated: Stripe itself.
+
+35
+00:02:36,975 --> 00:02:40,169
 AFTERIMAGE. Find the bugs that rewrite history.
 

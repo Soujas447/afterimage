@@ -121,7 +121,8 @@ The morning report counts all of this from the run's files: Tirion sessions, tok
 
 ## Tools used to build this
 - **Tirion** (Sonar's coding agent) wrote the analyser, lab, sample service, Omega crew and SonarQube gate from the briefs in `docs/briefs/`. At run time it is the only agent that changes code: every repair is Tirion's.
-- **Claude Code** wrote the research, architecture and briefs, reviews the results, and from 21 December writes code directly. Commits say which tool wrote them.
+- **Claude Code** wrote the research, architecture and briefs, reviews the results, and from 21 December writes code directly. It also assembled the demo video. Commits say which tool wrote them.
+- **Kokoro**, an open-weight text-to-speech model run locally, reads the demo video's narration. The video's script is [docs/DEMO.md](docs/DEMO.md).
 - **Antigravity (`agy`)** was considered as an independent, read-only reviewer of repairs. It is not wired in, and it wrote no project code.
 
 MIT licensed.
