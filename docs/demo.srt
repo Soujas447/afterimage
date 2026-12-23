@@ -115,26 +115,46 @@ When two fixes touch the same lines, a third Tirion session merges them, and the
 Omega memory keeps what each check said, and hands that lesson to the next repair of the same code.
 
 30
-00:02:14,649 --> 00:02:16,883
-In the morning, there's a short report.
+00:02:14,649 --> 00:02:21,725
+Then we pointed it at code Stripe itself publishes: its open-source sync engine, on a real Postgres database.
 
 31
-00:02:16,983 --> 00:02:21,457
-On our sample with twelve planted bugs: twelve found, twelve verified.
+00:02:21,825 --> 00:02:27,771
+With the same everyday flows, it found that a late event brings deleted products and prices back.
 
 32
-00:02:21,557 --> 00:02:26,329
-It also lists what went wrong, and the thirteen odd results it left for a person.
+00:02:27,871 --> 00:02:31,513
+Stripe's own issue tracker already lists that bug as open.
 
 33
-00:02:27,379 --> 00:02:34,584
-What's real: Vercel's code, Tirion, SonarQube Cloud, Omega, and every number here. It's all in the run logs.
+00:02:31,613 --> 00:02:34,381
+Tirion's price fix passed all five checks.
 
 34
-00:02:34,684 --> 00:02:36,875
-What's simulated: Stripe itself.
+00:02:34,481 --> 00:02:40,256
+Its two product fixes didn't. The gate and the replay turned them down, and neither one is counted.
 
 35
-00:02:36,975 --> 00:02:40,169
+00:02:40,906 --> 00:02:43,140
+In the morning, there's a short report.
+
+36
+00:02:43,240 --> 00:02:47,714
+On our sample with twelve planted bugs: twelve found, twelve verified.
+
+37
+00:02:47,814 --> 00:02:52,587
+It also lists what went wrong, and the thirteen odd results it left for a person.
+
+38
+00:02:53,637 --> 00:03:01,673
+What's real: Vercel's and Stripe's code, Tirion, SonarQube Cloud, Omega, and every number here. It's all in the run logs.
+
+39
+00:03:01,773 --> 00:03:05,970
+What's simulated: Stripe's events, and on Vercel's code, the database.
+
+40
+00:03:06,070 --> 00:03:09,264
 AFTERIMAGE. Find the bugs that rewrite history.
 
