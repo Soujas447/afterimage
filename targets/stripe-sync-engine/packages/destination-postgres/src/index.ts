@@ -110,7 +110,13 @@ export async function writeMany(
       if (!result.rows.length || record._stripe_sync_event_type === 'product.created') eligibleRecords.push(record)
     }
   }
-  const u = await upsertMany(pool, schema, table, eligibleRecords, primaryKeyColumns, newerThanField)
+  const recordsToWrite = eligibleRecords.map((record) => {
+    if (!('_stripe_sync_event_type' in record)) return record
+    const { _stripe_sync_event_type: ignored, ...data } = record
+    void ignored
+    return data
+  })
+  const u = await upsertMany(pool, schema, table, recordsToWrite, primaryKeyColumns, newerThanField)
   const d = await deleteMany(pool, schema, table, tombstones, primaryKeyColumns)
 
   return { ...u, deleted_count: d.deleted_count }
