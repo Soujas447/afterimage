@@ -118,7 +118,17 @@ export async function upsertMany(
     }
 
   const syncedAt = new Date().toISOString()
-  const records = entries.map((e) => {
+  const tombstoneTable = qualifiedTable(schema, `${table}_deleted_ids`)
+  const liveEntries: Record<string, any>[] = []
+  for (const entry of entries) {
+    const key = JSON.stringify(primaryKeyColumns.map((column) => String(entry[column])))
+    const deleted = table === 'price'
+      ? await pool.query(`SELECT 1 FROM ${tombstoneTable} WHERE id = $1`, [key])
+      : { rows: [] }
+    if (deleted.rows.length === 0) liveEntries.push(entry)
+  }
+  if (liveEntries.length === 0) return { created_count: 0, updated_count: 0, skipped_count: entries.length }
+  const records = liveEntries.map((e) => {
     const ts = e[newerThanField] as unknown
     if (typeof ts !== 'number' || !Number.isFinite(ts)) {
       throw new Error(
@@ -150,6 +160,13 @@ export async function deleteMany(
 ): Promise<DeleteManyResult> {
   if (!entries.length) return { deleted_count: 0 }
 
+  await pool.query(`CREATE TABLE IF NOT EXISTS ${qualifiedTable(schema, `${table}_deleted_ids`)} (id text PRIMARY KEY)`)
+  const tombstoneParams = entries.map((entry) => JSON.stringify(primaryKeyColumns.map((column) => String(entry[column]))))
+  const tombstoneValues = tombstoneParams.map((_, index) => `($${index + 1})`).join(', ')
+  await pool.query(
+    `INSERT INTO ${qualifiedTable(schema, `${table}_deleted_ids`)} (id) VALUES ${tombstoneValues} ON CONFLICT DO NOTHING`,
+    tombstoneParams
+  )
   const params: unknown[] = []
   const valueRows = entries.map((e) => {
     const cells = primaryKeyColumns.map((pk) => {
@@ -365,6 +382,7 @@ const destination = {
               primary_key: cs.stream.primary_key,
             })
           )
+          await pool.query(`CREATE TABLE IF NOT EXISTS ${qualifiedTable(config.schema, `${cs.stream.name}_deleted_ids`)} (id text PRIMARY KEY)`)
         })
       )
       log.debug('dest setup: complete')
